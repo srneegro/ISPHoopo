@@ -33,12 +33,14 @@ main{flex:1;display:flex;min-width:0}
     <a data-sec="inicio" class="on">Inicio</a>
     <a href="https://hoopo.ispgestion.com" target="_blank" rel="noopener">Tickets (ISPGestión) ↗</a>
     <div class="sec">MENÚ TÉCNICO</div>
-    <a data-sec="almacen">Almacén y horas extra</a>
+    <a data-sec="almacen">Almacén</a>
+    <a data-sec="horas">Horas extra</a>
     <a data-sec="gastos">Gastos</a>
   </nav>
   <main>
     <div id="inicio">
-      <div class="card"><b>Almacén y horas extra</b><p>Stock de furgonetas y almacén, con las horas extra de guardia. <a data-sec="almacen">Abrir</a></p></div>
+      <div class="card"><b>Almacén</b><p>Stock de furgonetas y almacén. <a data-sec="almacen">Abrir</a></p></div>
+      <div class="card"><b>Horas extra</b><p>Intervenciones de guardia, bolsa y descansos. <a data-sec="horas">Abrir</a></p></div>
       <div class="card"><b>Gastos</b><p>Dietas, parking y comisiones pendientes de cobro. <a data-sec="gastos">Abrir</a></p></div>
     </div>
     <iframe id="panel" title="Módulo"></iframe>
@@ -46,7 +48,20 @@ main{flex:1;display:flex;min-width:0}
 </div>
 <script>
 // Cada módulo se carga dentro de este mismo panel (iframe), sin salir de la app.
+// Horas extra vive dentro de la app de Almacén: se abre esa app y se lanza su vista de horas.
 var RUTAS = { almacen: './almacen/', gastos: './gastos/' };
+var pendienteHoras = false;
+
+function abrirHorasDentro() {
+  try {
+    var w = panel.contentWindow;
+    if (w && typeof w.abrirHoras === 'function') w.abrirHoras();
+  } catch (e) { /* sin acceso: no se abre */ }
+}
+
+panel.addEventListener('load', function () {
+  if (pendienteHoras) { pendienteHoras = false; abrirHorasDentro(); }
+});
 var panel = document.getElementById('panel');
 var inicio = document.getElementById('inicio');
 
@@ -67,15 +82,21 @@ function mostrar(sec) {
   document.querySelectorAll('nav a[data-sec]').forEach(function (a) {
     a.classList.toggle('on', a.dataset.sec === sec);
   });
-  if (sec === 'inicio' || !RUTAS[sec]) {
+  var ruta = sec === 'horas' ? RUTAS.almacen : RUTAS[sec];
+  if (!ruta) {
     panel.style.display = 'none';
     panel.removeAttribute('src');
     inicio.style.display = '';
     sec = 'inicio';
   } else {
     inicio.style.display = 'none';
-    if (panel.getAttribute('src') !== RUTAS[sec]) panel.src = RUTAS[sec];
     panel.style.display = 'block';
+    if (panel.getAttribute('src') !== ruta) {
+      pendienteHoras = sec === 'horas';
+      panel.src = ruta;
+    } else if (sec === 'horas') {
+      abrirHorasDentro();
+    }
   }
   if (location.hash !== '#' + sec) history.replaceState(null, '', '#' + sec);
 }
