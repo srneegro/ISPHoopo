@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hoopo · App unificada</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:'Nunito',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#f2f6f6;color:#111414;min-height:100vh}
+header{display:flex;align-items:center;gap:12px;height:54px;padding:0 16px;background:#111414;color:#fff}
+header b{font-size:17px}
+header span{color:#a9bcbc;font-size:13px}
+.wrap{display:flex;min-height:calc(100vh - 54px)}
+nav{width:230px;background:#fff;border-right:1px solid #dde5e5;padding:8px}
+.sec{font-size:11px;color:#5b6868;letter-spacing:.08em;padding:14px 12px 6px;font-weight:700}
+nav a{display:block;padding:9px 12px;border-radius:8px;color:#5b6868;text-decoration:none;font-size:14px}
+nav a:hover{background:#dde5e5}
+nav a.on{background:#d4f0f2;color:#0f6b75;font-weight:700}
+main{flex:1;padding:20px}
+.card{background:#fff;border:1px solid #dde5e5;border-radius:12px;padding:16px;margin-bottom:12px}
+.card a{color:#0f6b75;font-weight:700}
+@media (max-width:700px){.wrap{flex-direction:column}nav{width:100%;display:flex;flex-wrap:wrap;gap:4px}.sec{width:100%}}
+</style>
+</head>
+<body>
+<header><b>Hoopo</b><span>App unificada</span></header>
+<div class="wrap">
+  <nav>
+    <div class="sec">MENÚ PRINCIPAL</div>
+    <a href="./" class="on">Inicio</a>
+    <a href="https://hoopo.ispgestion.com" target="_blank" rel="noopener">Tickets (ISPGestión) ↗</a>
+    <div class="sec">MENÚ TÉCNICO</div>
+    <a href="./almacen/">Almacén y horas extra</a>
+    <a href="./gastos/">Gastos</a>
+  </nav>
+  <main>
+    <div class="card"><b>Almacén y horas extra</b><p>Stock de furgonetas y almacén, con las horas extra de guardia. <a href="./almacen/">Abrir</a></p></div>
+    <div class="card"><b>Gastos</b><p>Dietas, parking y comisiones pendientes de cobro. <a href="./gastos/">Abrir</a></p></div>
+  </main>
+</div>
+</body>
+</html>
