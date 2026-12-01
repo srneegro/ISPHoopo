@@ -47,6 +47,8 @@ main{flex:1;display:flex;min-width:0}
   </main>
 </div>
 <script>
+var panel = document.getElementById('panel');
+var inicio = document.getElementById('inicio');
 // Cada módulo se carga dentro de este mismo panel (iframe), sin salir de la app.
 // Horas extra vive dentro de la app de Almacén: se abre esa app y se lanza su vista de horas.
 var RUTAS = { almacen: './almacen/', gastos: './gastos/' };
@@ -62,8 +64,6 @@ function abrirHorasDentro() {
 panel.addEventListener('load', function () {
   if (pendienteHoras) { pendienteHoras = false; abrirHorasDentro(); }
 });
-var panel = document.getElementById('panel');
-var inicio = document.getElementById('inicio');
 
 // Los módulos traen su propia cabecera; aquí se oculta para que no haya dos menús.
 // Funciona porque el iframe es del mismo dominio.
