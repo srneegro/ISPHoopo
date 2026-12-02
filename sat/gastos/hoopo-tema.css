@@ -1,0 +1,67 @@
+/* ==========================================================================
+   Tema Hoopo SAT — solo aspecto.
+   Se carga DESPUÉS del <style> de index.html y solo redefine colores, letras
+   y formas. No cambia la estructura, los textos ni el comportamiento.
+   Para volver al aspecto anterior basta con quitar el <link> a este archivo.
+   ========================================================================== */
+
+/* Letras propias (licencia OFL, ver fonts/OFL-*.txt). Funcionan sin conexión. */
+@font-face{font-family:"Inter";src:url("../fonts/inter-latin-400-normal.woff2") format("woff2");font-weight:300 400;font-display:swap}
+@font-face{font-family:"Inter";src:url("../fonts/inter-latin-500-normal.woff2") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Inter";src:url("../fonts/inter-latin-600-normal.woff2") format("woff2");font-weight:600 900;font-display:swap}
+@font-face{font-family:"Playfair Display";src:url("../fonts/playfair-display-latin-500-normal.woff2") format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url("../fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2");font-weight:300 400;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url("../fonts/jetbrains-mono-latin-500-normal.woff2") format("woff2");font-weight:500 900;font-display:swap}
+
+:root{
+  /* Paleta Hoopo SAT: blanco, tinta y un único acento carmesí */
+  --bg:#F5F6F8; --surface:#FFFFFF; --fg:#0D0E10; --muted:#5A5E66; --line:#E2E4E8; --field:#C4C8CF;
+  --head:#0D0E10; --head-fg:#FFFFFF; --head-muted:#A3A7AE; --head-line:rgb(255 255 255 / .22);
+  --accent:#D91628; --on-accent:#FFFFFF; --ink:#0D0E10; --on-ink:#FFFFFF;
+  --teal-ink:#B8101F;              /* texto de acento sobre blanco (contraste AA) */
+  --accent-on-dark:#FF5A6A;        /* texto de acento sobre tinta (contraste AA) */
+  --danger:#B8101F;
+  /* Los colores de estado (pendiente / presentado / cobrado) se mantienen: llevan significado. */
+  --sans:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  --display:"Playfair Display","Iowan Old Style",Georgia,serif;
+  --shadow:0 1px 2px rgb(13 14 16 / .05),0 6px 18px -8px rgb(13 14 16 / .12);
+}
+
+body{font-size:15px;-webkit-font-smoothing:antialiased}
+:focus-visible{outline-color:var(--accent)}
+
+/* Titulares en Playfair, como la portada */
+.login h1,.monthbar h2,.shead h2,.cobros h2,.secTitle,.empty b,.backup b{font-family:var(--display);font-weight:500;letter-spacing:-.015em}
+.login h1{font-size:42px;line-height:1.04}
+
+/* Importes en JetBrains Mono, con cifras alineadas */
+.big,.total b,.hbig b,.hcard b,.split b,.row .r b,.cat b{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em;font-weight:500}
+.big{font-size:44px}
+
+/* Etiquetas pequeñas en mono mayúsculas */
+.eyebrow,.f label,.lab,.fbar .fl,.day,.alerts h2,.hcard small,.brand .appname{font-family:var(--mono);font-weight:500;letter-spacing:.1em}
+.login .eyebrow{color:var(--muted)!important}
+
+/* Texto de acento sobre fondo oscuro: carmesí aclarado para que se lea */
+.brand .appname{color:var(--head-fg)}
+.mchip[aria-pressed="true"] span{color:var(--accent-on-dark)!important}
+.hbig.neg b{color:var(--accent-on-dark)}
+
+/* Botones redondeados en píldora */
+.save,.fab,.cobrar,.ghost,.del,.out,.queue button,.btnrow button,.btnrow a,.alert button,.fbar .fh button,
+.frow button,.crow .acts button,.dupbox button,.quick button,.filebtn,.mchip,.pf,.comtog{border-radius:999px}
+.seg button,.crow2 .acts button,.urow button,.ctr .k button,.back{border-radius:12px}
+.fab{box-shadow:0 14px 30px -12px rgb(217 22 40 / .55)}
+.save:active{transform:translateY(1px)}
+
+/* Tarjetas: radio 14px como la portada */
+.row,.cat,.fbar,.sum,.crow,.box,.empty,.chk,.crow2,.frow,.hcard,.alerts,.queue,.notice,.dupbox,.dif,.editor{border-radius:14px}
+header.top{border-radius:0 0 22px 22px}
+input[type=text],input[type=email],input[type=password],input[type=date],input[type=time],input[type=number],textarea{border-radius:10px;background:var(--surface)}
+input:focus,textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px rgb(217 22 40 / .12)}
+
+/* Acentos de las tarjetas de categoría: fina línea carmesí */
+.cat{border-top:2px solid var(--accent)}
+.hcard{border-left:3px solid var(--accent)}
+.split span+span{border-top-color:var(--ink)}

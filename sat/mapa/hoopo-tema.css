@@ -1,0 +1,64 @@
+/* ==========================================================================
+   Tema Hoopo SAT — solo aspecto.
+   Se carga DESPUÉS de los <style> de index.html y solo redefine colores, letras
+   y formas. No cambia la estructura, los textos, el mapa ni el comportamiento.
+   Para volver al aspecto anterior basta con quitar el <link> a este archivo.
+   ========================================================================== */
+
+/* Letras propias (licencia OFL, ver fonts/OFL-*.txt). Funcionan sin conexión. */
+@font-face{font-family:"Inter";src:url("../fonts/inter-latin-400-normal.woff2") format("woff2");font-weight:300 400;font-display:swap}
+@font-face{font-family:"Inter";src:url("../fonts/inter-latin-500-normal.woff2") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Inter";src:url("../fonts/inter-latin-600-normal.woff2") format("woff2");font-weight:600 900;font-display:swap}
+@font-face{font-family:"Playfair Display";src:url("../fonts/playfair-display-latin-500-normal.woff2") format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url("../fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2");font-weight:300 400;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url("../fonts/jetbrains-mono-latin-500-normal.woff2") format("woff2");font-weight:500 900;font-display:swap}
+
+:root{
+  /* Blanco y tinta; el carmesí de la portada pasa a ser el color de «caído» */
+  --bg:#F5F6F8; --panel:#FFFFFF; --ink:#0D0E10; --ink2:#5A5E66; --ink3:#8C9098; --line:#E2E4E8;
+  --dark:#0D0E10;
+  --accent:#0D0E10;   /* selección y botón principal en tinta, como la portada */
+  --accent2:#5A5E66;
+  --caido:#D91628; --bad:#D91628;
+  /* Servicio (verde), CTO (morado) y otro (gris) se mantienen: son la leyenda del mapa. */
+  --r:14px;
+  --f-ui:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  --f-display:"Playfair Display","Iowan Old Style",Georgia,serif;
+}
+
+body{font-family:var(--f-ui);-webkit-font-smoothing:antialiased}
+:focus-visible{outline:2px solid #D91628;outline-offset:2px}
+
+/* Titulares en Playfair */
+.top h1{font-family:var(--f-display);font-weight:500;font-size:17px;letter-spacing:-.01em}
+.sheet h2{font-family:var(--f-display);font-weight:500;font-size:19px;letter-spacing:-.01em}
+
+/* Etiquetas y cifras en JetBrains Mono */
+.sec,.stat .k,.review th,.tipo{font-family:var(--f-mono);font-weight:500;letter-spacing:.08em}
+.stat .v,.pin,.badge,.tabs .count,.mtx{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.stat .v{font-weight:500}
+
+/* Restos del gris azulado anterior pasados a tinta */
+.chip{background:#1C1D21;border-color:#2E3036;color:#E9ECF0}
+.banner button,.banner .bt-tipo{background:#2A2B30}
+.verdict,.toast{background:#0D0E10}
+.toast.err{background:#B8101F}
+.exb.big:hover{background:#25272b}
+.exb:hover{background:#F5F6F8}
+.btn.pri:hover{background:#25272b}
+.sheet h2 button{background:#EEF0F3}
+.modal{background:rgba(13,14,16,.55)}
+.centro{background:rgba(13,14,16,.92)}
+.leaflet-tooltip.lbl{background:rgba(13,14,16,.86)}
+.danger,.btn.danger{color:#B8101F}
+
+/* Formas: botones en píldora y tarjetas con radio 14px */
+.btn,.mbtn,.banner,.chip{border-radius:999px}
+.mbtn{padding:0 12px}
+.card,.stat,.exb,.zone,.verdict{border-radius:14px}
+.sheet{border-radius:18px 18px 0 0}
+@media(min-width:769px){.sheet{border-radius:18px}}
+label.f > input,label.f > select,label.f > textarea{border-radius:10px}
+label.f > input:focus,label.f > select:focus,label.f > textarea:focus{outline:2px solid #0D0E10;outline-offset:0}
+.tabs button.on{border-bottom-width:2px}
