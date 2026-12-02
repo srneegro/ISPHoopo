@@ -140,6 +140,9 @@ function ajustes() {
     <div class="between"><h2 id="ajT">Ajustes de la prueba</h2><button class="iconbtn" type="button" data-close aria-label="Cerrar">✕</button></div>
     <div class="f"><span class="lab">Ver la app como</span><div class="seg" id="ajRol"><button type="button" data-v="tecnico" aria-pressed="${rol === 'tecnico'}">Técnico</button><button type="button" data-v="responsable" aria-pressed="${rol === 'responsable'}">Responsable</button></div>
     <span class="hint">El responsable valida horas, aprueba descansos y puede tocar todas las furgonetas. El técnico solo la suya.</span></div>
+    <span class="lab">Tus datos de Stock</span>
+    <p class="hint">En el Stock real pulsa 💾 para descargar la copia de seguridad (.json) y cárgala aquí. Verás tus furgonetas, familias, materiales y movimientos. Se quedan solo en este navegador: no se suben a ningún sitio ni cambian nada del Stock real.</p>
+    <div class="wraprow"><label class="btn sm" style="cursor:pointer">Cargar copia de Stock (.json)<input type="file" id="ajBackup" accept=".json,application/json" hidden></label></div>
     <span class="lab">Datos de ejemplo</span>
     <p class="hint">Todo se guarda solo en este navegador. Si lo restauras, vuelven los datos de ejemplo del principio y se pierde lo que hayas apuntado.</p>
     <div class="wraprow"><button class="btn danger sm" type="button" id="ajReset">Volver a los datos de ejemplo</button></div>
@@ -152,6 +155,14 @@ function ajustes() {
     HoopoLocal.setRol(b.dataset.v); reloadApp(); route();
     toast(b.dataset.v === 'responsable' ? 'Ahora ves la app como responsable.' : 'Ahora ves la app como técnico.');
   });
+  $('#ajBackup', bg).onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      const n = HoopoLocal.importarStock(JSON.parse(await f.text()));
+      close(); reloadApp(); route();
+      toast(`Cargado: ${n.furgonetas} ubicaciones, ${n.categorias} familias, ${n.materiales} materiales.`);
+    } catch (err) { toast('No se pudo cargar: ' + err.message); }
+  };
   const r = $('#ajReset', bg);
   r.onclick = () => {
     if (!r.dataset.sure) { r.dataset.sure = '1'; r.textContent = 'Pulsa otra vez para confirmar'; return; }

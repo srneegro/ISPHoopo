@@ -375,6 +375,24 @@
     db: db, reset: function () { mem = seed(); persist(['perfiles', 'gastos', 'conceptos', 'cobros', 'materiales', 'movimientos', 'furgonetas', 'categorias', 'horas_intervenciones', 'horas_descansos']); try { localStorage.removeItem(FILES_KEY); localStorage.removeItem(SES_KEY); } catch (e) {} },
     setRol: function (rol) { var p = (db().perfiles || []).filter(function (x) { return x.id === DEMO_USER.id; })[0]; if (p) { p.rol = rol; persist(['perfiles']); } },
     rol: function () { var p = (db().perfiles || []).filter(function (x) { return x.id === DEMO_USER.id; })[0]; return p ? p.rol : null; },
+    /* Carga en este navegador una copia de seguridad de Stock (botón 💾 de la app real).
+       No envía nada a ningún sitio: sustituye solo los datos de ejemplo de stock. */
+    importarStock: function (b) {
+      if (!b || !Array.isArray(b.materiales) || !Array.isArray(b.furgonetas)) throw new Error('El archivo no parece una copia de seguridad de Stock.');
+      var D = db();
+      D.furgonetas = b.furgonetas.map(function (f) { return Object.assign({}, f); });
+      D.categorias = (b.categorias || []).map(function (c) { return Object.assign({}, c); });
+      D.materiales = b.materiales.map(function (m) { return Object.assign({}, m); });
+      D.movimientos = (b.movimientos || []).map(function (m) { var r = Object.assign({}, m); delete r.materiales; return r; });
+      D._seq = D._seq || {};
+      ['furgonetas', 'materiales', 'movimientos'].forEach(function (t) { D._seq[t] = D[t].reduce(function (mx, r) { return typeof r.id === 'number' && r.id > mx ? r.id : mx; }, 0); });
+      var p = (D.perfiles || []).filter(function (x) { return x.id === DEMO_USER.id; })[0];
+      var ids = D.furgonetas.map(function (f) { return f.id; });
+      if (p && ids.indexOf(p.furgo_id) < 0) p.furgo_id = ids.filter(function (i) { return i !== 0; })[0] || ids[0] || 0;
+      D._meta = Object.assign({}, D._meta || {}, { stock_importado: b.fecha || new Date().toISOString() });
+      persist(['perfiles', 'furgonetas', 'categorias', 'materiales', 'movimientos']);
+      return { furgonetas: D.furgonetas.length, categorias: D.categorias.length, materiales: D.materiales.length, movimientos: D.movimientos.length };
+    },
     user: DEMO_USER
   };
 })();

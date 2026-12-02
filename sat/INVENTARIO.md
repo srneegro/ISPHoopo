@@ -80,6 +80,8 @@ Leyenda: ✅ funciona igual, porque es el mismo código («Probado» marca lo qu
 
 ## Portada nueva (solo en la web Hoopo SAT)
 
+- **Cargar tu copia de Stock**: en Ajustes puedes cargar el .json que descarga el botón 💾 del Stock real. Así salen tus furgonetas, familias, materiales y movimientos. Los datos se quedan solo en ese navegador.
+
 - Resumen leído de los datos de ejemplo: lo que te deben, material a reponer, bolsa de descanso, clientes sin servicio y una lista de pendientes.
 - Pestañas que abren cada app completa.
 - Ajustes de la prueba: ver como técnico o responsable, y volver a los datos de ejemplo.
