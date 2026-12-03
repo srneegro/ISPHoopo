@@ -80,10 +80,10 @@ Leyenda: ✅ funciona igual, porque es el mismo código («Probado» marca lo qu
 
 ## Portada nueva (solo en la web Hoopo SAT)
 
-- **Cargar tu copia de Stock**: en Ajustes puedes cargar el .json que descarga el botón 💾 del Stock real. Así salen tus furgonetas, familias, materiales y movimientos. Los datos se quedan solo en ese navegador.
-
-- Resumen leído de los datos de ejemplo: lo que te deben, material a reponer, bolsa de descanso, clientes sin servicio y una lista de pendientes.
+- Colores de hoopo.es (verde casi negro y turquesa), letra Poppins y el logo de Hoopo en blanco con sus proporciones. Las tres apps llevan el mismo tema.
+- Inicio: la abubilla con cascos, «Servicio Técnico Hoopo» y el calendario de horas extra de todo el equipo, con los descansos pedidos y aprobados y las guardias. Se puede pasar de mes y tocar un día para ver qué hay.
 - Pestañas que abren cada app completa.
+- **Cargar tu copia de Stock**: en Ajustes puedes cargar el .json que descarga el botón 💾 del Stock real. Así salen tus furgonetas, familias, materiales y movimientos. Los datos se quedan solo en ese navegador.
 - Ajustes de la prueba: ver como técnico o responsable, y volver a los datos de ejemplo.
 
 ## Lo que no se puede replicar sin servidor

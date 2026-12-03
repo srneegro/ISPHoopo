@@ -1,70 +1,65 @@
 /* ==========================================================================
-   Tema Hoopo SAT — solo aspecto (versión oscura, para el almacén).
+   Tema Hoopo SAT (colores de hoopo.es): solo aspecto.
    Se carga DESPUÉS del <style> de index.html y solo redefine colores, letras
    y formas. No cambia la estructura, los textos ni el comportamiento.
-   Para volver al aspecto anterior basta con quitar el <link> a este archivo.
    ========================================================================== */
-
-/* Letras propias (licencia OFL, ver fonts/OFL-*.txt). Funcionan sin conexión. */
-@font-face{font-family:"Inter";src:url("../fonts/inter-latin-400-normal.woff2") format("woff2");font-weight:300 400;font-display:swap}
-@font-face{font-family:"Inter";src:url("../fonts/inter-latin-500-normal.woff2") format("woff2");font-weight:500;font-display:swap}
-@font-face{font-family:"Inter";src:url("../fonts/inter-latin-600-normal.woff2") format("woff2");font-weight:600 900;font-display:swap}
-@font-face{font-family:"Playfair Display";src:url("../fonts/playfair-display-latin-500-normal.woff2") format("woff2");font-weight:400 900;font-display:swap}
+/* Letras propias (licencia OFL, ver fonts/OFL-*.txt). Poppins, como hoopo.es. Funcionan sin conexión. */
+@font-face{font-family:"Poppins";src:url("../fonts/poppins-latin-400-normal.woff2") format("woff2");font-weight:300 400;font-display:swap}
+@font-face{font-family:"Poppins";src:url("../fonts/poppins-latin-500-normal.woff2") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Poppins";src:url("../fonts/poppins-latin-600-normal.woff2") format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Poppins";src:url("../fonts/poppins-latin-700-normal.woff2") format("woff2");font-weight:700 900;font-display:swap}
 @font-face{font-family:"JetBrains Mono";src:url("../fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2");font-weight:300 400;font-display:swap}
 @font-face{font-family:"JetBrains Mono";src:url("../fonts/jetbrains-mono-latin-500-normal.woff2") format("woff2");font-weight:500 900;font-display:swap}
 
 :root{
-  /* Tinta de la portada en lugar del azul marino; carmesí aclarado para fondo oscuro */
-  --bg-main:#0D0E10;
-  --card-bg:rgba(255,255,255,.045);
-  --card-border:rgba(255,255,255,.09);
-  --accent:#FF4D5E;                 /* carmesí #D91628 aclarado: se lee sobre tinta y admite texto oscuro encima */
-  --accent-glow:rgba(217,22,40,.28);
-  --text-main:#F4F5F7;
-  --text-muted:#A3A7AE;
-  --violeta:#D91628;
+  --bg-main:#04090B;
+  --card-bg:rgba(16,42,43,.55);
+  --card-border:rgba(34,224,206,.13);
+  --accent:#22E0CE;
+  --accent-glow:rgba(34,224,206,.22);
+  --text-main:#EAF2F2;
+  --text-muted:#93A9A9;
+  --violeta:#1FB5A6;
   /* Ámbar (mío), morado (estándar), rojo (reponer) y verde (ok) se mantienen: llevan significado. */
-  --f-ui:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  --f-mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
-  --f-display:"Playfair Display","Iowan Old Style",Georgia,serif;
+  --f-ui:"Poppins",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 }
 
 *{font-family:var(--f-ui)}
-body{background:radial-gradient(circle at 85% -10%, #3B0B12 0%, var(--bg-main) 60%);-webkit-font-smoothing:antialiased}
+body{background:radial-gradient(1200px 600px at 100% -10%,#0A3634 0%,transparent 60%),radial-gradient(900px 500px at -10% 110%,#082624 0%,transparent 60%),var(--bg-main);background-attachment:fixed;-webkit-font-smoothing:antialiased}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
-/* Superficies: sin tinte azul */
-header{background:rgba(13,14,16,.94)}
-.van-tabs-header,.van-tabs{background:rgba(13,14,16,.78)}
-.resumen-bar{background:rgba(13,14,16,.55)}
-.bottom-bar{background:rgba(13,14,16,.96)}
-.modal-sheet{background:#17181B}
-.toast{background:#1C1D21}
+/* Superficies verde-negro */
+header{background:rgba(7,20,22,.94);border-bottom:1px solid rgba(34,224,206,.12)}
+.van-tabs-header,.van-tabs{background:rgba(7,20,22,.78)}
+.resumen-bar{background:rgba(7,20,22,.55)}
+.bottom-bar{background:rgba(7,20,22,.96)}
+.modal-sheet{background:#0B1A1C;border:1px solid rgba(34,224,206,.12)}
+.toast{background:#10292A}
+input,select,textarea{background:#071416!important;color:#EAF2F2!important;border-color:rgba(234,242,242,.18)!important}
+input:focus,select:focus,textarea:focus{border-color:#22E0CE!important;box-shadow:0 0 0 3px rgba(34,224,206,.18)!important}
 
-/* Restos del azul anterior pasados a carmesí */
-.plate-tag{background:rgba(217,22,40,.16);border-color:rgba(255,77,94,.45);color:var(--accent)}
-.mov-export{background:rgba(217,22,40,.12);border-color:rgba(255,77,94,.35)}
-.sub-chip-add{background:rgba(217,22,40,.06);border-color:rgba(255,77,94,.5)}
-.mov-veces,.hx-tag.descanso{background:rgba(217,22,40,.16);border-color:rgba(255,77,94,.35)}
-.hx-card.big{border-color:rgba(255,77,94,.45);background:rgba(217,22,40,.08)}
-.hx-calc{background:rgba(217,22,40,.08);border-color:rgba(255,77,94,.3)}
-.van-btn.active{background:#F4F5F7;color:#0D0E10;border-color:#F4F5F7;box-shadow:none}
+/* Acentos en turquesa */
+.plate-tag{background:rgba(34,224,206,.12);border-color:rgba(34,224,206,.4);color:var(--accent)}
+.mov-export{background:rgba(34,224,206,.1);border-color:rgba(34,224,206,.3)}
+.sub-chip-add{background:rgba(34,224,206,.06);border-color:rgba(34,224,206,.45)}
+.mov-veces,.hx-tag.descanso{background:rgba(34,224,206,.14);border-color:rgba(34,224,206,.35)}
+.hx-card.big{border-color:rgba(34,224,206,.45);background:rgba(34,224,206,.08)}
+.hx-card.big b{color:var(--accent)}
+.hx-calc{background:rgba(34,224,206,.07);border-color:rgba(34,224,206,.28)}
 
-/* Selección activa en blanco (como los chips en tinta de la portada).
-   El carmesí queda solo para las acciones principales, para no confundirlo con el rojo de «reponer». */
-.nav-btn.active{background:#F4F5F7;color:#0D0E10;border-color:#F4F5F7;box-shadow:none}
-.sub-chip.active{background:rgba(255,255,255,.1);border-color:#F4F5F7;color:#F4F5F7}
-.hx-card.big b{color:var(--text-main)}
+/* Selección activa: turquesa con texto oscuro, como «Ver tarifas» de hoopo.es */
+.nav-btn.active,.van-btn.active{background:#22E0CE;color:#03110F;border-color:#22E0CE;box-shadow:0 8px 22px -12px rgba(34,224,206,.7)}
+.sub-chip.active{background:rgba(34,224,206,.14);border-color:#22E0CE;color:#EAF2F2}
 
-/* Titulares en Playfair, como la portada */
-.header-title span:last-child,.modal-sheet h2{font-family:var(--f-display);font-weight:500;letter-spacing:-.01em}
-.header-title{font-size:1.12rem}
-.modal-sheet h2{font-size:1.25rem}
+/* Logo: el de Hoopo en blanco, con sus proporciones */
+.company-logo-container{background:transparent;border:0;box-shadow:none;padding:0}
+.company-logo,.company-logo[src]{width:auto!important;height:28px!important;border-radius:0;object-fit:contain}
 
-/* Cantidades y cifras en JetBrains Mono */
-.qty-val,.k-num,.mov-row-qty,.hx-card b,.badge-alert,.papelera-count{font-family:var(--f-mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.qty-val,.k-num{font-weight:500}
-
-/* Etiquetas pequeñas en mono mayúsculas */
-.hx-sec,.company-name{font-family:var(--f-mono);font-weight:500;letter-spacing:.1em}
+/* Titulares y cifras */
+.header-title span:last-child,.modal-sheet h2{font-weight:600;letter-spacing:-.01em}
+.header-title{font-size:1.1rem}
+.modal-sheet h2{font-size:1.2rem}
+.qty-val,.k-num,.mov-row-qty,.hx-card b,.badge-alert,.papelera-count{font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.qty-val,.k-num{font-weight:600}
+.hx-sec,.company-name{font-weight:600;letter-spacing:.08em}
 .company-name{text-transform:uppercase;font-size:.68rem}

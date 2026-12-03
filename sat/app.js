@@ -83,54 +83,69 @@ function updateBadges() {
 }
 window.addEventListener('storage', () => { if (current === 'inicio') route(); else updateBadges(); });
 
-/* ---------- Inicio ---------- */
-const go = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
-const ic = {
-  gastos: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/></svg>',
-  stock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8"/></svg>',
-  horas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>',
-  mapa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>',
-};
-const li = (href, n, t, s) => `<a class="li" href="${href}"><span class="tbadge ${n === '!' ? 'caido' : 'none'}">${n}</span><span class="l"><b>${t}</b><span>${s}</span></span>${go}</a>`;
-function inicio() {
-  const d = datos(), now = new Date(), nombre = ((HoopoLocal.db()._meta || {}).nombre || 'David').split(' ')[0];
-  const pend = d.noCob.filter(g => g.estado === 'pendiente');
-  const todo = [];
-  if (d.caidos.length) todo.push(`<a class="li" href="#mapa"><span class="tbadge caido">${d.caidos.length}</span><span class="l"><b>${esc(d.inc.titulo || 'Incidencia abierta')}</b><span>${d.caidos.length} clientes sin servicio${d.inc.municipio ? ' en ' + esc(d.inc.municipio) : ''}${d.sinUbicar.length ? ` · ${d.sinUbicar.length} sin ubicar` : ''}</span></span>${go}</a>`);
-  d.low.slice(0, 3).forEach(m => todo.push(li('#stock', m.cantidad, esc(m.nombre), `Reponer en ${esc(d.furgo.nombre)} · mínimo ${m.minimo}`)));
-  if (d.low.length > 3) todo.push(li('#stock', '+' + (d.low.length - 3), 'Más material por reponer', 'Ábrelo en Stock › Reponer'));
-  if (pend.length) todo.push(li('#gastos', pend.length, 'Gastos por entregar', `${eur(pend.reduce((s, g) => s + Number(g.importe), 0))} sin presentar`));
-  if (d.rol === 'responsable' && d.porValidar.length) todo.push(li('#horas', d.porValidar.length, 'Horas extra por validar', d.porValidar.slice(0, 2).map(i => esc(String(i.email).split('@')[0]) + ' · ' + dayLabel(i.fecha)).join(', ')));
-  if (d.descPend.length) todo.push(li('#horas', d.descPend.length, 'Descansos pedidos', `${d.rol === 'responsable' ? 'Esperan tu aprobación' : 'Esperando aprobación'}: ${d.descPend.slice(0, 2).map(x => dayLabel(x.fecha)).join(', ')}`));
-  return `
-  <div class="intro">
-    <div class="stack" style="gap:6px">
-      <span class="eyebrow">${DIAS[now.getDay()]} ${now.getDate()} de ${MESES[now.getMonth()]}</span>
-      <div class="title-row"><h1>Hola, ${esc(nombre)}. ${d.caidos.length ? `<em>${d.caidos.length} caídas</em> abiertas.` : '<em>Todo en orden.</em>'}</h1></div>
-    </div>
-    <img src="img/hoopo-abubilla.png" alt="">
-  </div>
-  <div class="kpis">
-    <a class="card kpi" href="#gastos"><span class="eyebrow">Te deben</span><span class="v">${eur(d.noCob.reduce((s, g) => s + Number(g.importe), 0))}</span><span class="s">Gastos sin cobrar</span></a>
-    <a class="card kpi ${d.low.length ? 'alert' : ''}" href="#stock"><span class="eyebrow">Reponer</span><span class="v">${d.low.length}</span><span class="s">en ${esc(d.furgo.nombre)}</span></a>
-    <a class="card kpi" href="#horas"><span class="eyebrow">Bolsa de descanso</span><span class="v">${fmtMin(d.bolsa)}</span><span class="s">Horas validadas menos descansos</span></a>
-    <a class="card kpi ${d.caidos.length ? 'alert' : ''}" href="#mapa"><span class="eyebrow">Sin servicio</span><span class="v">${d.caidos.length}</span><span class="s">${esc((d.inc && d.inc.titulo) || 'Sin incidencia')}</span></a>
-  </div>
-  <section class="stack">
-    <h2 class="sec">Pendiente</h2>
-    <div class="card list">${todo.join('') || '<div class="empty"><b>Nada pendiente</b>Cuando haya caídas, material por reponer, gastos sin entregar u horas por validar, aparecerán aquí.</div>'}</div>
-  </section>
-  <section class="stack">
-    <h2 class="sec">Herramientas</h2>
-    <div class="modgrid">
-      <a class="card mod" href="#gastos"><span class="ic">${ic.gastos}</span><span><h3>Gastos</h3><p>Dietas, comisiones, guardias, parking y zona azul. Cobros en mano, reclamaciones, PDF e informe Hoopo.</p></span><span class="go">${go}</span></a>
-      <a class="card mod" href="#stock"><span class="ic">${ic.stock}</span><span><h3>Stock</h3><p>Almacén y furgonetas, entradas y salidas, devoluciones, papelera, familias e informes.</p></span><span class="go">${go}</span></a>
-      <a class="card mod" href="#horas"><span class="ic">${ic.horas}</span><span><h3>Horas extra</h3><p>Intervenciones con factor, validación, bolsa, descansos y resumen por persona.</p></span><span class="go">${go}</span></a>
-      <a class="card mod" href="#mapa"><span class="ic">${ic.mapa}</span><span><h3>Mapa de caídas</h3><p>Pega el aviso, ubica por portal, agrupa por zonas y exporta para planta externa.</p></span><span class="go">${go}</span></a>
-    </div>
-  </section>
-  <p class="note">Esta es la <b>versión de prueba</b>: las cuatro herramientas son las apps de siempre con el diseño nuevo, pero con <b>datos de ejemplo</b> que se guardan solo en este navegador. Nada llega a las bases de datos reales. Estás viendo la app como <b>${d.rol === 'responsable' ? 'responsable' : 'técnico'}</b>; puedes cambiarlo en Ajustes.</p>`;
+/* ---------- Inicio: el pájaro de Hoopo y el calendario de horas extra ---------- */
+const MES_CORTO = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const isoDia = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const cal = { y: new Date().getFullYear(), m: new Date().getMonth(), sel: null };
+function nombreDe(email, uid) {
+  if (uid === HoopoLocal.user.id) return 'Tú';
+  const n = String(email || '').split('@')[0];
+  return n ? n.charAt(0).toUpperCase() + n.slice(1) : 'Compañero';
 }
+const horasTxt = min => { const h = Math.floor(min / 60), m = min % 60; return min >= 480 && !m ? (min === 480 ? 'Día completo' : `${h} h`) : (m ? `${h} h ${pad(m)}` : `${h} h`); };
+function eventosMes() {
+  const D = HoopoLocal.db() || {}, ym = `${cal.y}-${pad(cal.m + 1)}`, porDia = {};
+  const add = (f, e) => { (porDia[f] = porDia[f] || []).push(e); };
+  (D.horas_descansos || []).filter(d => d.estado !== 'rechazado' && String(d.fecha).startsWith(ym))
+    .forEach(d => add(d.fecha, { k: d.estado === 'aprobado' ? 'ok' : 'pend', quien: nombreDe(d.email, d.user_id), txt: `Descanso · ${horasTxt(d.minutos)}`, nota: d.nota || '' }));
+  (D.horas_intervenciones || []).filter(i => i.estado !== 'rechazada' && String(i.fecha).startsWith(ym))
+    .forEach(i => add(i.fecha, { k: 'g', quien: nombreDe(i.email, i.user_id), txt: `Guardia ${String(i.inicio).slice(0, 5)}–${String(i.fin).slice(0, 5)}${i.estado === 'pendiente' ? ' · por validar' : ''}`, nota: i.aviso ? 'Aviso ' + i.aviso : '' }));
+  return porDia;
+}
+function calendario() {
+  const ev = eventosMes(), hoy = isoDia(new Date());
+  const first = new Date(cal.y, cal.m, 1), dias = new Date(cal.y, cal.m + 1, 0).getDate(), lead = (first.getDay() + 6) % 7;
+  let cells = '';
+  for (let i = 0; i < lead; i++) cells += '<span class="cal-day out" aria-hidden="true"></span>';
+  for (let d = 1; d <= dias; d++) {
+    const f = `${cal.y}-${pad(cal.m + 1)}-${pad(d)}`, e = ev[f] || [];
+    const desc = e.filter(x => x.k !== 'g'), g = e.filter(x => x.k === 'g');
+    const cls = desc.some(x => x.k === 'pend') ? 'd-pend' : desc.length ? 'd-ok' : '';
+    const etiqueta = `${d} de ${MESES[cal.m]}${e.length ? ': ' + e.map(x => `${x.quien}, ${x.txt}`).join('; ') : ''}`;
+    cells += `<button type="button" class="cal-day ${cls}${f === hoy ? ' today' : ''}${f === cal.sel ? ' sel' : ''}" data-f="${f}" aria-label="${esc(etiqueta)}"${f === hoy ? ' aria-current="date"' : ''}>${d}<span class="dots">${g.slice(0, 3).map(x => `<i class="${/por validar/.test(x.txt) ? 'p' : ''}"></i>`).join('')}</span></button>`;
+  }
+  const lista = Object.keys(ev).filter(f => !cal.sel || f === cal.sel).sort()
+    .flatMap(f => ev[f].filter(x => cal.sel || x.k !== 'g').map(x => ({ f, ...x })));
+  const titulo = cal.sel ? dayLabel(cal.sel) : 'Días pedidos este mes';
+  const filas = lista.map(x => { const dt = new Date(x.f + 'T12:00'); return `<div class="ev"><span class="d"><b>${dt.getDate()}</b><small>${MES_CORTO[dt.getMonth()]}</small></span><span class="t"><b>${esc(x.quien)}</b><span>${esc(x.txt)}${x.nota && !x.txt.includes(x.nota) ? ' · ' + esc(x.nota) : ''}</span></span><span class="pill ${x.k}">${x.k === 'ok' ? 'Aprobado' : x.k === 'pend' ? 'Pendiente' : 'Guardia'}</span></div>`; }).join('');
+  return `<section class="card cal" aria-labelledby="calT">
+    <div class="cal-head">
+      <h2 id="calT">Calendario de horas extra<small>${MESES[cal.m].charAt(0).toUpperCase() + MESES[cal.m].slice(1)} de ${cal.y} · todo el equipo</small></h2>
+      <button class="iconbtn" type="button" data-cal="-1" aria-label="Mes anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <button class="iconbtn" type="button" data-cal="1" aria-label="Mes siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+    </div>
+    <div class="cal-grid" role="group" aria-label="Días del mes">${['L', 'M', 'X', 'J', 'V', 'S', 'D'].map(x => `<span class="cal-dow" aria-hidden="true">${x}</span>`).join('')}${cells}</div>
+    <div class="cal-legend"><span><i class="pend"></i>Descanso pedido</span><span><i class="ok"></i>Descanso aprobado</span><span><i class="g"></i>Guardia</span></div>
+    <div class="cal-list"><h3>${esc(titulo)}</h3>${filas || `<p class="empty">${cal.sel ? 'Nada apuntado este día.' : 'Nadie ha pedido días este mes.'}</p>`}</div>
+    <div class="wraprow" style="margin-top:12px"><a class="btn ghost sm" href="#horas">Abrir horas extra</a>${cal.sel ? '<button class="btn ghost sm" type="button" data-cal="todo">Ver todo el mes</button>' : ''}</div>
+  </section>`;
+}
+function inicio() {
+  return `
+  <div class="hero">
+    <div class="bird"><img src="img/hoopo-abubilla-cascos.png" alt="Abubilla de Hoopo con cascos y portátil" width="560" height="661"></div>
+    <h1>Servicio Técnico <span>Hoopo</span></h1>
+  </div>
+  <div id="calBox">${calendario()}</div>`;
+}
+function pintarCal() { const b = $('#calBox'); if (b) b.innerHTML = calendario(); }
+document.addEventListener('click', e => {
+  const n = e.target.closest('[data-cal]');
+  if (n) { const v = n.dataset.cal; if (v === 'todo') cal.sel = null; else { cal.m += Number(v); if (cal.m < 0) { cal.m = 11; cal.y--; } if (cal.m > 11) { cal.m = 0; cal.y++; } cal.sel = null; } pintarCal(); return; }
+  const d = e.target.closest('.cal-day[data-f]');
+  if (d) { cal.sel = cal.sel === d.dataset.f ? null : d.dataset.f; pintarCal(); }
+});
+
 
 /* ---------- Ajustes ---------- */
 function ajustes() {
