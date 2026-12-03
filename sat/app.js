@@ -104,7 +104,7 @@ const MES_CORTO = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep'
 const isoDia = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const cal = { y: new Date().getFullYear(), m: new Date().getMonth(), sel: null };
 function nombreDe(email, uid) {
-  if (uid === HoopoLocal.user.id) return 'Tú';
+  if (uid === HoopoLocal.user.id) { const m = ((HoopoLocal.db() || {})._meta || {}).nombre; if (m) return String(m).split(' ')[0]; }
   const n = String(email || '').split('@')[0];
   return n ? n.charAt(0).toUpperCase() + n.slice(1) : 'Compañero';
 }
@@ -113,7 +113,7 @@ function eventosMes() {
   const D = HoopoLocal.db() || {}, ym = `${cal.y}-${pad(cal.m + 1)}`, porDia = {};
   const add = (f, e) => { (porDia[f] = porDia[f] || []).push(e); };
   (D.horas_descansos || []).filter(d => d.estado !== 'rechazado' && String(d.fecha).startsWith(ym))
-    .forEach(d => add(d.fecha, { k: d.estado === 'aprobado' ? 'ok' : 'pend', quien: nombreDe(d.email, d.user_id), txt: `Descanso · ${horasTxt(d.minutos)}`, nota: d.nota || '' }));
+    .forEach(d => add(d.fecha, { k: d.estado === 'aprobado' ? 'ok' : 'pend', quien: nombreDe(d.email, d.user_id), txt: `Recuperación horas · ${horasTxt(d.minutos)}`, nota: d.nota || '' }));
   (D.horas_intervenciones || []).filter(i => i.estado !== 'rechazada' && String(i.fecha).startsWith(ym))
     .forEach(i => add(i.fecha, { k: 'g', quien: nombreDe(i.email, i.user_id), txt: `Guardia ${String(i.inicio).slice(0, 5)}–${String(i.fin).slice(0, 5)}${i.estado === 'pendiente' ? ' · por validar' : ''}`, nota: i.aviso ? 'Aviso ' + i.aviso : '' }));
   return porDia;
@@ -126,9 +126,10 @@ function calendario() {
   for (let d = 1; d <= dias; d++) {
     const f = `${cal.y}-${pad(cal.m + 1)}-${pad(d)}`, e = ev[f] || [];
     const desc = e.filter(x => x.k !== 'g'), g = e.filter(x => x.k === 'g');
-    const cls = desc.some(x => x.k === 'pend') ? 'd-pend' : desc.length ? 'd-ok' : '';
+    const cls = desc.length ? 'has-ev' : '';
+    const chips = desc.slice(0, 3).map(x => `<span class="cal-ev ${x.k}"><span class="full">Recuperación horas </span>${esc(x.quien)}</span>`).join('') + (desc.length > 3 ? `<span class="cal-ev mas">+${desc.length - 3}</span>` : '');
     const etiqueta = `${d} de ${MESES[cal.m]}${e.length ? ': ' + e.map(x => `${x.quien}, ${x.txt}`).join('; ') : ''}`;
-    cells += `<button type="button" class="cal-day ${cls}${f === hoy ? ' today' : ''}${f === cal.sel ? ' sel' : ''}" data-f="${f}" aria-label="${esc(etiqueta)}"${f === hoy ? ' aria-current="date"' : ''}>${d}<span class="dots">${g.slice(0, 3).map(x => `<i class="${/por validar/.test(x.txt) ? 'p' : ''}"></i>`).join('')}</span></button>`;
+    cells += `<button type="button" class="cal-day ${cls}${f === hoy ? ' today' : ''}${f === cal.sel ? ' sel' : ''}" data-f="${f}" aria-label="${esc(etiqueta)}"${f === hoy ? ' aria-current="date"' : ''}><span class="num">${d}</span>${chips}<span class="dots">${g.slice(0, 3).map(x => `<i class="${/por validar/.test(x.txt) ? 'p' : ''}"></i>`).join('')}</span></button>`;
   }
   const lista = Object.keys(ev).filter(f => !cal.sel || f === cal.sel).sort()
     .flatMap(f => ev[f].filter(x => cal.sel || x.k !== 'g').map(x => ({ f, ...x })));
@@ -141,7 +142,7 @@ function calendario() {
       <button class="iconbtn" type="button" data-cal="1" aria-label="Mes siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
     </div>
     <div class="cal-grid" role="group" aria-label="Días del mes">${['L', 'M', 'X', 'J', 'V', 'S', 'D'].map(x => `<span class="cal-dow" aria-hidden="true">${x}</span>`).join('')}${cells}</div>
-    <div class="cal-legend"><span><i class="pend"></i>Descanso pedido</span><span><i class="ok"></i>Descanso aprobado</span><span><i class="g"></i>Guardia</span></div>
+    <div class="cal-legend"><span><i class="pend"></i>Recuperación pedida</span><span><i class="ok"></i>Recuperación aprobada</span><span><i class="g"></i>Guardia</span></div>
     <div class="cal-list"><h3>${esc(titulo)}</h3>${filas || `<p class="empty">${cal.sel ? 'Nada apuntado este día.' : 'Nadie ha pedido días este mes.'}</p>`}</div>
     <div class="wraprow" style="margin-top:12px"><a class="btn ghost sm" href="#horas">Abrir horas extra</a>${cal.sel ? '<button class="btn ghost sm" type="button" data-cal="todo">Ver todo el mes</button>' : ''}</div>
   </section>`;
@@ -172,15 +173,13 @@ function hoyManana() {
   const dias = [[isoDia(h), 'Hoy'], [isoDia(m), 'Mañana']], frases = [];
   dias.forEach(([f, cuando]) => {
     (D.horas_descansos || []).filter(d => d.fecha === f && d.estado !== 'rechazado').forEach(d => {
-      const quien = nombreDe(d.email, d.user_id), yo = quien === 'Tú';
-      frases.push({ k: d.estado === 'aprobado' ? 'ok' : 'pend', t: `${cuando} ${yo ? (d.estado === 'aprobado' ? 'libras' : 'tienes un descanso pedido') : (d.estado === 'aprobado' ? 'libra ' + quien : quien + ' tiene un descanso pedido')}`, s: horasTxt(d.minutos) });
+      frases.push({ k: d.estado === 'aprobado' ? 'ok' : 'pend', t: `${cuando}: Recuperación horas ${nombreDe(d.email, d.user_id)}`, s: `${horasTxt(d.minutos)} · ${d.estado === 'aprobado' ? 'aprobada' : 'pendiente de aprobar'}` });
     });
     (D.horas_intervenciones || []).filter(i => i.fecha === f && i.estado !== 'rechazada').forEach(i => {
-      const quien = nombreDe(i.email, i.user_id);
-      frases.push({ k: 'g', t: `${cuando} ${quien === 'Tú' ? 'tienes guardia' : 'está de guardia ' + quien}`, s: `${String(i.inicio).slice(0, 5)}–${String(i.fin).slice(0, 5)}` });
+      frases.push({ k: 'g', t: `${cuando}: Guardia ${nombreDe(i.email, i.user_id)}`, s: `${String(i.inicio).slice(0, 5)}–${String(i.fin).slice(0, 5)}` });
     });
   });
-  if (!frases.length) return `<div class="hoy"><span class="hoy-i" aria-hidden="true"></span><span><b>Hoy y mañana, sin descansos ni guardias apuntados</b></span></div>`;
+  if (!frases.length) return `<div class="hoy"><span class="hoy-i" aria-hidden="true"></span><span><b>Hoy y mañana, sin recuperaciones ni guardias apuntadas</b></span></div>`;
   return frases.slice(0, 3).map(x => `<div class="hoy ${x.k}"><span class="hoy-i" aria-hidden="true"></span><span><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span></div>`).join('');
 }
 function pintarCal() { const b = $('#calBox'); if (b) b.innerHTML = calendario(); }
