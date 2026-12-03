@@ -5,8 +5,19 @@
    gt, gte, lt, lte, is, match, order, limit, single, maybeSingle, count y relaciones
    (materiales(...) / materiales!inner(...)); auth; storage (fotos como data URL); rpc del stock;
    y un canal de tiempo real que avisa a las otras pestañas/marcos de la misma web. */
+/* Modo «Datos reales · solo lectura» (Ajustes de la web): en vez del simulador se carga supabase-js
+   y mock/conexion-real.js, que conecta con la base unificada y bloquea cualquier cambio. */
+(function () {
+  var real = false; try { real = localStorage.getItem('hoopo-sat-modo') === 'real'; } catch (e) {}
+  if (!real) return;
+  window.__HOOPO_REAL__ = true;
+  var base = (document.currentScript && document.currentScript.src || '').replace(/supabase-local\.js.*$/, '');
+  document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>' +
+    '<script src="' + base + 'conexion-real.js"><\/script>');
+})();
 (function () {
   'use strict';
+  if (window.__HOOPO_REAL__) return;
   var DB_KEY = 'hoopo-sat-db-v1', FILES_KEY = 'hoopo-sat-files-v1', SES_KEY = 'hoopo-sat-session-v1';
   var DEMO_USER = { id: '0b7e3c1a-5d2f-4c8e-9a10-7f6d2e4b1c01', email: 'david@hoopo.es' };
   var COMPI = { id: '1c8f4d2b-6e3a-4d9f-8b21-8a7e3f5c2d02', email: 'jose@hoopo.es' };

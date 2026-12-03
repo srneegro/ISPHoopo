@@ -80,7 +80,7 @@ function route() {
   document.title = k === 'inicio' ? 'Hoopo SAT' : `${VIEWS[k]} · Hoopo SAT`;
   document.body.classList.toggle('in-app', k !== 'inicio');
   const view = $('#view'), frame = $('#appFrame');
-  if (k === 'inicio') { frame.hidden = true; view.hidden = false; view.innerHTML = inicio(); window.scrollTo(0, 0); }
+  if (k === 'inicio') { frame.hidden = true; view.hidden = false; view.innerHTML = inicio(); window.scrollTo(0, 0); if (REAL && realListo) refrescarReal(); }
   else {
     view.hidden = true; frame.hidden = false;
     const a = APPS[k], want = new URL(a.src, location.href).href;
@@ -105,7 +105,7 @@ const isoDia = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate
 const cal = { y: new Date().getFullYear(), m: new Date().getMonth(), sel: null };
 function nombreDe(email, uid) {
   if (uid === HoopoLocal.user.id) { const m = ((HoopoLocal.db() || {})._meta || {}).nombre; if (m) return String(m).split(' ')[0]; }
-  const n = String(email || '').split('@')[0];
+  const n = String(email || '').split('@')[0].split(/[._-]/)[0];
   return n ? n.charAt(0).toUpperCase() + n.slice(1) : 'Compañero';
 }
 const horasTxt = min => { const h = Math.floor(min / 60), m = min % 60; return min >= 480 && !m ? (min === 480 ? 'Día completo' : `${h} h`) : (m ? `${h} h ${pad(m)}` : `${h} h`); };
@@ -147,12 +147,44 @@ function calendario() {
     <div class="wraprow" style="margin-top:12px"><a class="btn ghost sm" href="#horas">Abrir horas extra</a>${cal.sel ? '<button class="btn ghost sm" type="button" data-cal="todo">Ver todo el mes</button>' : ''}</div>
   </section>`;
 }
+const REAL = !!HoopoLocal.real;
+let realListo = !REAL, realSesion = false;
+function bloqueReal() {
+  if (!REAL) return '';
+  if (!realListo) return `<p class="note">Cargando tus datos…</p>`;
+  if (!realSesion) return `<form class="card cal entrar" id="fEntrar">
+      <h2 style="font-weight:600;font-size:18px">Entra con tu usuario</h2>
+      <p class="hint">El mismo correo y contraseña que usas en el Stock de siempre. Solo lectura: desde aquí no se puede cambiar nada.</p>
+      <div class="f"><span class="lab">Correo</span><input class="in" type="email" id="eMail" autocomplete="username" required></div>
+      <div class="f"><span class="lab">Contraseña</span><input class="in" type="password" id="ePass" autocomplete="current-password" required></div>
+      <p class="hint" id="eErr" hidden style="color:var(--danger)"></p>
+      <div class="wraprow"><button class="btn" type="submit">Entrar</button></div>
+    </form>`;
+  const errs = HoopoLocal.errores || [];
+  return errs.length ? `<p class="note" style="color:var(--pend)">No se ha podido leer todo: ${esc(errs.join(' · '))}</p>` : '';
+}
+async function refrescarReal() {
+  if (!REAL) return;
+  try { realSesion = await HoopoLocal.cargar(); } catch (e) { realSesion = false; (HoopoLocal.errores = HoopoLocal.errores || []).push(e.message); }
+  realListo = true;
+  if (current === 'inicio') { const v = $('#view'); if (v) v.innerHTML = inicio(); }
+  updateBadges();
+}
+document.addEventListener('submit', async e => {
+  if (e.target.id !== 'fEntrar') return;
+  e.preventDefault();
+  const err = $('#eErr'); err.hidden = true;
+  const r = await HoopoLocal.entrar($('#eMail').value.trim(), $('#ePass').value);
+  if (r.error) { err.textContent = 'No se ha podido entrar: ' + r.error.message; err.hidden = false; return; }
+  reloadApp(); await refrescarReal(); toast('Has entrado. Verás tus datos reales en solo lectura.');
+});
 function inicio() {
   return `
   <div class="hero">
     <div class="bird"><img src="img/hoopo-abubilla-cascos.png" alt="Abubilla de Hoopo con cascos y portátil" width="560" height="661"></div>
     <h1>Servicio Técnico <span>Hoopo</span></h1>
   </div>
+  ${bloqueReal()}
   <div class="hoys" aria-live="polite">${hoyManana()}</div>
   <div id="calBox">${calendario()}</div>
   ${avisos()}`;
@@ -197,20 +229,29 @@ function ajustes() {
   const root = $('#sheetRoot');
   root.innerHTML = `<div class="sheet-bg"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ajT">
     <div class="between"><h2 id="ajT">Ajustes de la prueba</h2><button class="iconbtn" type="button" data-close aria-label="Cerrar">✕</button></div>
-    <div class="f"><span class="lab">Ver la app como</span><div class="seg" id="ajRol"><button type="button" data-v="tecnico" aria-pressed="${rol === 'tecnico'}">Técnico</button><button type="button" data-v="responsable" aria-pressed="${rol === 'responsable'}">Responsable</button></div>
-    <span class="hint">El responsable valida horas, aprueba descansos y puede tocar todas las furgonetas. El técnico solo la suya.</span></div>
+    <div class="f"><span class="lab">Datos</span><div class="seg" id="ajModo"><button type="button" data-v="ejemplo" aria-pressed="${!REAL}">De ejemplo</button><button type="button" data-v="real" aria-pressed="${REAL}">Reales (solo lectura)</button></div>
+    <span class="hint">${REAL ? 'Conectada a la base unificada con tu usuario. Puedes mirarlo todo, pero no se guarda ningún cambio.' : 'Con «Reales» entras con tu usuario y ves tus datos de verdad, sin poder cambiarlos.'}</span></div>
+    ${REAL ? `<div class="wraprow"><button class="btn ghost sm" type="button" id="ajSalir">Cerrar sesión</button></div>` : ''}
+    ${REAL ? '' : `<div class="f"><span class="lab">Ver la app como</span><div class="seg" id="ajRol"><button type="button" data-v="tecnico" aria-pressed="${rol === 'tecnico'}">Técnico</button><button type="button" data-v="responsable" aria-pressed="${rol === 'responsable'}">Responsable</button></div>
+    <span class="hint">El responsable valida horas, aprueba descansos y puede tocar todas las furgonetas. El técnico solo la suya.</span></div>`}
     <div class="f"><span class="lab">Aspecto</span><div class="seg" id="ajTema"><button type="button" data-v="oscuro" aria-pressed="${temaActual() === 'oscuro'}">Oscuro (Hoopo)</button><button type="button" data-v="claro" aria-pressed="${temaActual() === 'claro'}">Claro</button></div>
     <span class="hint">El claro se lee mejor a pleno sol. Se recuerda en este navegador.</span></div>
-    <span class="lab">Tus datos de Stock</span>
+    ${REAL ? '' : `<span class="lab">Tus datos de Stock</span>
     <p class="hint">En el Stock real pulsa 💾 para descargar la copia de seguridad (.json) y cárgala aquí. Verás tus furgonetas, familias, materiales y movimientos. Se quedan solo en este navegador: no se suben a ningún sitio ni cambian nada del Stock real.</p>
     <div class="wraprow"><label class="btn sm" style="cursor:pointer">Cargar copia de Stock (.json)<input type="file" id="ajBackup" accept=".json,application/json" hidden></label></div>
     <span class="lab">Datos de ejemplo</span>
     <p class="hint">Todo se guarda solo en este navegador. Si lo restauras, vuelven los datos de ejemplo del principio y se pierde lo que hayas apuntado.</p>
-    <div class="wraprow"><button class="btn danger sm" type="button" id="ajReset">Volver a los datos de ejemplo</button></div>
+    <div class="wraprow"><button class="btn danger sm" type="button" id="ajReset">Volver a los datos de ejemplo</button></div>`}
   </div></div>`;
   const bg = root.firstElementChild, close = () => { root.innerHTML = ''; };
   bg.addEventListener('click', e => { if (e.target === bg) close(); });
   $$('[data-close]', bg).forEach(b => b.onclick = close);
+  $$('#ajModo button', bg).forEach(b => b.onclick = () => {
+    if ((b.dataset.v === 'real') === REAL) return;
+    try { localStorage.setItem('hoopo-sat-modo', b.dataset.v === 'real' ? 'real' : 'ejemplo'); } catch (e) {}
+    location.hash = '#inicio'; location.reload();
+  });
+  const sal = $('#ajSalir', bg); if (sal) sal.onclick = async () => { await HoopoLocal.salir(); close(); reloadApp(); await refrescarReal(); toast('Sesión cerrada.'); };
   $$('#ajRol button', bg).forEach(b => b.onclick = () => {
     $$('#ajRol button', bg).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
     HoopoLocal.setRol(b.dataset.v); reloadApp(); route();
@@ -221,7 +262,7 @@ function ajustes() {
     try { localStorage.setItem(TEMA_KEY, b.dataset.v); } catch (e) {}
     aplicarTema();
   });
-  $('#ajBackup', bg).onchange = async e => {
+  const bk = $('#ajBackup', bg); if (bk) bk.onchange = async e => {
     const f = e.target.files[0]; if (!f) return;
     try {
       const n = HoopoLocal.importarStock(JSON.parse(await f.text()));
@@ -230,7 +271,7 @@ function ajustes() {
     } catch (err) { toast('No se pudo cargar: ' + err.message); }
   };
   const r = $('#ajReset', bg);
-  r.onclick = () => {
+  if (r) r.onclick = () => {
     if (!r.dataset.sure) { r.dataset.sure = '1'; r.textContent = 'Pulsa otra vez para confirmar'; return; }
     HoopoLocal.reset();
     try { Object.keys(localStorage).filter(k => k.startsWith('mapa-caidas') || k === 'hoopo-sat-mapa-sembrado').forEach(k => localStorage.removeItem(k)); } catch (e) {}
@@ -244,4 +285,8 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#sheetRoo
 $('#btnAjustes').onclick = ajustes;
 
 window.addEventListener('hashchange', route);
+if (REAL) { const ch = $('.demo-chip'); if (ch) { ch.textContent = 'Datos reales · solo lectura'; ch.classList.add('real'); ch.title = 'Conectada a la base unificada. No se guarda ningún cambio.'; }
+  const rf = $('.rail-foot span'); if (rf) rf.textContent = 'Datos reales en solo lectura. El Mapa de caídas sigue guardándose solo en este navegador.';
+  const ft = $('.foot'); if (ft) ft.textContent = '© 2026 David Villa · Hoopo SAT · Datos reales en solo lectura'; }
 route();
+refrescarReal();
