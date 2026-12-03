@@ -140,6 +140,7 @@ function inicio() {
     <div class="bird"><img src="img/hoopo-abubilla-cascos.png" alt="Abubilla de Hoopo con cascos y portátil" width="560" height="661"></div>
     <h1>Servicio Técnico <span>Hoopo</span></h1>
   </div>
+  <div class="hoys" aria-live="polite">${hoyManana()}</div>
   <div id="calBox">${calendario()}</div>
   ${avisos()}`;
 }
@@ -152,6 +153,23 @@ function avisos() {
     ${item('#gastos', eur(sumPend).replace(' €', '<small> €</small>'), 'Gastos sin entregar', `${pend.length} ${pend.length === 1 ? 'apunte' : 'apuntes'}`, pend.length > 0)}
     ${item('#mapa', d.caidos.length, 'Sin servicio', esc((d.inc && d.inc.titulo) || 'Sin caídas abiertas'), d.caidos.length > 0)}
   </section>`;
+}
+/* Mejora 4: aviso de hoy y mañana (descansos y guardias apuntados) */
+function hoyManana() {
+  const D = HoopoLocal.db() || {}, h = new Date(), m = new Date(h.getFullYear(), h.getMonth(), h.getDate() + 1);
+  const dias = [[isoDia(h), 'Hoy'], [isoDia(m), 'Mañana']], frases = [];
+  dias.forEach(([f, cuando]) => {
+    (D.horas_descansos || []).filter(d => d.fecha === f && d.estado !== 'rechazado').forEach(d => {
+      const quien = nombreDe(d.email, d.user_id), yo = quien === 'Tú';
+      frases.push({ k: d.estado === 'aprobado' ? 'ok' : 'pend', t: `${cuando} ${yo ? (d.estado === 'aprobado' ? 'libras' : 'tienes un descanso pedido') : (d.estado === 'aprobado' ? 'libra ' + quien : quien + ' tiene un descanso pedido')}`, s: horasTxt(d.minutos) });
+    });
+    (D.horas_intervenciones || []).filter(i => i.fecha === f && i.estado !== 'rechazada').forEach(i => {
+      const quien = nombreDe(i.email, i.user_id);
+      frases.push({ k: 'g', t: `${cuando} ${quien === 'Tú' ? 'tienes guardia' : 'está de guardia ' + quien}`, s: `${String(i.inicio).slice(0, 5)}–${String(i.fin).slice(0, 5)}` });
+    });
+  });
+  if (!frases.length) return `<div class="hoy"><span class="hoy-i" aria-hidden="true"></span><span><b>Hoy y mañana, sin descansos ni guardias apuntados</b></span></div>`;
+  return frases.slice(0, 3).map(x => `<div class="hoy ${x.k}"><span class="hoy-i" aria-hidden="true"></span><span><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span></div>`).join('');
 }
 function pintarCal() { const b = $('#calBox'); if (b) b.innerHTML = calendario(); }
 document.addEventListener('click', e => {
