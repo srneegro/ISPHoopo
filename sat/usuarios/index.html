@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Usuarios · Hoopo SAT</title>
+<script src="../mock/supabase-local.js?v=20261203-3"></script>
+<style>
+@font-face{font-family:"Poppins";src:url("../fonts/poppins-latin-400-normal.woff2") format("woff2");font-weight:300 400;font-display:swap}
+@font-face{font-family:"Poppins";src:url("../fonts/poppins-latin-500-normal.woff2") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Poppins";src:url("../fonts/poppins-latin-600-normal.woff2") format("woff2");font-weight:600;font-display:swap}
+:root{color-scheme:dark;--bg:#04090B;--surface:#0B1A1C;--surface2:#10292A;--ink:#EAF2F2;--muted:#93A9A9;--line:rgb(34 224 206 / .13);--field:rgb(234 242 242 / .2);
+  --accent:#22E0CE;--on-accent:#03110F;--accent-soft:rgb(34 224 206 / .12);--danger:#FF7A7A;--pend:#FFD36B;--pend-bg:rgb(255 196 0 / .13);--ok:#6EE59A;--ok-bg:rgb(60 210 120 / .13);--bad-bg:rgb(255 90 95 / .14);
+  --sans:"Poppins",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+html.tema-claro{color-scheme:light;--bg:#F2F7F7;--surface:#FFFFFF;--surface2:#E6F2F1;--ink:#0B1F1F;--muted:#4F6666;--line:rgb(11 138 128 / .18);--field:rgb(11 31 31 / .22);
+  --accent:#0B8A80;--on-accent:#FFFFFF;--accent-soft:rgb(11 138 128 / .1);--danger:#B3261E;--pend:#7A5C00;--pend-bg:#FFF1C4;--ok:#1D6B35;--ok-bg:#D8F1DE;--bad-bg:#FBE3E1}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+.wrap{max-width:820px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-right)) 110px max(16px,env(safe-area-inset-left))}
+h1{font-size:22px;font-weight:600;margin:4px 0}
+.sub{color:var(--muted);margin:0 0 16px;font-size:14px;line-height:1.45}
+.note{background:var(--pend-bg);color:var(--pend);border-radius:12px;padding:12px 14px;margin:0 0 14px;font-size:14px;line-height:1.45}
+.list{display:flex;flex-direction:column;gap:10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px}
+.card.off{opacity:.62}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.card h3{margin:0;font-size:15.5px;font-weight:600;word-break:break-all}
+.meta{margin:6px 0 0;color:var(--muted);font-size:13px;line-height:1.45}
+.tag{font-size:12px;font-weight:600;padding:4px 9px;border-radius:999px;white-space:nowrap;background:var(--accent-soft);color:var(--accent)}
+.tag.off{background:var(--bad-bg);color:var(--danger)}.tag.tec{background:var(--surface2);color:var(--ink)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{height:38px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);padding:0 14px;font:500 14px var(--sans);cursor:pointer}
+.btn.pri{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:600}
+.btn.danger{color:var(--danger);border-color:rgb(255 122 122 / .4)}
+.fab{white-space:nowrap;position:fixed;left:50%;transform:translateX(-50%);bottom:max(18px,env(safe-area-inset-bottom));height:52px;padding:0 26px;font-size:16px;z-index:5;box-shadow:0 10px 30px -10px rgb(0 0 0 / .6)}
+.sheet-bg{position:fixed;inset:0;background:rgb(0 0 0 / .55);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet{background:var(--surface);width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:18px 16px max(18px,env(safe-area-inset-bottom));max-height:92vh;overflow:auto;border:1px solid var(--line)}
+@media (min-width:700px){.sheet-bg{align-items:center}.sheet{border-radius:20px}}
+.sheet h2{margin:0 0 12px;font-size:18px;font-weight:600}
+.f{display:flex;flex-direction:column;gap:6px;margin:0 0 12px}
+.lab{font-size:13px;color:var(--muted);font-weight:500}
+input,select{width:100%;height:46px;border:1px solid var(--field);border-radius:12px;padding:0 12px;background:var(--surface);color:var(--ink);font:15px var(--sans)}
+input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.seg{display:flex;gap:6px}.seg button{flex:1;height:42px;border-radius:12px;border:1px solid var(--field);background:transparent;color:var(--ink);font:500 14px var(--sans);cursor:pointer}
+.seg button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.checks{display:flex;flex-wrap:wrap;gap:8px}.checks label{display:flex;gap:6px;align-items:center;border:1px solid var(--field);border-radius:10px;padding:8px 10px;font-size:13.5px}
+.checks input{width:16px;height:16px}
+.hint{font-size:12.5px;color:var(--muted);line-height:1.4}
+.err{color:var(--danger);font-size:13px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:50;max-width:calc(100% - 32px)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Usuarios</h1>
+  <p class="sub">Quién puede entrar en la web, con qué rol y qué furgoneta lleva. Solo lo ven los responsables.</p>
+  <div id="aviso"></div>
+  <div class="list" id="lista"></div>
+</div>
+<button class="btn pri fab" id="nuevo" hidden>+ Dar de alta</button>
+<div id="capa"></div>
+<div class="toast" id="toast" hidden></div>
+<script>
+'use strict';
+const sb = window.supabase.createClient('https://bechbjblvkosdmbmhqhs.supabase.co', 'sb_publishable_udJhbUxIcPs2jgTrjAhc2w_ijxP-8k_');
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+let datos = { usuarios: [], furgonetas: [], yo: null };
+
+function toast(t) { const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 3200); }
+async function llamar(body) {
+  const { data, error } = await sb.functions.invoke('usuarios', { body });
+  if (error) {
+    let msg = error.message || 'Error';
+    try { const j = await error.context.json(); if (j && j.error) msg = j.error; } catch (e) {}
+    if (/Failed to send|fetch|404|not found/i.test(msg)) msg = 'Falta instalar la función «usuarios» en Supabase.';
+    throw new Error(msg);
+  }
+  if (data && data.error) throw new Error(data.error);
+  return data;
+}
+const nombreFurgo = id => id == null ? 'Sin furgoneta fija' : ((datos.furgonetas.find(f => f.id === id) || {}).nombre || 'Furgoneta ' + id);
+const fecha = iso => iso ? new Date(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' }) : 'nunca';
+
+async function cargar() {
+  if (!window.HoopoLocal || !HoopoLocal.real) { $('#aviso').innerHTML = '<p class="note">Esta pantalla solo funciona con «Datos reales» (Ajustes › Datos › Reales).</p>'; return; }
+  const s = await sb.auth.getSession();
+  if (!s.data.session) { $('#aviso').innerHTML = '<p class="note">Entra con tu usuario desde Inicio.</p>'; return; }
+  $('#aviso').innerHTML = '<p class="sub">Cargando…</p>';
+  try { datos = await llamar({ accion: 'listar' }); $('#aviso').innerHTML = ''; $('#nuevo').hidden = false; pintar(); }
+  catch (e) { $('#aviso').innerHTML = `<p class="note">${esc(e.message)}</p>`; $('#lista').innerHTML = ''; $('#nuevo').hidden = true; }
+}
+function pintar() {
+  const us = datos.usuarios.slice().sort((a, b) => (a.bloqueado - b.bloqueado) || String(a.email).localeCompare(b.email));
+  $('#lista').innerHTML = us.map(u => {
+    const p = u.perfil || {}, resp = p.rol === 'responsable', tieneAcceso = u.permisos.some(x => x.app === 'stock');
+    const extras = (p.furgos_extra || []).map(nombreFurgo);
+    const aprueba = u.permisos.some(x => x.app === 'horas' && x.rol === 'admin');
+    return `<article class="card ${u.bloqueado ? 'off' : ''}">
+      <div class="top"><h3>${esc(u.email)}${u.id === datos.yo ? ' (tú)' : ''}</h3>
+        <span class="tag ${u.bloqueado ? 'off' : resp ? '' : 'tec'}">${u.bloqueado ? 'De baja' : !u.perfil ? 'Sin perfil' : resp ? 'Responsable' : 'Técnico'}</span></div>
+      <p class="meta">${esc(nombreFurgo(p.furgo_id))}${extras.length ? ' · también ' + esc(extras.join(', ')) : ''}${aprueba ? ' · aprueba horas' : ''}<br>
+        Último acceso: ${fecha(u.ultimo_acceso)}${!u.bloqueado && !tieneAcceso ? ' · <b>sin acceso a Stock</b>' : ''}</p>
+      <div class="acts">${u.bloqueado
+        ? `<button class="btn" data-a="reactivar" data-id="${u.id}">Volver a dar acceso</button>`
+        : `<button class="btn" data-a="editar" data-id="${u.id}">Cambiar rol o furgoneta</button>
+           <button class="btn" data-a="clave" data-id="${u.id}">Nueva contraseña</button>
+           ${u.id === datos.yo ? '' : `<button class="btn danger" data-a="baja" data-id="${u.id}">Dar de baja</button>`}`}</div>
+    </article>`;
+  }).join('') || '<p class="sub">No hay usuarios.</p>';
+}
+
+function hoja(html, onSubmit) {
+  $('#capa').innerHTML = `<div class="sheet-bg" id="bg"><form class="sheet" id="fH" novalidate>${html}<p class="err" id="hErr" hidden></p></form></div>`;
+  $('#bg').onclick = e => { if (e.target.id === 'bg') cerrar(); };
+  $('#capa').querySelectorAll('[data-cerrar]').forEach(b => b.onclick = cerrar);
+  $('#capa').querySelectorAll('.seg').forEach(seg => seg.onclick = e => { const b = e.target.closest('button'); if (!b) return; seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); });
+  $('#fH').onsubmit = async e => {
+    e.preventDefault(); const err = $('#hErr'); err.hidden = true;
+    const btn = $('#fH button[type=submit]'); btn.disabled = true;
+    try { await onSubmit(); cerrar(); await cargar(); }
+    catch (x) { err.textContent = x.message; err.hidden = false; }
+    finally { btn.disabled = false; }
+  };
+}
+function cerrar() { $('#capa').innerHTML = ''; }
+const furgoOpts = sel => `<option value="">Sin furgoneta fija</option>` + datos.furgonetas.filter(f => f.activa !== false && f.id !== 0).map(f => `<option value="${f.id}" ${f.id === sel ? 'selected' : ''}>${esc(f.nombre)}</option>`).join('');
+const extrasChecks = sel => `<div class="checks">${datos.furgonetas.filter(f => f.activa !== false && f.id !== 0).map(f => `<label><input type="checkbox" name="extra" value="${f.id}" ${(sel || []).includes(f.id) ? 'checked' : ''}>${esc(f.nombre)}</label>`).join('')}</div>`;
+const rolSeg = r => `<div class="seg" id="hRol"><button type="button" data-v="tecnico" aria-pressed="${r !== 'responsable'}">Técnico</button><button type="button" data-v="responsable" aria-pressed="${r === 'responsable'}">Responsable</button></div>
+  <span class="hint">El técnico solo toca su furgoneta. El responsable toca todo, como tú.</span>`;
+const leerRol = () => ($('#hRol [aria-pressed="true"]') || {}).dataset.v || 'tecnico';
+const leerExtras = () => [...document.querySelectorAll('input[name=extra]:checked')].map(i => +i.value);
+
+function alta() {
+  hoja(`<h2>Dar de alta</h2>
+    <div class="f"><span class="lab">Correo</span><input id="hMail" type="email" autocomplete="off" required></div>
+    <div class="f"><span class="lab">Contraseña (mínimo 8)</span><input id="hPass" type="text" autocomplete="off" required><span class="hint">Dísela tú a la persona. Podrá entrar en la web con ese correo y esa contraseña.</span></div>
+    <div class="f"><span class="lab">Rol</span>${rolSeg('tecnico')}</div>
+    <div class="f"><span class="lab">Su furgoneta</span><select id="hFurgo">${furgoOpts(null)}</select></div>
+    <div class="f"><span class="lab">Puede tocar también (opcional)</span>${extrasChecks([])}</div>
+    <div class="acts"><button class="btn pri" type="submit">Dar de alta</button><button class="btn" type="button" data-cerrar>Cancelar</button></div>`,
+    async () => {
+      await llamar({ accion: 'crear', email: $('#hMail').value, password: $('#hPass').value, rol: leerRol(), furgo_id: $('#hFurgo').value, furgos_extra: leerExtras() });
+      toast('Dado de alta. Ya puede entrar.');
+    });
+  $('#hMail').focus();
+}
+function editar(u) {
+  const p = u.perfil || {};
+  hoja(`<h2>${esc(u.email)}</h2>
+    <div class="f"><span class="lab">Rol</span>${rolSeg(p.rol)}</div>
+    <div class="f"><span class="lab">Su furgoneta</span><select id="hFurgo">${furgoOpts(p.furgo_id)}</select></div>
+    <div class="f"><span class="lab">Puede tocar también</span>${extrasChecks(p.furgos_extra)}</div>
+    <div class="acts"><button class="btn pri" type="submit">Guardar</button><button class="btn" type="button" data-cerrar>Cancelar</button></div>`,
+    async () => { await llamar({ accion: 'cambiar', id: u.id, rol: leerRol(), furgo_id: $('#hFurgo').value, furgos_extra: leerExtras() }); toast('Guardado.'); });
+}
+function clave(u) {
+  hoja(`<h2>Nueva contraseña</h2><p class="hint" style="margin:0 0 12px">${esc(u.email)}</p>
+    <div class="f"><span class="lab">Contraseña (mínimo 8)</span><input id="hPass" type="text" autocomplete="off" required></div>
+    <div class="acts"><button class="btn pri" type="submit">Cambiar</button><button class="btn" type="button" data-cerrar>Cancelar</button></div>`,
+    async () => { await llamar({ accion: 'contrasena', id: u.id, password: $('#hPass').value }); toast('Contraseña cambiada.'); });
+  $('#hPass').focus();
+}
+function baja(u) {
+  hoja(`<h2>¿Dar de baja a ${esc(u.email)}?</h2>
+    <p class="hint" style="margin:0 0 14px">Ya no podrá entrar. Su historial (stock, horas y gastos) se conserva, y puedes volver a darle acceso cuando quieras.</p>
+    <div class="acts"><button class="btn danger" type="submit">Sí, dar de baja</button><button class="btn" type="button" data-cerrar>Cancelar</button></div>`,
+    async () => { await llamar({ accion: 'baja', id: u.id }); toast('Dado de baja.'); });
+}
+$('#nuevo').onclick = alta;
+$('#lista').onclick = async e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const u = datos.usuarios.find(x => x.id === b.dataset.id); if (!u) return;
+  const a = b.dataset.a;
+  if (a === 'editar') editar(u); else if (a === 'clave') clave(u); else if (a === 'baja') baja(u);
+  else if (a === 'reactivar') { b.disabled = true; try { await llamar({ accion: 'reactivar', id: u.id }); toast('Vuelve a tener acceso.'); await cargar(); } catch (x) { toast(x.message); b.disabled = false; } }
+};
+document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrar(); });
+cargar();
+</script>
+</body>
+</html>
