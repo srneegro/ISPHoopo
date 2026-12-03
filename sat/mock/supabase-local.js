@@ -30,7 +30,7 @@
   function tsIso(offDays, hh, mm) { var d = new Date(); d.setDate(d.getDate() + offDays); d.setHours(hh || 10, mm || 0, 0, 0); return d.toISOString(); }
 
   /* ---------- Datos de ejemplo ---------- */
-  var SERIAL = { furgonetas: true, materiales: true, movimientos: true };
+  var SERIAL = { furgonetas: true, materiales: true, movimientos: true, repuestos: true };
   function seed() {
     var U = DEMO_USER.id, db = { _seq: {}, _meta: { nombre: 'David Villa', empresa: 'Hoopo', zona: 'Granada (Costa Tropical)', dias_aviso: 30 } };
     /* Gastos */
@@ -99,6 +99,7 @@
     mov(35, 10, 'Acometida drop 100 m', 1, 'salida', 2); mov(38, 10, 'ONT Huawei HG8145', 0, 'entrada', 10, { quien_email: COMPI.email });
     db.movimientos = mv; db._seq.movimientos = vid;
     db.perfiles = [{ id: DEMO_USER.id, rol: 'responsable', furgo_id: 1, furgos_extra: [], etiqueta: '' }, { id: COMPI.id, rol: 'tecnico', furgo_id: 2, furgos_extra: [], etiqueta: '' }];
+    repuestosEjemplo(db);
     /* Horas extra (dentro de Stock) */
     db.horas_ajustes = [{ id: 1, f_dia: 1.6, f_noche: 1.8, f_madrugada: 1.8, updated_at: tsIso(-30), updated_by: DEMO_USER.email }];
     db.horas_intervenciones = [];
@@ -128,10 +129,22 @@
     r.min_bolsa = Math.round(cd * a.f_dia + cn * a.f_noche + cm * a.f_madrugada);
   }
 
+  /* Repuestos (equipos de sobra que lleva cada técnico) */
+  function repuestosEjemplo(D) {
+    var r = function (id, f, modelo, sn, mac, dd, quien, extra) { return Object.assign({ id: id, furgo_id: f, modelo: modelo, sn: sn, mac: mac, notas: '', estado: 'lo_lleva', cliente: '', creado_email: quien, created_at: tsIso(-dd, 9), cerrado_email: null, cerrado_en: null, updated_at: tsIso(-dd, 9) }, extra || {}); };
+    D.repuestos = [
+      r(1, 2, 'Router Huawei x6', '2102313YQM10N8000417', 'E0:24:7F:3A:91:C2', 6, COMPI.email, { notas: 'De repuesto por si falla alguno' }),
+      r(2, 2, 'Mikrotik hAP ax3', 'HGE09ABC123', '48:A9:8A:12:7C:05', 2, COMPI.email),
+      r(3, 1, 'Router Huawei x6', '2102313YQM10N8000932', 'E0:24:7F:3A:B4:10', 1, DEMO_USER.email),
+      r(4, 1, 'Router 4G TP-Link', '22371E7000211', '9C:53:22:0F:44:A1', 20, DEMO_USER.email, { estado: 'instalado', cliente: 'Bar Paco · OT-4811', cerrado_email: DEMO_USER.email, cerrado_en: tsIso(-12, 17) })
+    ];
+    D._seq.repuestos = 4;
+  }
+
   /* ---------- Almacenamiento ---------- */
   var mem = null;
   function load() { try { var t = localStorage.getItem(DB_KEY); if (t) return JSON.parse(t); } catch (e) {} return null; }
-  function db() { if (!mem) { mem = load(); if (!mem) { mem = seed(); persist(); } } return mem; }
+  function db() { if (!mem) { mem = load(); if (!mem) { mem = seed(); persist(); } else if (!mem.repuestos) { mem._seq = mem._seq || {}; repuestosEjemplo(mem); persist(); } } return mem; }
   function persist(tables) {
     try { localStorage.setItem(DB_KEY, JSON.stringify(mem)); } catch (e) { console.warn('[Hoopo SAT] No se pudo guardar en el navegador', e); }
     if (tables && tables.length) try { localStorage.setItem('hoopo-sat-db-ping', JSON.stringify({ t: tables, at: Date.now(), r: Math.random() })); } catch (e) {}

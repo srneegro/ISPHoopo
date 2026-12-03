@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Repuestos · Hoopo SAT</title>
+<script src="../mock/supabase-local.js"></script>
+<style>
+@font-face{font-family:"Poppins";src:url("../fonts/poppins-latin-400-normal.woff2") format("woff2");font-weight:300 400;font-display:swap}
+@font-face{font-family:"Poppins";src:url("../fonts/poppins-latin-500-normal.woff2") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Poppins";src:url("../fonts/poppins-latin-600-normal.woff2") format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Poppins";src:url("../fonts/poppins-latin-700-normal.woff2") format("woff2");font-weight:700 900;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url("../fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2");font-weight:300 400;font-display:swap}
+:root{color-scheme:dark;
+  --bg:#04090B;--surface:#0B1A1C;--surface2:#10292A;--ink:#EAF2F2;--muted:#93A9A9;--line:rgb(34 224 206 / .13);--field:rgb(234 242 242 / .2);
+  --accent:#22E0CE;--on-accent:#03110F;--accent-soft:rgb(34 224 206 / .12);--danger:#FF7A7A;
+  --pend:#FFD36B;--pend-bg:rgb(255 196 0 / .13);--ok:#6EE59A;--ok-bg:rgb(60 210 120 / .13);--info:#8FD8FF;--info-bg:rgb(80 180 255 / .13);--bad-bg:rgb(255 90 95 / .14);
+  --sans:"Poppins",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+html.tema-claro{color-scheme:light;--bg:#F2F7F7;--surface:#FFFFFF;--surface2:#E6F2F1;--ink:#0B1F1F;--muted:#4F6666;--line:rgb(11 138 128 / .18);--field:rgb(11 31 31 / .22);
+  --accent:#0B8A80;--on-accent:#FFFFFF;--accent-soft:rgb(11 138 128 / .1);--danger:#B3261E;--pend:#7A5C00;--pend-bg:#FFF1C4;--ok:#1D6B35;--ok-bg:#D8F1DE;--info:#0F6B75;--info-bg:#D4F0F2;--bad-bg:#FBE3E1}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+.wrap{max-width:860px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-right)) 120px max(16px,env(safe-area-inset-left))}
+h1{font-size:22px;font-weight:600;margin:4px 0 4px}
+.sub{color:var(--muted);margin:0 0 16px;font-size:14px;line-height:1.45}
+.mono{font-family:var(--mono);font-size:13px;letter-spacing:.01em}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 12px;font:500 13px var(--sans);cursor:pointer}
+.chip b{color:var(--accent);margin-left:6px}
+.chip[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.bar{display:flex;gap:10px;align-items:center;margin:0 0 14px;flex-wrap:wrap}
+.bar input{flex:1;min-width:0}
+.check{display:flex;gap:6px;align-items:center;color:var(--muted);font-size:13px;white-space:nowrap}
+input,select,textarea{width:100%;height:46px;border:1px solid var(--field);border-radius:12px;padding:0 12px;background:var(--surface);color:var(--ink);font:15px var(--sans)}
+textarea{height:70px;padding:10px 12px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.check input{width:18px;height:18px}
+.list{display:flex;flex-direction:column;gap:10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 14px 12px}
+.card .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.card h3{margin:0;font-size:16px;font-weight:600}
+.card .ids{margin:6px 0 0;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;color:var(--muted);font-size:13px}
+.card .ids span{color:var(--ink);word-break:break-all}
+.card .meta{margin:8px 0 0;color:var(--muted);font-size:13px;line-height:1.4}
+.est{font-size:12px;font-weight:600;padding:4px 9px;border-radius:999px;white-space:nowrap}
+.est.lo_lleva{background:var(--pend-bg);color:var(--pend)}.est.instalado{background:var(--ok-bg);color:var(--ok)}
+.est.devuelto{background:var(--info-bg);color:var(--info)}.est.averiado{background:var(--bad-bg);color:var(--danger)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{height:40px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);padding:0 14px;font:500 14px var(--sans);cursor:pointer}
+.btn.pri{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:600}
+.btn.sm{height:34px;font-size:13px;padding:0 12px}
+.fab{white-space:nowrap;position:fixed;left:50%;transform:translateX(-50%);bottom:max(18px,env(safe-area-inset-bottom));height:52px;padding:0 26px;font-size:16px;box-shadow:0 10px 30px -10px rgb(0 0 0 / .6);z-index:5}
+.empty{border:1px dashed var(--line);border-radius:16px;padding:26px 16px;text-align:center;color:var(--muted)}
+.note{background:var(--pend-bg);color:var(--pend);border-radius:12px;padding:12px 14px;margin:0 0 14px;font-size:14px}
+.sheet-bg{position:fixed;inset:0;background:rgb(0 0 0 / .55);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet{background:var(--surface);width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:18px 16px max(18px,env(safe-area-inset-bottom));max-height:92vh;overflow:auto;border:1px solid var(--line)}
+@media (min-width:700px){.sheet-bg{align-items:center}.sheet{border-radius:20px}}
+.sheet h2{margin:0 0 12px;font-size:18px;font-weight:600}
+.f{display:flex;flex-direction:column;gap:6px;margin:0 0 12px}
+.lab{font-size:13px;color:var(--muted);font-weight:500}
+.row{display:flex;gap:8px}.row input{flex:1;min-width:0}
+.scan{flex:none;width:46px;height:46px;border-radius:12px;border:1px solid var(--field);background:var(--surface2);color:var(--accent);display:grid;place-items:center;cursor:pointer}
+.scan svg{width:22px;height:22px}
+.hint{font-size:12.5px;color:var(--muted)}
+.err{color:var(--danger);font-size:13px}
+.cam{position:fixed;inset:0;background:#000;z-index:40;display:flex;flex-direction:column}
+.cam video{flex:1;width:100%;object-fit:cover;min-height:0}
+.cam .marco{position:absolute;left:10%;right:10%;top:38%;height:22%;border:2px solid var(--accent);border-radius:14px;box-shadow:0 0 0 9999px rgb(0 0 0 / .35);pointer-events:none}
+.cam .pie{padding:14px 16px max(16px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:center;gap:10px;color:#fff;background:#000}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:50;max-width:calc(100% - 32px)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Repuestos</h1>
+  <p class="sub">Equipos de sobra que lleva cada técnico por si alguno falla. Cada uno con su número de serie y MAC, para saber siempre quién lo tiene.</p>
+  <div id="aviso"></div>
+  <div class="chips" id="chips"></div>
+  <div class="bar">
+    <input id="buscar" type="search" placeholder="Buscar por SN, MAC o modelo" autocomplete="off">
+    <label class="check"><input type="checkbox" id="verCerrados"> Ver cerrados</label>
+  </div>
+  <div class="list" id="lista"></div>
+</div>
+<button class="btn pri fab" id="nuevo" hidden>+ Apuntar repuesto</button>
+<div id="capa"></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+'use strict';
+const sb = window.supabase.createClient('https://bechbjblvkosdmbmhqhs.supabase.co', 'sb_publishable_udJhbUxIcPs2jgTrjAhc2w_ijxP-8k_');
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const ESTADOS = { lo_lleva: 'Lo lleva', instalado: 'Instalado', devuelto: 'Devuelto', averiado: 'Averiado' };
+let yo = null, perfil = null, furgos = [], items = [], modelos = [], filtroFurgo = null;
+
+function toast(t) { const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 3200); }
+const nombreFurgo = id => (furgos.find(f => f.id === id) || {}).nombre || ('Furgoneta ' + id);
+const quien = e => { const n = String(e || '').split('@')[0].split(/[._-]/)[0]; return n ? n[0].toUpperCase() + n.slice(1) : 'alguien'; };
+function hace(iso) {
+  if (!iso) return '';
+  const d = Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
+  const f = new Date(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+  return d <= 0 ? 'hoy' : d === 1 ? 'ayer' : `hace ${d} días (${f})`;
+}
+function puedo(furgo) {
+  if (!perfil) return false;
+  if (perfil.rol === 'responsable') return true;
+  return perfil.furgo_id === furgo || (perfil.furgos_extra || []).includes(furgo);
+}
+const misFurgos = () => furgos.filter(f => puedo(f.id));
+
+async function cargar() {
+  const s = await sb.auth.getSession(); const ses = s && s.data && s.data.session;
+  if (!ses) { $('#aviso').innerHTML = '<p class="note">Entra con tu usuario desde Inicio para ver los repuestos.</p>'; $('#lista').innerHTML = ''; $('#nuevo').hidden = true; return; }
+  yo = ses.user;
+  const [p, f, r, m] = await Promise.all([
+    sb.from('perfiles').select('*').eq('id', yo.id),
+    sb.from('furgonetas').select('*').order('id'),
+    sb.from('repuestos').select('*').order('created_at', { ascending: false }),
+    sb.from('materiales').select('nombre,categoria').eq('activo', true)
+  ]);
+  if (r.error) {
+    const falta = /does not exist|schema cache|404/i.test(r.error.message || '');
+    $('#aviso').innerHTML = `<p class="note">${falta ? 'Falta crear la tabla de repuestos en la base. Avisa a David.' : 'No se han podido leer los repuestos: ' + esc(r.error.message)}</p>`;
+  } else $('#aviso').innerHTML = '';
+  perfil = (p.data || [])[0] || null;
+  furgos = (f.data || []).filter(x => x.activa !== false && x.id !== 0); /* el almacén no lleva repuestos: para eso está «Devuelto» */
+  items = r.data || [];
+  const re = /router|ont|mikrotik|huawei|tp-?link|wifi|ap |switch|mesh|starlink|cpe|antena/i;
+  modelos = [...new Set((m.data || []).map(x => String(x.nombre).replace(/\s*\(.*?\)\s*/g, ' ').trim()).filter(n => re.test(n)))].sort();
+  $('#nuevo').hidden = !misFurgos().length;
+  pintar();
+}
+
+function pintar() {
+  const abiertos = items.filter(i => i.estado === 'lo_lleva');
+  const porFurgo = {}; abiertos.forEach(i => porFurgo[i.furgo_id] = (porFurgo[i.furgo_id] || 0) + 1);
+  const ids = furgos.map(f => f.id).filter(id => porFurgo[id] || puedo(id));
+  $('#chips').innerHTML = `<button class="chip" data-f="" aria-pressed="${filtroFurgo === null}">Todos<b>${abiertos.length}</b></button>` +
+    ids.map(id => `<button class="chip" data-f="${id}" aria-pressed="${filtroFurgo === id}">${esc(nombreFurgo(id))}<b>${porFurgo[id] || 0}</b></button>`).join('');
+  const q = $('#buscar').value.trim().toLowerCase().replace(/[:\-\s]/g, '');
+  const verCerr = $('#verCerrados').checked;
+  const lista = items.filter(i => (verCerr || i.estado === 'lo_lleva') && (filtroFurgo === null || i.furgo_id === filtroFurgo) &&
+    (!q || (i.sn + i.mac + i.modelo + i.cliente).toLowerCase().replace(/[:\-\s]/g, '').includes(q)));
+  if (!lista.length) { $('#lista').innerHTML = `<div class="empty">${q ? 'No hay ningún repuesto con eso.' : 'Nadie lleva repuestos apuntados ahora mismo.'}</div>`; return; }
+  $('#lista').innerHTML = lista.map(i => {
+    const abierto = i.estado === 'lo_lleva', p = puedo(i.furgo_id);
+    return `<article class="card">
+      <div class="top"><h3>${esc(i.modelo)}</h3><span class="est ${i.estado}">${ESTADOS[i.estado] || i.estado}</span></div>
+      <div class="ids"><b>SN</b><span class="mono">${esc(i.sn) || '—'}</span><b>MAC</b><span class="mono">${esc(i.mac) || '—'}</span></div>
+      <p class="meta">${abierto ? 'Lo lleva' : 'Lo llevaba'} <b>${esc(nombreFurgo(i.furgo_id))}</b> desde ${hace(i.created_at)} · apuntado por ${esc(quien(i.creado_email))}
+        ${!abierto ? `<br>${ESTADOS[i.estado]}${i.cliente ? ' en ' + esc(i.cliente) : ''} ${hace(i.cerrado_en)}${i.cerrado_email ? ' · por ' + esc(quien(i.cerrado_email)) : ''}` : ''}
+        ${i.notas ? `<br>${esc(i.notas)}` : ''}</p>
+      ${p ? `<div class="acts">${abierto ? `
+        <button class="btn sm pri" data-a="instalado" data-id="${i.id}">Instalado en cliente</button>
+        <button class="btn sm" data-a="devuelto" data-id="${i.id}">Devuelto al almacén</button>
+        <button class="btn sm" data-a="averiado" data-id="${i.id}">Averiado</button>` : `<button class="btn sm" data-a="lo_lleva" data-id="${i.id}">Volver a «lo lleva»</button>`}
+        <button class="btn sm" data-a="editar" data-id="${i.id}">Editar</button></div>` : ''}
+    </article>`;
+  }).join('');
+}
+
+/* ---------- Ficha: apuntar o editar ---------- */
+function ficha(it) {
+  const mis = misFurgos(); if (!mis.length) return;
+  const def = it ? it.furgo_id : (perfil && mis.some(f => f.id === perfil.furgo_id) ? perfil.furgo_id : mis[0].id);
+  $('#capa').innerHTML = `<div class="sheet-bg" id="bg"><form class="sheet" id="fFicha" novalidate>
+    <h2>${it ? 'Editar repuesto' : 'Apuntar repuesto'}</h2>
+    <div class="f"><span class="lab">¿Quién lo lleva?</span><select id="fFurgo">${mis.map(f => `<option value="${f.id}" ${f.id === def ? 'selected' : ''}>${esc(f.nombre)}</option>`).join('')}</select></div>
+    <div class="f"><span class="lab">Modelo</span><input id="fModelo" list="dlModelos" required placeholder="Router Huawei x6" value="${esc(it ? it.modelo : ultimoModelo())}"><datalist id="dlModelos">${modelos.map(m => `<option value="${esc(m)}">`).join('')}</datalist></div>
+    <div class="f"><span class="lab">Número de serie (SN)</span><div class="row"><input id="fSn" class="mono" autocapitalize="characters" autocomplete="off" value="${esc(it ? it.sn : '')}"><button type="button" class="scan" data-scan="fSn" aria-label="Escanear SN">${ICO_SCAN}</button></div></div>
+    <div class="f"><span class="lab">MAC</span><div class="row"><input id="fMac" class="mono" autocapitalize="characters" autocomplete="off" placeholder="E0:24:7F:3A:91:C2" value="${esc(it ? it.mac : '')}"><button type="button" class="scan" data-scan="fMac" aria-label="Escanear MAC">${ICO_SCAN}</button></div>
+      <span class="hint" id="hintScan">Con la pistola: pon el cursor en SN y dispara; salta sola a la MAC. En el móvil, toca el icono para leer la pegatina con la cámara.</span></div>
+    <div class="f"><span class="lab">Notas (opcional)</span><textarea id="fNotas">${esc(it ? it.notas : '')}</textarea></div>
+    <p class="err" id="fErr" hidden></p>
+    <div class="acts"><button class="btn pri" type="submit">${it ? 'Guardar' : 'Apuntar'}</button><button class="btn" type="button" id="fCerrar">Cancelar</button></div>
+  </form></div>`;
+  $('#fCerrar').onclick = cerrar; $('#bg').onclick = e => { if (e.target.id === 'bg') cerrar(); };
+  document.querySelectorAll('[data-scan]').forEach(b => b.onclick = () => escanear($('#' + b.dataset.scan)));
+  /* Pistola de códigos de barras USB: escribe como un teclado y acaba con Enter.
+     El Enter pasa al campo siguiente en vez de guardar a medias. */
+  const orden = ['fModelo', 'fSn', 'fMac', 'fNotas'];
+  orden.slice(0, 3).forEach((id, i) => $('#' + id).addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    if (id === 'fMac') $('#fMac').value = normMac($('#fMac').value);
+    if (id === 'fSn') $('#fSn').value = $('#fSn').value.trim().toUpperCase();
+    $('#' + orden[i + 1]).focus();
+  }));
+  setTimeout(() => ($('#fModelo').value ? $('#fSn') : $('#fModelo')).focus(), 50);
+  $('#fFicha').onsubmit = async e => {
+    e.preventDefault();
+    const err = $('#fErr'); err.hidden = true;
+    const datos = { furgo_id: +$('#fFurgo').value, modelo: $('#fModelo').value.trim(), sn: $('#fSn').value.trim().toUpperCase(), mac: normMac($('#fMac').value), notas: $('#fNotas').value.trim() };
+    if (!datos.modelo) { err.textContent = 'Pon el modelo.'; err.hidden = false; return; }
+    if (!datos.sn && !datos.mac) { err.textContent = 'Pon al menos el número de serie o la MAC: es lo que permite controlarlo.'; err.hidden = false; return; }
+    const dup = datos.sn && items.find(x => x.estado === 'lo_lleva' && x.sn.toLowerCase() === datos.sn.toLowerCase() && (!it || x.id !== it.id));
+    if (dup) { err.textContent = `Ese SN ya está apuntado: lo lleva ${nombreFurgo(dup.furgo_id)}.`; err.hidden = false; return; }
+    let r;
+    if (it) r = await sb.from('repuestos').update(datos).eq('id', it.id).select();
+    else r = await sb.from('repuestos').insert(Object.assign({ estado: 'lo_lleva', cliente: '', creado_email: yo.email, created_at: new Date().toISOString() }, datos)).select();
+    if (r.error) { err.textContent = 'No se ha podido guardar: ' + r.error.message; err.hidden = false; return; }
+    if (!it) try { localStorage.setItem('hoopo-repuestos-modelo', datos.modelo); } catch (e) {}
+    cerrar(); toast(it ? 'Guardado.' : 'Repuesto apuntado.'); cargar();
+  };
+}
+function ultimoModelo() { try { return localStorage.getItem('hoopo-repuestos-modelo') || ''; } catch (e) { return ''; } }
+function cerrar() { pararCamara(); $('#capa').innerHTML = ''; }
+function normMac(v) { const h = String(v || '').toUpperCase().replace(/[^0-9A-F]/g, ''); return h.length === 12 ? h.match(/../g).join(':') : String(v || '').trim().toUpperCase(); }
+
+/* ---------- Cambiar estado ---------- */
+function cambiar(it, estado) {
+  if (estado === 'instalado') {
+    $('#capa').innerHTML = `<div class="sheet-bg" id="bg"><form class="sheet" id="fInst">
+      <h2>¿Dónde se ha instalado?</h2>
+      <p class="hint" style="margin:0 0 12px">${esc(it.modelo)} · SN <span class="mono">${esc(it.sn || '—')}</span></p>
+      <div class="f"><span class="lab">Cliente u OT</span><input id="iCli" required placeholder="Bar Paco · OT-4811"></div>
+      <div class="acts"><button class="btn pri" type="submit">Marcar como instalado</button><button class="btn" type="button" id="fCerrar">Cancelar</button></div>
+    </form></div>`;
+    $('#fCerrar').onclick = cerrar; $('#bg').onclick = e => { if (e.target.id === 'bg') cerrar(); };
+    $('#iCli').focus();
+    $('#fInst').onsubmit = e => { e.preventDefault(); const c = $('#iCli').value.trim(); if (!c) return; guardarEstado(it, 'instalado', c); };
+    return;
+  }
+  guardarEstado(it, estado, estado === 'lo_lleva' ? '' : it.cliente);
+}
+async function guardarEstado(it, estado, cliente) {
+  const cierre = estado === 'lo_lleva' ? { cerrado_email: null, cerrado_en: null } : { cerrado_email: yo.email, cerrado_en: new Date().toISOString() };
+  const r = await sb.from('repuestos').update(Object.assign({ estado, cliente: cliente || '' }, cierre)).eq('id', it.id).select();
+  if (r.error) { toast('No se ha podido guardar: ' + r.error.message); return; }
+  cerrar(); toast({ instalado: 'Marcado como instalado.', devuelto: 'Devuelto al almacén.', averiado: 'Marcado como averiado.', lo_lleva: 'Vuelve a estar en la furgoneta.' }[estado]); cargar();
+}
+
+/* ---------- Escáner de código de barras ---------- */
+const ICO_SCAN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M13 8v8M17 8v8"/></svg>';
+let cam = null;
+function cargarZxing() {
+  if (window.ZXing) return Promise.resolve();
+  return new Promise((ok, ko) => { const s = document.createElement('script'); s.src = 'https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js'; s.onload = ok; s.onerror = () => ko(new Error('no se pudo cargar el lector')); document.head.appendChild(s); });
+}
+async function escanear(input) {
+  const div = document.createElement('div'); div.className = 'cam';
+  div.innerHTML = '<video playsinline muted></video><div class="marco"></div><div class="pie"><span>Apunta a la pegatina con el código de barras</span><button class="btn" type="button" style="color:#fff;border-color:#fff4">Cerrar</button></div>';
+  document.body.appendChild(div); cam = { div, stop: null };
+  div.querySelector('button').onclick = pararCamara;
+  const video = div.querySelector('video');
+  const listo = txt => { const v = String(txt || '').trim(); if (!v) return; input.value = input.id === 'fMac' ? normMac(v) : v.toUpperCase(); if (navigator.vibrate) navigator.vibrate(60); pararCamara(); toast('Leído: ' + input.value); };
+  try {
+    if ('BarcodeDetector' in window) {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+      if (!cam) { stream.getTracks().forEach(t => t.stop()); return; }
+      video.srcObject = stream; await video.play();
+      const det = new BarcodeDetector({ formats: ['code_128', 'code_39', 'code_93', 'ean_13', 'ean_8', 'qr_code', 'data_matrix', 'itf', 'upc_a'] });
+      let vivo = true;
+      cam.stop = () => { vivo = false; stream.getTracks().forEach(t => t.stop()); };
+      (async function bucle() { while (vivo) { try { const c = await det.detect(video); if (c.length) { listo(c[0].rawValue); return; } } catch (e) {} await new Promise(r => setTimeout(r, 180)); } })();
+    } else {
+      await cargarZxing();
+      if (!cam) return;
+      const lector = new ZXing.BrowserMultiFormatReader();
+      cam.stop = () => { try { lector.reset(); } catch (e) {} };
+      lector.decodeFromConstraints({ video: { facingMode: 'environment' } }, video, (res) => { if (res) listo(res.getText()); });
+    }
+  } catch (e) {
+    pararCamara();
+    toast(/Permission|NotAllowed/i.test(e.name + e.message) ? 'Sin permiso para usar la cámara. Escribe el número a mano.' : 'No se ha podido abrir la cámara. Escribe el número a mano.');
+  }
+}
+function pararCamara() { if (!cam) return; try { cam.stop && cam.stop(); } catch (e) {} cam.div.remove(); cam = null; }
+
+/* ---------- Eventos ---------- */
+$('#nuevo').onclick = () => ficha(null);
+$('#buscar').oninput = pintar; $('#verCerrados').onchange = pintar;
+$('#chips').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; filtroFurgo = b.dataset.f === '' ? null : +b.dataset.f; pintar(); };
+$('#lista').onclick = e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const it = items.find(x => String(x.id) === b.dataset.id); if (!it) return;
+  if (b.dataset.a === 'editar') ficha(it); else cambiar(it, b.dataset.a);
+};
+document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrar(); });
+/* Sin await dentro del aviso de sesión: supabase-js se bloquea si se pide la sesión desde ahí. */
+sb.auth.onAuthStateChange(ev => { if (ev !== 'INITIAL_SESSION') setTimeout(cargar, 0); });
+cargar();
+</script>
+</body>
+</html>

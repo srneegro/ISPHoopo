@@ -46,8 +46,9 @@ const APPS = {
   stock: { src: 'stock/index.html', after: cerrarHoras },
   horas: { src: 'stock/index.html', after: w => abrirHorasCuandoPueda(w) },
   mapa: { src: 'mapa/index.html' },
+  repuestos: { src: 'repuestos/index.html' },
 };
-const VIEWS = { inicio: 'Inicio', gastos: 'Gastos', stock: 'Stock', horas: 'Horas extra', mapa: 'Mapa de caídas' };
+const VIEWS = { inicio: 'Inicio', gastos: 'Gastos', stock: 'Stock', horas: 'Horas extra', mapa: 'Mapa de caídas', repuestos: 'Repuestos' };
 
 /* ---------- Lectura de los datos de ejemplo ---------- */
 function datos() {
