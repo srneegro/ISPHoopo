@@ -173,3 +173,28 @@ body.in-app .foot{display:none}
 .hoy.pend{border-color:rgb(255 196 0 / .35)}
 .hoy.pend .hoy-i{background:var(--pend)}
 .hoy.g .hoy-i{background:transparent;box-shadow:0 0 0 2px var(--accent) inset}
+
+
+/* Mejora 5: modo claro opcional (Ajustes) */
+:root[data-tema="claro"]{color-scheme:light;
+  --bg:#F2F7F7; --bg2:#FFFFFF; --surface:#FFFFFF; --surface2:#E6F2F1;
+  --ink:#0B1F1F; --muted:#4F6666; --faint:#7D9393;
+  --line:rgb(11 138 128 / .18); --field:rgb(11 31 31 / .2);
+  --accent:#0B8A80; --accent-hi:#0E9F94; --on-accent:#FFFFFF; --accent-soft:rgb(11 138 128 / .1);
+  --pend:#7A5C00; --pend-bg:#FFF1C4; --danger:#B3261E;
+  --shadow:0 1px 2px rgb(11 31 31 / .05),0 10px 26px -16px rgb(11 31 31 / .25)}
+:root[data-tema="claro"] body::before{background:radial-gradient(1000px 520px at 100% -10%,#D7F3F0 0%,transparent 60%)}
+:root[data-tema="claro"] .top{background:rgb(255 255 255 / .86)}
+:root[data-tema="claro"] .tabbar{background:rgb(255 255 255 / .97)}
+:root[data-tema="claro"] .rail{background:rgb(255 255 255 / .8)}
+:root[data-tema="claro"] .rail a:hover{background:rgb(11 31 31 / .04)}
+.logo.logo-cla{display:none!important}
+:root[data-tema="claro"] .logo.logo-osc{display:none!important}
+:root[data-tema="claro"] .logo.logo-cla{display:block!important}
+@media (min-width:900px){:root[data-tema="claro"] .top .logo.logo-cla{display:none!important}}
+:root[data-tema="claro"] .card,:root[data-tema="claro"] .aviso,:root[data-tema="claro"] .hoy{background:#FFFFFF}
+:root[data-tema="claro"] .cal-day{background:rgb(11 31 31 / .04)}
+:root[data-tema="claro"] .cal-day.today{border-color:rgb(11 31 31 / .35)}
+:root[data-tema="claro"] .ev{border-top-color:rgb(11 31 31 / .07)}
+:root[data-tema="claro"] .hero .bird::before{background:radial-gradient(closest-side,rgb(34 224 206 / .35),rgb(34 224 206 / .08) 60%,transparent 100%)}
+:root[data-tema="claro"] .sheet-bg{background:rgb(11 31 31 / .45)}

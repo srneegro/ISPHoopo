@@ -69,3 +69,15 @@ input::placeholder,textarea::placeholder{color:#5F7676}
 html.en-hoopo .brand{display:none}
 html.en-hoopo .toprow{justify-content:flex-end}
 html.en-hoopo header.top{border-radius:0 0 22px 22px;padding-top:12px}
+
+
+/* Modo claro (opcional, desde Ajustes de Hoopo SAT): fondo claro, cabecera verde-negro y turquesa */
+html.tema-claro{color-scheme:light;
+  --bg:#F2F7F7; --surface:#FFFFFF; --fg:#0B1F1F; --muted:#4F6666; --line:#D6E5E4; --field:#B9CCCB;
+  --teal-ink:#0B7F76; --danger:#B3261E;
+  --pend:#7A5C00; --pend-bg:#FFF1C4; --pres:#0F6B75; --pres-bg:#D4F0F2; --ok:#1D6B35; --ok-bg:#D8F1DE;
+  --shadow:0 1px 2px rgb(11 31 31 / .05),0 8px 22px -12px rgb(11 31 31 / .16)}
+html.tema-claro,html.tema-claro body{background:var(--bg)}
+html.tema-claro input[type=text],html.tema-claro input[type=email],html.tema-claro input[type=password],html.tema-claro input[type=date],html.tema-claro input[type=time],html.tema-claro input[type=number],html.tema-claro textarea,html.tema-claro select{background:#FFFFFF;color:var(--fg)}
+html.tema-claro input::placeholder,html.tema-claro textarea::placeholder{color:#8AA0A0}
+html.tema-claro ::-webkit-calendar-picker-indicator{filter:none}

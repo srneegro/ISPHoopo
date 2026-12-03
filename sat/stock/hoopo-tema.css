@@ -66,3 +66,10 @@ input:focus,select:focus,textarea:focus{border-color:#22E0CE!important;box-shado
 
 /* Dentro de Hoopo SAT: sin título ni logo repetidos (la barra de arriba ya los muestra) */
 html.en-hoopo .header-title,html.en-hoopo .company-logo-container{display:none}
+
+
+/* Modo claro (opcional, desde Ajustes de Hoopo SAT).
+   Stock es una app oscura de origen con muchos colores fijos, así que el modo claro invierte
+   la luminosidad manteniendo los tonos (el turquesa sigue siendo turquesa). Las imágenes se dejan como están. */
+html.tema-claro{filter:invert(1) hue-rotate(180deg);background:#04090B}
+html.tema-claro img,html.tema-claro video,html.tema-claro canvas{filter:invert(1) hue-rotate(180deg)}

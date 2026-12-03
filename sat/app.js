@@ -27,7 +27,19 @@ function cerrarHoras(w) { try { w.hxCerrar && w.hxCerrar(); } catch (e) {} }
 
 /* Dentro de Hoopo SAT cada app esconde su propia marca (logo y nombre), porque arriba ya está la barra de Hoopo SAT.
    Los botones de cada app se quedan. Para volver atrás basta con quitar esta llamada. */
-function marcarEmbebido(w) { try { w.document.documentElement.classList.add('en-hoopo'); } catch (e) {} }
+function marcarEmbebido(w) { try { w.document.documentElement.classList.add('en-hoopo'); } catch (e) {} aplicarTemaApp(w); }
+
+/* Mejora 5: modo claro opcional. Se recuerda en este navegador. */
+const TEMA_KEY = 'hoopo-sat-tema';
+function temaActual() { try { return localStorage.getItem(TEMA_KEY) === 'claro' ? 'claro' : 'oscuro'; } catch (e) { return 'oscuro'; } }
+function aplicarTemaApp(w) { try { w.document.documentElement.classList.toggle('tema-claro', temaActual() === 'claro'); } catch (e) {} }
+function aplicarTema() {
+  const claro = temaActual() === 'claro';
+  document.documentElement.dataset.tema = claro ? 'claro' : 'oscuro';
+  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = claro ? '#F2F7F7' : '#04090B';
+  const f = document.getElementById('appFrame'); if (f && f.contentWindow) aplicarTemaApp(f.contentWindow);
+}
+aplicarTema();
 
 const APPS = {
   gastos: { src: 'gastos/index.html' },
@@ -188,6 +200,8 @@ function ajustes() {
     <div class="between"><h2 id="ajT">Ajustes de la prueba</h2><button class="iconbtn" type="button" data-close aria-label="Cerrar">✕</button></div>
     <div class="f"><span class="lab">Ver la app como</span><div class="seg" id="ajRol"><button type="button" data-v="tecnico" aria-pressed="${rol === 'tecnico'}">Técnico</button><button type="button" data-v="responsable" aria-pressed="${rol === 'responsable'}">Responsable</button></div>
     <span class="hint">El responsable valida horas, aprueba descansos y puede tocar todas las furgonetas. El técnico solo la suya.</span></div>
+    <div class="f"><span class="lab">Aspecto</span><div class="seg" id="ajTema"><button type="button" data-v="oscuro" aria-pressed="${temaActual() === 'oscuro'}">Oscuro (Hoopo)</button><button type="button" data-v="claro" aria-pressed="${temaActual() === 'claro'}">Claro</button></div>
+    <span class="hint">El claro se lee mejor a pleno sol. Se recuerda en este navegador.</span></div>
     <span class="lab">Tus datos de Stock</span>
     <p class="hint">En el Stock real pulsa 💾 para descargar la copia de seguridad (.json) y cárgala aquí. Verás tus furgonetas, familias, materiales y movimientos. Se quedan solo en este navegador: no se suben a ningún sitio ni cambian nada del Stock real.</p>
     <div class="wraprow"><label class="btn sm" style="cursor:pointer">Cargar copia de Stock (.json)<input type="file" id="ajBackup" accept=".json,application/json" hidden></label></div>
@@ -202,6 +216,11 @@ function ajustes() {
     $$('#ajRol button', bg).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
     HoopoLocal.setRol(b.dataset.v); reloadApp(); route();
     toast(b.dataset.v === 'responsable' ? 'Ahora ves la app como responsable.' : 'Ahora ves la app como técnico.');
+  });
+  $$('#ajTema button', bg).forEach(b => b.onclick = () => {
+    $$('#ajTema button', bg).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    try { localStorage.setItem(TEMA_KEY, b.dataset.v); } catch (e) {}
+    aplicarTema();
   });
   $('#ajBackup', bg).onchange = async e => {
     const f = e.target.files[0]; if (!f) return;

@@ -11,7 +11,7 @@
 @font-face{font-family:"JetBrains Mono";src:url("../fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2");font-weight:300 400;font-display:swap}
 @font-face{font-family:"JetBrains Mono";src:url("../fonts/jetbrains-mono-latin-500-normal.woff2") format("woff2");font-weight:500 900;font-display:swap}
 
-:root{
+html:not(.tema-claro){
   color-scheme:dark;
   --bg:#04090B; --panel:#0B1A1C; --ink:#EAF2F2; --ink2:#A3B8B8; --ink3:#6F8A8A; --line:rgba(34,224,206,.13);
   --dark:#071416;
@@ -23,82 +23,89 @@
   --f-mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
 }
 
-body{font-family:var(--f-ui);-webkit-font-smoothing:antialiased;background:var(--bg);color:var(--ink)}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+html:not(.tema-claro) body{font-family:var(--f-ui);-webkit-font-smoothing:antialiased;background:var(--bg);color:var(--ink)}
+html:not(.tema-claro) :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
-.top h1{font-weight:600;font-size:17px;letter-spacing:-.01em}
-.sheet h2{font-weight:600;font-size:19px;letter-spacing:-.01em}
-.sec,.stat .k,.review th,.tipo{font-weight:600;letter-spacing:.07em}
-.stat .v,.pin,.badge,.tabs .count,.mtx{font-variant-numeric:tabular-nums}
-.stat .v{font-weight:600}
+html:not(.tema-claro) .top h1{font-weight:600;font-size:17px;letter-spacing:-.01em}
+html:not(.tema-claro) .sheet h2{font-weight:600;font-size:19px;letter-spacing:-.01em}
+html:not(.tema-claro) .sec,html:not(.tema-claro) .stat .k,html:not(.tema-claro) .review th,html:not(.tema-claro) .tipo{font-weight:600;letter-spacing:.07em}
+html:not(.tema-claro) .stat .v,html:not(.tema-claro) .pin,html:not(.tema-claro) .badge,html:not(.tema-claro) .tabs .count,html:not(.tema-claro) .mtx{font-variant-numeric:tabular-nums}
+html:not(.tema-claro) .stat .v{font-weight:600}
 
 /* Superficies verde-negro */
-.top{background:linear-gradient(180deg,#0A2A29,#071416);border-bottom:1px solid var(--line)}
-.chip{background:#10292A;border-color:rgba(34,224,206,.25);color:#EAF2F2}
-.banner button,.banner .bt-tipo{background:#10292A}
-.verdict,.toast{background:#10292A;color:#EAF2F2}
-.toast.err{background:#9E1F25}
-.btn{background:#10292A;color:#EAF2F2;border-color:rgba(234,242,242,.16)}
-.btn.pri{background:#22E0CE;color:#03110F;border-color:#22E0CE}
-.btn.pri:hover{background:#4BE9DA}
-.exb{background:#0B1A1C;color:#EAF2F2;border-color:var(--line)}
-.exb:hover{background:#10292A}
-.exb.big{background:#22E0CE;color:#03110F}
-.exb.big:hover{background:#4BE9DA}
-.mbtn{background:rgba(7,20,22,.92);color:#EAF2F2;border-color:rgba(34,224,206,.25)}
-.sheet h2 button{background:#10292A;color:#EAF2F2}
-.modal{background:rgba(2,6,7,.7)}
-.centro{background:rgba(7,20,22,.92)}
-.leaflet-tooltip.lbl{background:rgba(7,20,22,.9);color:#EAF2F2}
-.danger,.btn.danger{color:#FF7A7A}
-input,select,textarea{background:#071416;color:#EAF2F2;border-color:rgba(234,242,242,.18)}
-input::placeholder,textarea::placeholder{color:#5F7676}
-.leaflet-container{background:#0B1A1C}
-.leaflet-control-attribution{background:rgba(7,20,22,.8)!important;color:#93A9A9!important}
-.leaflet-control-attribution a{color:#22E0CE!important}
-.leaflet-bar a{background:#0B1A1C;color:#EAF2F2;border-color:rgba(34,224,206,.2)}
-.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#0B1A1C;color:#EAF2F2}
+html:not(.tema-claro) .top{background:linear-gradient(180deg,#0A2A29,#071416);border-bottom:1px solid var(--line)}
+html:not(.tema-claro) .chip{background:#10292A;border-color:rgba(34,224,206,.25);color:#EAF2F2}
+html:not(.tema-claro) .banner button,html:not(.tema-claro) .banner .bt-tipo{background:#10292A}
+html:not(.tema-claro) .verdict,html:not(.tema-claro) .toast{background:#10292A;color:#EAF2F2}
+html:not(.tema-claro) .toast.err{background:#9E1F25}
+html:not(.tema-claro) .btn{background:#10292A;color:#EAF2F2;border-color:rgba(234,242,242,.16)}
+html:not(.tema-claro) .btn.pri{background:#22E0CE;color:#03110F;border-color:#22E0CE}
+html:not(.tema-claro) .btn.pri:hover{background:#4BE9DA}
+html:not(.tema-claro) .exb{background:#0B1A1C;color:#EAF2F2;border-color:var(--line)}
+html:not(.tema-claro) .exb:hover{background:#10292A}
+html:not(.tema-claro) .exb.big{background:#22E0CE;color:#03110F}
+html:not(.tema-claro) .exb.big:hover{background:#4BE9DA}
+html:not(.tema-claro) .mbtn{background:rgba(7,20,22,.92);color:#EAF2F2;border-color:rgba(34,224,206,.25)}
+html:not(.tema-claro) .sheet h2 button{background:#10292A;color:#EAF2F2}
+html:not(.tema-claro) .modal{background:rgba(2,6,7,.7)}
+html:not(.tema-claro) .centro{background:rgba(7,20,22,.92)}
+html:not(.tema-claro) .leaflet-tooltip.lbl{background:rgba(7,20,22,.9);color:#EAF2F2}
+html:not(.tema-claro) .danger,html:not(.tema-claro) .btn.danger{color:#FF7A7A}
+html:not(.tema-claro) input,html:not(.tema-claro) select,html:not(.tema-claro) textarea{background:#071416;color:#EAF2F2;border-color:rgba(234,242,242,.18)}
+html:not(.tema-claro) input::placeholder,html:not(.tema-claro) textarea::placeholder{color:#5F7676}
+html:not(.tema-claro) .leaflet-container{background:#0B1A1C}
+html:not(.tema-claro) .leaflet-control-attribution{background:rgba(7,20,22,.8)!important;color:#93A9A9!important}
+html:not(.tema-claro) .leaflet-control-attribution a{color:#22E0CE!important}
+html:not(.tema-claro) .leaflet-bar a{background:#0B1A1C;color:#EAF2F2;border-color:rgba(34,224,206,.2)}
+html:not(.tema-claro) .leaflet-popup-content-wrapper,html:not(.tema-claro) .leaflet-popup-tip{background:#0B1A1C;color:#EAF2F2}
 
-.btn,.mbtn,.banner,.chip{border-radius:999px}
-.mbtn{padding:0 12px}
-.card,.stat,.exb,.zone,.verdict{border-radius:14px}
-.sheet{border-radius:18px 18px 0 0}
+html:not(.tema-claro) .btn,html:not(.tema-claro) .mbtn,html:not(.tema-claro) .banner,html:not(.tema-claro) .chip{border-radius:999px}
+html:not(.tema-claro) .mbtn{padding:0 12px}
+html:not(.tema-claro) .card,html:not(.tema-claro) .stat,html:not(.tema-claro) .exb,html:not(.tema-claro) .zone,html:not(.tema-claro) .verdict{border-radius:14px}
+html:not(.tema-claro) .sheet{border-radius:18px 18px 0 0}
 @media(min-width:769px){.sheet{border-radius:18px}}
-label.f > input,label.f > select,label.f > textarea{border-radius:10px}
-label.f > input:focus,label.f > select:focus,label.f > textarea:focus{outline:2px solid var(--accent);outline-offset:0}
-.tabs button.on{border-bottom-width:2px;color:var(--accent)}
+html:not(.tema-claro) label.f > input,html:not(.tema-claro) label.f > select,html:not(.tema-claro) label.f > textarea{border-radius:10px}
+html:not(.tema-claro) label.f > input:focus,html:not(.tema-claro) label.f > select:focus,html:not(.tema-claro) label.f > textarea:focus{outline:2px solid var(--accent);outline-offset:0}
+html:not(.tema-claro) .tabs button.on{border-bottom-width:2px;color:var(--accent)}
 
 /* Fondos claros de la app original pasados a verde-negro */
 @media screen{
-#map{background:#0B1A1C}
-.tabs,.autor{background:#071416}
-.legend{background:rgba(7,20,22,.92);color:#EAF2F2}
-.leaflet-tooltip.zlbl{background:#071416}
-.card{background:#0B1A1C;color:#EAF2F2}
-.card[style*="#fffbeb"]{background:rgba(255,196,0,.1)!important;border-color:rgba(255,196,0,.45)!important;color:#FFE3A1}
-.card.pcard.sel{border-color:#22E0CE;box-shadow:0 0 0 2px rgba(34,224,206,.35)}
-.tipo.caido{background:rgba(255,90,95,.16);color:#FF9A9D} .tipo.servicio{background:rgba(60,210,120,.15);color:#7BE7A6} .tipo.cto{background:rgba(150,110,255,.18);color:#C4B0FF} .tipo.otro{background:rgba(234,242,242,.1);color:#C9D6D6}
-.pnote{background:rgba(255,90,95,.1);color:#FFB3B5}
-.prec.portal{background:rgba(60,210,120,.15);color:#7BE7A6}
-.prec.portal-cercano,.prec.parecida{background:rgba(255,196,0,.14);color:#FFD36B}
-.prec.calle{background:rgba(255,150,60,.15);color:#FFB27A}
-.prec.aprox{background:rgba(255,90,95,.15);color:#FF9A9D}
-.prec.manual,.prec.gps,.prec.arrastrado{background:rgba(80,180,255,.15);color:#8FD8FF}
-.prec.none{background:rgba(234,242,242,.08);color:#A3B8B8}
-.btn:hover{background:#163536}
-.btn.danger{background:rgba(255,90,95,.08)}
-label.f > input,label.f > select,label.f > textarea{background:#071416;color:#EAF2F2;border-color:rgba(234,242,242,.18)}
-.seg button{background:#071416;color:#A3B8B8;border-right-color:rgba(234,242,242,.1)}
-.stat,.zone{background:#071416}
-.mtx th{background:#10292A}
-.mtx td.close{background:rgba(255,90,95,.18)} .mtx td.mid{background:rgba(255,196,0,.14)}
-.tog{border-bottom-color:rgba(234,242,242,.08)}
-.sheet{background:#0B1A1C;color:#EAF2F2;border:1px solid var(--line)}
-.progress{background:#10292A}
-.pname{color:#EAF2F2}
-a{color:#22E0CE}
+html:not(.tema-claro) #map{background:#0B1A1C}
+html:not(.tema-claro) .tabs,html:not(.tema-claro) .autor{background:#071416}
+html:not(.tema-claro) .legend{background:rgba(7,20,22,.92);color:#EAF2F2}
+html:not(.tema-claro) .leaflet-tooltip.zlbl{background:#071416}
+html:not(.tema-claro) .card{background:#0B1A1C;color:#EAF2F2}
+html:not(.tema-claro) .card[style*="#fffbeb"]{background:rgba(255,196,0,.1)!important;border-color:rgba(255,196,0,.45)!important;color:#FFE3A1}
+html:not(.tema-claro) .card.pcard.sel{border-color:#22E0CE;box-shadow:0 0 0 2px rgba(34,224,206,.35)}
+html:not(.tema-claro) .tipo.caido{background:rgba(255,90,95,.16);color:#FF9A9D} html:not(.tema-claro) .tipo.servicio{background:rgba(60,210,120,.15);color:#7BE7A6} html:not(.tema-claro) .tipo.cto{background:rgba(150,110,255,.18);color:#C4B0FF} html:not(.tema-claro) .tipo.otro{background:rgba(234,242,242,.1);color:#C9D6D6}
+html:not(.tema-claro) .pnote{background:rgba(255,90,95,.1);color:#FFB3B5}
+html:not(.tema-claro) .prec.portal{background:rgba(60,210,120,.15);color:#7BE7A6}
+html:not(.tema-claro) .prec.portal-cercano,html:not(.tema-claro) .prec.parecida{background:rgba(255,196,0,.14);color:#FFD36B}
+html:not(.tema-claro) .prec.calle{background:rgba(255,150,60,.15);color:#FFB27A}
+html:not(.tema-claro) .prec.aprox{background:rgba(255,90,95,.15);color:#FF9A9D}
+html:not(.tema-claro) .prec.manual,html:not(.tema-claro) .prec.gps,html:not(.tema-claro) .prec.arrastrado{background:rgba(80,180,255,.15);color:#8FD8FF}
+html:not(.tema-claro) .prec.none{background:rgba(234,242,242,.08);color:#A3B8B8}
+html:not(.tema-claro) .btn:hover{background:#163536}
+html:not(.tema-claro) .btn.danger{background:rgba(255,90,95,.08)}
+html:not(.tema-claro) label.f > input,html:not(.tema-claro) label.f > select,html:not(.tema-claro) label.f > textarea{background:#071416;color:#EAF2F2;border-color:rgba(234,242,242,.18)}
+html:not(.tema-claro) .seg button{background:#071416;color:#A3B8B8;border-right-color:rgba(234,242,242,.1)}
+html:not(.tema-claro) .stat,html:not(.tema-claro) .zone{background:#071416}
+html:not(.tema-claro) .mtx th{background:#10292A}
+html:not(.tema-claro) .mtx td.close{background:rgba(255,90,95,.18)} html:not(.tema-claro) .mtx td.mid{background:rgba(255,196,0,.14)}
+html:not(.tema-claro) .tog{border-bottom-color:rgba(234,242,242,.08)}
+html:not(.tema-claro) .sheet{background:#0B1A1C;color:#EAF2F2;border:1px solid var(--line)}
+html:not(.tema-claro) .progress{background:#10292A}
+html:not(.tema-claro) .pname{color:#EAF2F2}
+html:not(.tema-claro) a{color:#22E0CE}
 }
-a[href^="tel"]{color:#22E0CE!important}
+html:not(.tema-claro) a[href^="tel"]{color:#22E0CE!important}
 
 /* Dentro de Hoopo SAT: sin el icono repetido (la barra de arriba ya lo muestra) */
 html.en-hoopo header.top > .logo{display:none}
+
+
+/* Modo claro (opcional, desde Ajustes de Hoopo SAT): el aspecto claro de la app con el turquesa de Hoopo */
+html.tema-claro{--accent:#0B8A80;--accent2:#0E9F94;--caido:#E5383B;--bad:#E5383B;--r:14px;
+  --f-ui:"Poppins",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+html.tema-claro body{font-family:var(--f-ui)}
+html.tema-claro .top h1,html.tema-claro .sheet h2{font-weight:600}
