@@ -13,7 +13,7 @@
      Gastos sigue en solo lectura: la app de Gastos original usa otro proyecto y no hay que separar los datos. */
   var esGastosApp = /\/gastos\//.test(location.pathname);
   /* EL DÍA DEL CAMBIO a Gastos nuevo (cuando el equipo deje la app vieja): poner true. */
-  var GASTOS_ESCRITURA = false;
+  var GASTOS_ESCRITURA = true; // activado el 3-dic: el equipo deja la app de Gastos vieja
   var SOLO_LECTURA = esGastosApp && !GASTOS_ESCRITURA;
   var RPC_LECTURA = { horas_personas: 1 };
   var esGastos = /\/gastos\//.test(location.pathname);

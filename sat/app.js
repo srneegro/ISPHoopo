@@ -154,7 +154,7 @@ function bloqueReal() {
   if (!realListo) return `<p class="note">Cargando tus datos…</p>`;
   if (!realSesion) return `<form class="card cal entrar" id="fEntrar">
       <h2 style="font-weight:600;font-size:18px">Entra con tu usuario</h2>
-      <p class="hint">El mismo correo y contraseña que usas en el Stock de siempre. Stock y horas extra se guardan de verdad; Gastos, de momento, solo se mira.</p>
+      <p class="hint">El mismo correo y contraseña que usas en el Stock de siempre. Todo lo que hagas se guarda de verdad.</p>
       <div class="f"><span class="lab">Correo</span><input class="in" type="email" id="eMail" autocomplete="username" required></div>
       <div class="f"><span class="lab">Contraseña</span><input class="in" type="password" id="ePass" autocomplete="current-password" required></div>
       <p class="hint" id="eErr" hidden style="color:var(--danger)"></p>
@@ -230,7 +230,7 @@ function ajustes() {
   root.innerHTML = `<div class="sheet-bg"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ajT">
     <div class="between"><h2 id="ajT">Ajustes de la prueba</h2><button class="iconbtn" type="button" data-close aria-label="Cerrar">✕</button></div>
     <div class="f"><span class="lab">Datos</span><div class="seg" id="ajModo"><button type="button" data-v="ejemplo" aria-pressed="${!REAL}">De ejemplo</button><button type="button" data-v="real" aria-pressed="${REAL}">Reales</button></div>
-    <span class="hint">${REAL ? 'Conectada a la base unificada con tu usuario. Lo que cambies en Stock y horas extra se guarda de verdad (lo mismo que en el Stock de siempre). Gastos sigue en solo lectura hasta dejar la app vieja.' : 'Con «Reales» entras con tu usuario y trabajas con tus datos de verdad: Stock y horas extra se guardan; Gastos solo se mira.'}</span></div>
+    <span class="hint">${REAL ? 'Conectada a la base unificada con tu usuario. Lo que cambies en Stock, horas extra y Gastos se guarda de verdad.' : 'Con «Reales» entras con tu usuario y trabajas con tus datos de verdad.'}</span></div>
     ${REAL ? `<div class="wraprow"><button class="btn ghost sm" type="button" id="ajSalir">Cerrar sesión</button></div>` : ''}
     ${REAL ? '' : `<div class="f"><span class="lab">Ver la app como</span><div class="seg" id="ajRol"><button type="button" data-v="tecnico" aria-pressed="${rol === 'tecnico'}">Técnico</button><button type="button" data-v="responsable" aria-pressed="${rol === 'responsable'}">Responsable</button></div>
     <span class="hint">El responsable valida horas, aprueba descansos y puede tocar todas las furgonetas. El técnico solo la suya.</span></div>`}
@@ -285,8 +285,8 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#sheetRoo
 $('#btnAjustes').onclick = ajustes;
 
 window.addEventListener('hashchange', route);
-if (REAL) { const ch = $('.demo-chip'); if (ch) { ch.textContent = 'Datos reales'; ch.classList.add('real'); ch.title = 'Conectada a la base unificada. Stock y horas extra se guardan; Gastos en solo lectura.'; }
-  const rf = $('.rail-foot span'); if (rf) rf.textContent = 'Datos reales: Stock y horas extra se guardan; Gastos solo se mira. El Mapa de caídas sigue guardándose solo en este navegador.';
+if (REAL) { const ch = $('.demo-chip'); if (ch) { ch.textContent = 'Datos reales'; ch.classList.add('real'); ch.title = 'Conectada a la base unificada. Los cambios se guardan de verdad.'; }
+  const rf = $('.rail-foot span'); if (rf) rf.textContent = 'Datos reales: Stock, horas extra y Gastos se guardan de verdad. El Mapa de caídas sigue guardándose solo en este navegador.';
   const ft = $('.foot'); if (ft) ft.textContent = '© 2026 David Villa · Hoopo SAT · Datos reales'; }
 route();
 refrescarReal();
