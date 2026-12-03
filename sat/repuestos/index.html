@@ -169,16 +169,27 @@ function ficha(it) {
   $('#capa').innerHTML = `<div class="sheet-bg" id="bg"><form class="sheet" id="fFicha" novalidate>
     <h2>${it ? 'Editar repuesto' : 'Apuntar repuesto'}</h2>
     <div class="f"><span class="lab">¿Quién lo lleva?</span><select id="fFurgo">${mis.map(f => `<option value="${f.id}" ${f.id === def ? 'selected' : ''}>${esc(f.nombre)}</option>`).join('')}</select></div>
-    <div class="f"><span class="lab">Modelo</span><input id="fModelo" list="dlModelos" required placeholder="Router Huawei x6" value="${esc(it ? it.modelo : '')}"><datalist id="dlModelos">${modelos.map(m => `<option value="${esc(m)}">`).join('')}</datalist></div>
+    <div class="f"><span class="lab">Modelo</span><input id="fModelo" list="dlModelos" required placeholder="Router Huawei x6" value="${esc(it ? it.modelo : ultimoModelo())}"><datalist id="dlModelos">${modelos.map(m => `<option value="${esc(m)}">`).join('')}</datalist></div>
     <div class="f"><span class="lab">Número de serie (SN)</span><div class="row"><input id="fSn" class="mono" autocapitalize="characters" autocomplete="off" value="${esc(it ? it.sn : '')}"><button type="button" class="scan" data-scan="fSn" aria-label="Escanear SN">${ICO_SCAN}</button></div></div>
     <div class="f"><span class="lab">MAC</span><div class="row"><input id="fMac" class="mono" autocapitalize="characters" autocomplete="off" placeholder="E0:24:7F:3A:91:C2" value="${esc(it ? it.mac : '')}"><button type="button" class="scan" data-scan="fMac" aria-label="Escanear MAC">${ICO_SCAN}</button></div>
-      <span class="hint" id="hintScan">Pulsa el icono para leer el código de barras de la pegatina con la cámara.</span></div>
+      <span class="hint" id="hintScan">Con la pistola: pon el cursor en SN y dispara; salta sola a la MAC. En el móvil, toca el icono para leer la pegatina con la cámara.</span></div>
     <div class="f"><span class="lab">Notas (opcional)</span><textarea id="fNotas">${esc(it ? it.notas : '')}</textarea></div>
     <p class="err" id="fErr" hidden></p>
     <div class="acts"><button class="btn pri" type="submit">${it ? 'Guardar' : 'Apuntar'}</button><button class="btn" type="button" id="fCerrar">Cancelar</button></div>
   </form></div>`;
   $('#fCerrar').onclick = cerrar; $('#bg').onclick = e => { if (e.target.id === 'bg') cerrar(); };
   document.querySelectorAll('[data-scan]').forEach(b => b.onclick = () => escanear($('#' + b.dataset.scan)));
+  /* Pistola de códigos de barras USB: escribe como un teclado y acaba con Enter.
+     El Enter pasa al campo siguiente en vez de guardar a medias. */
+  const orden = ['fModelo', 'fSn', 'fMac', 'fNotas'];
+  orden.slice(0, 3).forEach((id, i) => $('#' + id).addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    if (id === 'fMac') $('#fMac').value = normMac($('#fMac').value);
+    if (id === 'fSn') $('#fSn').value = $('#fSn').value.trim().toUpperCase();
+    $('#' + orden[i + 1]).focus();
+  }));
+  setTimeout(() => ($('#fModelo').value ? $('#fSn') : $('#fModelo')).focus(), 50);
   $('#fFicha').onsubmit = async e => {
     e.preventDefault();
     const err = $('#fErr'); err.hidden = true;
@@ -191,9 +202,11 @@ function ficha(it) {
     if (it) r = await sb.from('repuestos').update(datos).eq('id', it.id).select();
     else r = await sb.from('repuestos').insert(Object.assign({ estado: 'lo_lleva', cliente: '', creado_email: yo.email, created_at: new Date().toISOString() }, datos)).select();
     if (r.error) { err.textContent = 'No se ha podido guardar: ' + r.error.message; err.hidden = false; return; }
+    if (!it) try { localStorage.setItem('hoopo-repuestos-modelo', datos.modelo); } catch (e) {}
     cerrar(); toast(it ? 'Guardado.' : 'Repuesto apuntado.'); cargar();
   };
 }
+function ultimoModelo() { try { return localStorage.getItem('hoopo-repuestos-modelo') || ''; } catch (e) { return ''; } }
 function cerrar() { pararCamara(); $('#capa').innerHTML = ''; }
 function normMac(v) { const h = String(v || '').toUpperCase().replace(/[^0-9A-F]/g, ''); return h.length === 12 ? h.match(/../g).join(':') : String(v || '').trim().toUpperCase(); }
 
