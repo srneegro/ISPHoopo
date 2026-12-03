@@ -86,6 +86,14 @@ Leyenda: ✅ funciona igual, porque es el mismo código («Probado» marca lo qu
 - **Cargar tu copia de Stock**: en Ajustes puedes cargar el .json que descarga el botón 💾 del Stock real. Así salen tus furgonetas, familias, materiales y movimientos. Los datos se quedan solo en ese navegador.
 - Ajustes de la prueba: ver como técnico o responsable, y volver a los datos de ejemplo.
 
+## Mejoras en prueba (un commit cada una, para quitarlas por separado)
+
+1. Sin logo ni título repetidos dentro de cada app.
+2. Iconos de línea en vez de emojis en Stock (`stock/iconos.js`).
+3. Avisos bajo el calendario: por reponer, gastos sin entregar, sin servicio.
+4. Aviso de hoy y mañana: quién libra y quién está de guardia.
+5. Modo claro opcional en Ajustes.
+
 ## Lo que no se puede replicar sin servidor
 
 - **Login real y cuentas por persona.** Aquí entra cualquiera y siempre como David.
