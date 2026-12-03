@@ -254,7 +254,7 @@ function ajustes() {
   $$('[data-close]', bg).forEach(b => b.onclick = close);
   $$('#ajModo button', bg).forEach(b => b.onclick = () => {
     if ((b.dataset.v === 'real') === REAL) return;
-    try { localStorage.setItem('hoopo-sat-modo', b.dataset.v === 'real' ? 'real' : 'ejemplo'); } catch (e) {}
+    try { localStorage.setItem('hoopo-sat-modo', b.dataset.v === 'real' ? 'real' : 'ejemplo'); Object.keys(localStorage).filter(k => k.startsWith('mapa-caidas') || k === 'hoopo-sat-mapa-sembrado').forEach(k => localStorage.removeItem(k)); } catch (e) {}
     location.hash = '#inicio'; location.reload();
   });
   const sal = $('#ajSalir', bg); if (sal) sal.onclick = async () => { await HoopoLocal.salir(); close(); reloadApp(); await refrescarReal(); toast('Sesión cerrada.'); };
