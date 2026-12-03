@@ -709,7 +709,7 @@ const noCobrado=g=>g.estado!=='cobrado';
 const esperaDesde=g=>g.estado==='presentado'&&g.presentado_el?g.presentado_el:g.fecha;
 
 async function cargar(){
-  const rc=await sb.from('conceptos').select('*').order('orden').order('created_at');
+  const rc=await sb.from('conceptos').select('*').eq('user_id',user.id).order('orden').order('created_at');
   if(rc.error){faltaV2=true;conceptos=[];}
   else{
     faltaV2=false;conceptos=rc.data;
@@ -718,12 +718,12 @@ async function cargar(){
       if(!ins.error)conceptos=ins.data.sort((a,b)=>a.orden-b.orden);
     }
   }
-  const {data,error}=await sb.from('gastos').select('*').order('fecha',{ascending:false}).order('created_at',{ascending:false});
+  const {data,error}=await sb.from('gastos').select('*').eq('user_id',user.id).order('fecha',{ascending:false}).order('created_at',{ascending:false});
   if(error){flash('No se pudieron cargar los gastos. Comprueba la conexión.');loaded=true;render();renderCola();return;}
   items=data.map(g=>({...g,hora:g.hora?String(g.hora).slice(0,5):'',importe:Number(g.importe)}));
-  const r2=await sb.from('cobros').select('*').order('fecha',{ascending:false}).order('created_at',{ascending:false});
+  const r2=await sb.from('cobros').select('*').eq('user_id',user.id).order('fecha',{ascending:false}).order('created_at',{ascending:false});
   if(r2.error){cobros=[];sinCobros=true;}else{cobros=r2.data.map(c=>({...c,importe:Number(c.importe),marcado:Number(c.marcado)}));sinCobros=false;}
-  const r3=await sb.from('horas').select('*').order('fecha',{ascending:false}).order('created_at',{ascending:false});
+  const r3=await sb.from('horas').select('*').eq('user_id',user.id).order('fecha',{ascending:false}).order('created_at',{ascending:false});
   if(r3.error){horas=[];sinHoras=true;}else{horas=r3.data.map(h=>({...h,minutos:Number(h.minutos),factor:Number(h.factor),desde:h.desde?String(h.desde).slice(0,5):'',hasta:h.hasta?String(h.hasta).slice(0,5):''}));sinHoras=false;}
   loaded=true;render();
   if(faltaV2)flash(MSG_V2,15000);
