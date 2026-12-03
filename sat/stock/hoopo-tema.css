@@ -63,3 +63,6 @@ input:focus,select:focus,textarea:focus{border-color:#22E0CE!important;box-shado
 .qty-val,.k-num{font-weight:600}
 .hx-sec,.company-name{font-weight:600;letter-spacing:.08em}
 .company-name{text-transform:uppercase;font-size:.68rem}
+
+/* Dentro de Hoopo SAT: sin título ni logo repetidos (la barra de arriba ya los muestra) */
+html.en-hoopo .header-title,html.en-hoopo .company-logo-container{display:none}

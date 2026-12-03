@@ -99,3 +99,6 @@ label.f > input,label.f > select,label.f > textarea{background:#071416;color:#EA
 a{color:#22E0CE}
 }
 a[href^="tel"]{color:#22E0CE!important}
+
+/* Dentro de Hoopo SAT: sin el icono repetido (la barra de arriba ya lo muestra) */
+html.en-hoopo header.top > .logo{display:none}

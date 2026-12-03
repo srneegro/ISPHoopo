@@ -64,3 +64,8 @@ input::placeholder,textarea::placeholder{color:#5F7676}
 .cobrar{background:transparent;border:1.5px solid var(--accent);color:var(--accent)}
 .cobrar.wa{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 .num,.big,.total b{font-family:var(--sans);font-variant-numeric:tabular-nums}
+
+/* Dentro de Hoopo SAT: sin logo ni nombre repetidos (la barra de arriba ya los muestra) */
+html.en-hoopo .brand{display:none}
+html.en-hoopo .toprow{justify-content:flex-end}
+html.en-hoopo header.top{border-radius:0 0 22px 22px;padding-top:12px}

@@ -25,6 +25,10 @@ function abrirHorasCuandoPueda(w, intentos = 40) {
 }
 function cerrarHoras(w) { try { w.hxCerrar && w.hxCerrar(); } catch (e) {} }
 
+/* Dentro de Hoopo SAT cada app esconde su propia marca (logo y nombre), porque arriba ya está la barra de Hoopo SAT.
+   Los botones de cada app se quedan. Para volver atrás basta con quitar esta llamada. */
+function marcarEmbebido(w) { try { w.document.documentElement.classList.add('en-hoopo'); } catch (e) {} }
+
 const APPS = {
   gastos: { src: 'gastos/index.html' },
   stock: { src: 'stock/index.html', after: cerrarHoras },
@@ -70,7 +74,7 @@ function route() {
     const a = APPS[k], want = new URL(a.src, location.href).href;
     if (frame.dataset.app !== k) {
       frame.dataset.app = k;
-      if (frame.src !== want) { frame.onload = () => { const now = APPS[frame.dataset.app]; now && now.after && now.after(frame.contentWindow); }; frame.src = a.src; }
+      if (frame.src !== want) { frame.onload = () => { marcarEmbebido(frame.contentWindow); const now = APPS[frame.dataset.app]; now && now.after && now.after(frame.contentWindow); }; frame.src = a.src; }
       else if (a.after) a.after(frame.contentWindow);
     }
   }
