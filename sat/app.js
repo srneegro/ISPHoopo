@@ -72,8 +72,13 @@ function datos() {
 
 /* ---------- Navegación ---------- */
 let current = null;
+/* Mapa de caídas: con datos reales solo lo ven estas personas (decisión de David, 3-dic). */
+const MAPA_PERMITIDOS = ['david.villa@hoopo.es'];
+function veMapa() { return typeof REAL === 'undefined' || !REAL || MAPA_PERMITIDOS.includes(String(HoopoLocal.user.email || '').toLowerCase()); }
+function aplicarMapa() { const v = veMapa(); $$('[data-nav="mapa"]').forEach(a => { a.hidden = !v; }); }
 function route() {
-  let k = (location.hash || '').slice(1); if (!VIEWS[k]) k = 'inicio';
+  aplicarMapa();
+  let k = (location.hash || '').slice(1); if (!VIEWS[k] || (k === 'mapa' && !veMapa())) k = 'inicio';
   current = k;
   $$('[data-nav]').forEach(a => a.dataset.nav === k ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   $('#where').textContent = VIEWS[k];
@@ -167,6 +172,7 @@ async function refrescarReal() {
   if (!REAL) return;
   try { realSesion = await HoopoLocal.cargar(); } catch (e) { realSesion = false; (HoopoLocal.errores = HoopoLocal.errores || []).push(e.message); }
   realListo = true;
+  aplicarMapa(); if (current === 'mapa' && !veMapa()) location.hash = '#inicio';
   if (current === 'inicio') { const v = $('#view'); if (v) v.innerHTML = inicio(); }
   updateBadges();
 }
@@ -196,7 +202,7 @@ function avisos() {
   return `<section class="avisos" aria-label="Avisos">
     ${item('#stock', d.low.length, 'Por reponer', `en ${esc(d.furgo.nombre)}`, d.low.length > 0)}
     ${item('#gastos', eur(sumPend).replace(' €', '<small> €</small>'), 'Gastos sin entregar', `${pend.length} ${pend.length === 1 ? 'apunte' : 'apuntes'}`, pend.length > 0)}
-    ${item('#mapa', d.caidos.length, 'Sin servicio', esc((d.inc && d.inc.titulo) || 'Sin caídas abiertas'), d.caidos.length > 0)}
+    ${!veMapa() ? '' : item('#mapa', d.caidos.length, 'Sin servicio', esc((d.inc && d.inc.titulo) || 'Sin caídas abiertas'), d.caidos.length > 0)}
   </section>`;
 }
 /* Mejora 4: aviso de hoy y mañana (descansos y guardias apuntados) */
