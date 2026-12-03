@@ -140,7 +140,18 @@ function inicio() {
     <div class="bird"><img src="img/hoopo-abubilla-cascos.png" alt="Abubilla de Hoopo con cascos y portátil" width="560" height="661"></div>
     <h1>Servicio Técnico <span>Hoopo</span></h1>
   </div>
-  <div id="calBox">${calendario()}</div>`;
+  <div id="calBox">${calendario()}</div>
+  ${avisos()}`;
+}
+/* Mejora 3: avisos de las otras apps bajo el calendario */
+function avisos() {
+  const d = datos(), pend = d.noCob.filter(g => g.estado === 'pendiente'), sumPend = pend.reduce((s, g) => s + Number(g.importe), 0);
+  const item = (href, n, t, s, alerta) => `<a class="aviso${alerta ? ' on' : ''}" href="${href}"><b>${n}</b><span><strong>${t}</strong>${s}</span></a>`;
+  return `<section class="avisos" aria-label="Avisos">
+    ${item('#stock', d.low.length, 'Por reponer', `en ${esc(d.furgo.nombre)}`, d.low.length > 0)}
+    ${item('#gastos', eur(sumPend).replace(' €', '<small> €</small>'), 'Gastos sin entregar', `${pend.length} ${pend.length === 1 ? 'apunte' : 'apuntes'}`, pend.length > 0)}
+    ${item('#mapa', d.caidos.length, 'Sin servicio', esc((d.inc && d.inc.titulo) || 'Sin caídas abiertas'), d.caidos.length > 0)}
+  </section>`;
 }
 function pintarCal() { const b = $('#calBox'); if (b) b.innerHTML = calendario(); }
 document.addEventListener('click', e => {
