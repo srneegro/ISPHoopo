@@ -665,6 +665,8 @@ if(!window.supabase||SUPABASE_URL.includes('TU-PROYECTO')){
   return;
 }
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+/* Hoopo SAT: con datos reales el fallo no es de versión, es que Supabase no deja leer el esquema «gastos». No pedir ejecutar SQL. */
+const MSG_V2=window.__HOOPO_REAL__?'Gastos aún no se puede leer desde la web nueva: falta permitir el esquema «gastos» en Supabase (Data API). No ejecutes ningún SQL.':'Falta actualizar la base de datos: ejecuta v2.sql en Supabase y recarga.';
 let user=null,items=[],conceptos=[],cobros=[],sinCobros=false,faltaV2=false,horas=[],sinHoras=false;
 let mes=ymOf(nowParts().fecha),loaded=false,filtro='todos',presArmed=false,pdfArmado=null,alcance='todo';
 
@@ -724,7 +726,7 @@ async function cargar(){
   const r3=await sb.from('horas').select('*').order('fecha',{ascending:false}).order('created_at',{ascending:false});
   if(r3.error){horas=[];sinHoras=true;}else{horas=r3.data.map(h=>({...h,minutos:Number(h.minutos),factor:Number(h.factor),desde:h.desde?String(h.desde).slice(0,5):'',hasta:h.hasta?String(h.hasta).slice(0,5):''}));sinHoras=false;}
   loaded=true;render();
-  if(faltaV2)flash('Falta actualizar la base de datos: ejecuta v2.sql en Supabase y recarga.',15000);
+  if(faltaV2)flash(MSG_V2,15000);
   enviarCola(true);
 }
 
@@ -835,7 +837,7 @@ function render(){
   for(const b of $('segFiltro').children){b.hidden=simple()?(b.dataset.f==='pendiente'||b.dataset.f==='presentado'):b.dataset.f==='debe';b.setAttribute('aria-pressed',String(b.dataset.f===filtro));}
 
   if(!loaded){$('list').innerHTML='<div class="empty"><b>Cargando tus gastos…</b></div>';return;}
-  if(faltaV2){$('list').innerHTML='<div class="empty"><b>Falta actualizar la base de datos</b><span>En Supabase, abre SQL Editor, pega el contenido de v2.sql y pulsa Run. Después recarga esta página.</span></div>';return;}
+  if(faltaV2){$('list').innerHTML=''+(window.__HOOPO_REAL__?'<div class="empty"><b>Gastos todavía no está conectado</b><span>Supabase aún no deja leer el esquema «gastos» desde fuera. Hay que añadirlo en Project Settings › Data API › Exposed schemas. No ejecutes ningún SQL.</span></div>':'<div class="empty"><b>Falta actualizar la base de datos</b><span>En Supabase, abre SQL Editor, pega el contenido de v2.sql y pulsa Run. Después recarga esta página.</span></div>');return;}
   if(!mi.length){$('list').innerHTML=`<div class="empty"><b>No hay gastos en ${esc(ymLabel(mes,false))}</b><span>Pulsa «Añadir gasto» cuando pagues una dieta, un parking o la zona azul, hagas una guardia o vendas algo. Para un mes pasado, cambia la fecha en el formulario.</span></div>`;return;}
   const vis=mi.filter(g=>filtro==='todos'||(filtro==='debe'?noCobrado(g):g.estado===filtro));
   if(!vis.length){$('list').innerHTML=`<div class="empty"><b>Nada ${{cobrado:'cobrado',presentado:'entregado',pendiente:'por entregar',debe:'pendiente de cobro'}[filtro]} en ${esc(ymLabel(mes,false))}</b><span>Pulsa «Todos» para ver el resto de gastos del mes.</span></div>`;return;}
@@ -1416,7 +1418,7 @@ const sinRed=e=>!navigator.onLine||/fetch|network|load failed/i.test(String(e&&(
 let F=null,fotoFile=null,delArmed=false,saving=false;
 const unidadesDe=c=>(c?.unidades||[]).map((u,i)=>({nombre:u.nombre,precio:Number(u.precio)||0,cantidad:i===0?1:0}));
 function openSheet(g){
-  if(faltaV2){flash('Falta actualizar la base de datos: ejecuta v2.sql en Supabase y recarga.',9000);return;}
+  if(faltaV2){flash(MSG_V2,9000);return;}
   const n=nowParts();
   if(g){
     const c=conceptoDe(g);
@@ -1562,7 +1564,7 @@ function renderCpts(){
 }
 function abrirAj(){
   $('btnExport').textContent='CSV de '+ymLabel(mes,false);
-  if(faltaV2){flash('Falta actualizar la base de datos: ejecuta v2.sql en Supabase y recarga.',9000);return;}
+  if(faltaV2){flash(MSG_V2,9000);return;}
   $('aNombre').value=nombreUsuario();$('aEmpresa').value=empresa();$('aDias').value=diasAviso();$('aZona').value=(meta().zona||'');$('aSimple').checked=simple();
   E=null;$('cptEditor').hidden=true;$('btnNewCpt').hidden=false;renderCpts();abrir('sheetAj');
 }
