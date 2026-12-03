@@ -1,0 +1,3591 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Stock de Almacén - Hoopo</title>
+  <meta name="theme-color" content="#f4f7fb">
+  
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Stock">
+  <style>
+    :root {
+      --bg-main: #0b0f19;
+      --card-bg: rgba(20, 29, 47, 0.85);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.25);
+      --warn-bg: rgba(239, 68, 68, 0.14);
+      --warn-border: #ef4444;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --mio-color: #f59e0b;
+      --mio-bg: rgba(245, 158, 11, 0.1);
+      --mio-border: rgba(245, 158, 11, 0.35);
+      --estandar-color: #a855f7;
+      --estandar-bg: rgba(168, 85, 247, 0.1);
+      --estandar-border: rgba(168, 85, 247, 0.3);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body {
+      background: radial-gradient(circle at 80% 20%, #172554 0%, var(--bg-main) 65%);
+      color: var(--text-main);
+      padding-bottom: 85px;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    header {
+      background: rgba(11, 15, 25, 0.94);
+      backdrop-filter: blur(14px);
+      padding: 10px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      border-bottom: 1px solid var(--card-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .header-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .header-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 1rem;
+      font-weight: 800;
+      color: #fff;
+      white-space: nowrap;
+    }
+    .header-subtitle {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.72rem;
+      color: #cbd5e1;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .company-name {
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .plate-tag {
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #38bdf8;
+      padding: 0px 5px;
+      border-radius: 5px;
+      font-weight: 800;
+      font-size: 0.68rem;
+      letter-spacing: 0.5px;
+    }
+    .furgo-owner {
+      color: #94a3b8;
+    }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .operario-badge {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--card-border);
+      color: #e2e8f0;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      max-width: 110px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .papelera-badge {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--card-border);
+      color: #e2e8f0;
+      font-size: 0.85rem;
+      padding: 4px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      position: relative;
+    }
+    .hx-badge-txt { font-size: 0.72rem; font-weight: 700; margin-left: 2px; }
+    .papelera-count {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      background: #ef4444;
+      color: #fff;
+      font-size: 0.62rem;
+      font-weight: 800;
+      border-radius: 999px;
+      padding: 1px 5px;
+      min-width: 16px;
+      text-align: center;
+    }
+    .mov-undo-btn {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid var(--card-border);
+      color: #e2e8f0;
+      border-radius: 6px;
+      padding: 4px 7px;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+    .mov-reverted {
+      color: var(--text-muted);
+      font-size: 0.68rem;
+      font-style: italic;
+    }
+    .badge-alert {
+      background: #ef4444;
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 999px;
+      display: none;
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.5);
+      white-space: nowrap;
+    }
+    .company-logo-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 2px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .company-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* Móvil: cabecera en dos filas para que los botones no se monten sobre el título.
+       Fila 1: título + logo · Fila 2: papelera, usuario, copia y aviso de reponer */
+    @media (min-width: 641px) {
+      .header-left { flex: 1 1 auto; } /* botones pegados al logo, a la derecha */
+    }
+    @media (max-width: 640px) {
+      header { flex-wrap: wrap; row-gap: 8px; padding: 10px 12px; }
+      .header-left { order: 1; flex: 1 1 0; }
+      .company-logo-container { order: 2; }
+      .header-right { order: 3; flex: 1 0 100%; gap: 8px; }
+      .header-right .badge-alert { margin-left: auto; }
+      .header-title { font-size: 1.05rem; }
+      .header-subtitle { overflow: hidden; }
+      .furgo-owner { overflow: hidden; text-overflow: ellipsis; }
+      .operario-badge { max-width: 46vw; }
+      .company-logo { width: 38px; height: 38px; }
+    }
+
+    .container {
+      max-width: 1800px;
+      margin: 0 auto;
+      padding: 10px 20px;
+    }
+
+    .top-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .search-box {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      color: #fff;
+      font-size: 0.88rem;
+      outline: none;
+    }
+    .search-box:focus { border-color: var(--accent); }
+
+    /* Contador de entradas/salidas */
+    .mov-stats {
+      display: flex;
+      gap: 8px;
+    }
+    .mov-pill {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid var(--card-border);
+    }
+    .mov-in {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.35);
+      color: #34d399;
+    }
+    .mov-out {
+      background: rgba(239, 68, 68, 0.12);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #f87171;
+    }
+    .mov-export {
+      flex: 0 0 auto;
+      background: rgba(56, 189, 248, 0.12);
+      border-color: rgba(56, 189, 248, 0.35);
+      color: var(--accent);
+    }
+
+    /* Modal de listado de movimientos */
+    .mov-sheet {
+      max-width: 640px;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .mov-sheet-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin: -6px 0 12px;
+    }
+    .mov-table-wrap {
+      overflow-y: auto;
+      overflow-x: hidden;
+      max-height: 55vh;
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+    }
+    /* Lista de movimientos/papelera en tarjetas: en vez de columnas de tabla que se
+       cortan en pantallas estrechas, cada fila se apila y envuelve, así nunca hay
+       nada fuera de la vista ni falta un botón por no hacer scroll horizontal. */
+    .mov-list {
+      display: flex;
+      flex-direction: column;
+    }
+    .mov-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 10px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--card-border);
+      font-size: 0.78rem;
+    }
+    .mov-row:last-child { border-bottom: none; }
+    .mov-row-main { flex: 1 1 160px; min-width: 0; }
+    .mov-row-name { font-weight: 700; color: #f8fafc; }
+    .mov-row-meta { color: var(--text-muted); font-size: 0.7rem; margin-top: 2px; }
+    .mov-row-qty { font-weight: 800; }
+    .mov-row-empty { text-align: center; padding: 18px; color: var(--text-muted); }
+    .mov-in-cell { color: #34d399; font-weight: 800; }
+    .mov-out-cell { color: #f87171; font-weight: 800; }
+
+    /* Pestañas adaptables: En móvil scroll suave sin apretujar */
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: thin;
+      cursor: grab;
+    }
+    .nav-tabs.dragging { cursor: grabbing; }
+    .nav-tabs::-webkit-scrollbar { height: 5px; }
+    .nav-tabs::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.18); border-radius: 4px; }
+    .nav-btn {
+      flex: 0 0 auto;
+      padding: 8px 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .nav-btn.active {
+      background: var(--accent);
+      color: #0b0f19;
+      border-color: var(--accent);
+      box-shadow: 0 0 10px var(--accent-glow);
+    }
+    .nav-btn.tab-estandar.active {
+      background: var(--estandar-color);
+      color: #fff;
+      border-color: var(--estandar-color);
+    }
+    .nav-btn.tab-mio.active {
+      background: var(--mio-color);
+      color: #0b0f19;
+      border-color: var(--mio-color);
+    }
+    .nav-btn.alert-tab.active {
+      background: #ef4444;
+      color: white;
+      border-color: #ef4444;
+    }
+
+    /* Pestañas de furgonetas (editables) */
+    .van-tabs-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding: 8px 14px 0;
+      background: rgba(11, 15, 25, 0.75);
+    }
+    .van-tabs-label {
+      font-size: 0.64rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+    .van-tabs-hint {
+      font-size: 0.66rem;
+      color: var(--text-muted);
+      opacity: 0.7;
+    }
+    .van-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 8px 12px 6px;
+      scrollbar-width: thin;
+      background: rgba(11, 15, 25, 0.75);
+      border-bottom: 1px solid var(--card-border);
+      cursor: grab;
+    }
+    .van-tabs.dragging { cursor: grabbing; }
+    .van-tabs::-webkit-scrollbar { height: 5px; }
+    .van-tabs::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.18); border-radius: 4px; }
+    /* Resumen discreto: 4 tarjetitas con lo esencial de la furgoneta/almacén activo */
+    .resumen-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 14px 12px;
+      background: rgba(11, 15, 25, 0.5);
+      border-bottom: 1px solid var(--card-border);
+    }
+    .resumen-titulo {
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .resumen-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(122px, 1fr));
+      gap: 8px;
+    }
+    .resumen-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.03);
+    }
+    .resumen-icon { font-size: 1.15rem; line-height: 1; }
+    .resumen-info { display: flex; flex-direction: column; min-width: 0; }
+    .resumen-label {
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .resumen-valor { font-size: 1.05rem; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; line-height: 1.3; }
+    .resumen-alerta .resumen-valor { color: #f87171; }
+    .resumen-entrada .resumen-valor { color: #34d399; }
+    .resumen-salida .resumen-valor { color: #f87171; }
+    .van-btn {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 8px 7px 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .van-btn.active {
+      background: linear-gradient(120deg, var(--violeta, #6a2ff0), var(--accent));
+      color: #fff;
+      border-color: var(--accent);
+      box-shadow: 0 0 10px var(--accent-glow);
+    }
+    .van-name {
+      pointer-events: none;
+      max-width: 140px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .van-edit {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      font-size: 0.7rem;
+    }
+    .van-btn.active .van-edit {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    /* Sub-filtros horizontales */
+    .sub-chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: thin;
+      cursor: grab;
+    }
+    .sub-chips.dragging { cursor: grabbing; }
+    .sub-chips::-webkit-scrollbar { height: 5px; }
+    .sub-chips::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.18); border-radius: 4px; }
+    .sub-chip {
+      white-space: nowrap;
+      padding: 6px 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      border-radius: 20px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .sub-chip.active {
+      background: rgba(56, 189, 248, 0.2);
+      color: var(--accent);
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    .sub-chip-add {
+      background: rgba(56, 189, 248, 0.06);
+      border: 1px dashed rgba(56, 189, 248, 0.5);
+      color: var(--accent);
+    }
+
+    /* Desplegable de familias de productos */
+    .family-select {
+      width: 100%;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--card-border);
+      color: #e2e8f0;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      font-family: inherit;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2338bdf8'><path d='M7 10l5 5 5-5z'/></svg>");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      background-size: 18px;
+      padding-right: 34px;
+    }
+    .family-select:focus { outline: none; border-color: var(--accent); }
+
+    /* GRID: 1 columna cómoda en móvil, 2 en tablets, 3 o 4 en PC.
+       auto-fit (no auto-fill) para que, si hay pocas fichas, se estiren y ocupen
+       todo el ancho en vez de dejar huecos vacíos al lado. */
+    .grid-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 8px;
+    }
+
+    .item-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.03);
+      transition: border-color 0.15s ease, transform 0.1s ease;
+    }
+    .item-card:hover { border-color: rgba(255, 255, 255, 0.16); }
+    .item-card.con-asignar {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 6px;
+    }
+    .item-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .asignar-strip {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      text-align: center;
+    }
+    .asignar-strip:hover { background: rgba(255, 255, 255, 0.12); color: var(--text-main); }
+    .item-card.warning {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+    }
+    .item-card.estandar-card {
+      background: var(--estandar-bg);
+      border-color: var(--estandar-border);
+    }
+    .item-card.mio-card {
+      background: var(--mio-bg);
+      border-color: var(--mio-border);
+    }
+    .item-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .consumable-info {
+      cursor: pointer;
+    }
+    .item-name {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #f8fafc;
+      white-space: normal;
+      overflow-wrap: break-word;
+      line-height: 1.25;
+    }
+    .item-meta {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .item-meta .reponer-tag {
+      color: #f87171;
+      font-weight: 800;
+      background: rgba(239, 68, 68, 0.2);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    /* Botones táctiles de gran tamaño para el dedo */
+    .controls { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .btn-step {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: none;
+      font-size: 1.4rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
+      transition: transform 0.08s ease, opacity 0.08s ease, background 0.15s ease;
+    }
+    .btn-minus { background: rgba(255, 255, 255, 0.08); color: #e2e8f0; }
+    .btn-minus:active { background: rgba(255, 255, 255, 0.22); transform: scale(0.95); }
+    .btn-plus { background: var(--accent); color: #0b0f19; box-shadow: 0 2px 10px var(--accent-glow); }
+    .btn-plus:active { transform: scale(0.95); opacity: 0.9; }
+
+    .qty-box { min-width: 36px; text-align: center; }
+    .qty-val { font-size: 1.15rem; font-weight: 800; color: #fff; line-height: 1; font-variant-numeric: tabular-nums; }
+    .item-card.warning .qty-val { color: #f87171; }
+
+    .fixed-lock-box {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .lock-estandar { background: rgba(168, 85, 247, 0.15); border: 1px solid rgba(168, 85, 247, 0.3); color: #d8b4fe; }
+    .lock-mio { background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.3); color: #fde047; }
+
+    /* Barra de exportación en la pestaña Reponer */
+    .reponer-toolbar {
+      grid-column: 1 / -1;
+      display: flex;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .export-btn {
+      flex: 1;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--card-border);
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .export-sheets {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: #34d399;
+    }
+    .export-pdf {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #f87171;
+    }
+
+
+    /* Barra inferior fija */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(11, 15, 25, 0.95);
+      backdrop-filter: blur(16px);
+      border-top: 1px solid var(--card-border);
+      padding: 10px 16px;
+      display: flex;
+      z-index: 50;
+      justify-content: center;
+    }
+    .btn-action-add {
+      width: 100%;
+      max-width: 500px;
+      padding: 12px;
+      background: var(--accent);
+      color: #0b0f19;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      border: none;
+      cursor: pointer;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-sheet {
+      background: #151d2f;
+      width: 100%;
+      max-width: 500px;
+      border-radius: 20px;
+      padding: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      max-height: calc(100vh - 32px);
+      max-height: calc(100dvh - 32px);
+      overflow-y: auto;
+    }
+    .modal-sheet h2 { font-size: 1.05rem; margin-bottom: 12px; color: var(--accent); }
+    .fg { margin-bottom: 12px; }
+    .fg label { display: block; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 5px; }
+    .fg input, .fg select {
+      width: 100%;
+      padding: 10px;
+      background: #0b0f19;
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      color: white;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    .modal-btns { display: flex; gap: 8px; margin-top: 16px; }
+    .m-btn { flex: 1; padding: 11px; border-radius: 8px; border: none; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
+    .m-cancel { background: rgba(255, 255, 255, 0.08); color: white; }
+    .m-save { background: var(--accent); color: #0b0f19; }
+    .m-del { background: #ef4444; color: white; }
+
+    /* Media queries para pantallas de escritorio */
+    @media (min-width: 768px) {
+      .nav-tabs {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+      }
+      .nav-btn {
+        text-align: center;
+      }
+    }
+
+    /* Pantallas pequeñas (móvil): menos aire, todo apilado y sin scroll horizontal
+       donde se pueda evitar. */
+    @media (max-width: 767px) {
+      .resumen-cards { grid-template-columns: repeat(2, 1fr); }
+      .resumen-card { padding: 8px 10px; }
+      .resumen-valor { font-size: 0.95rem; }
+      .container { padding: 8px 10px; }
+      .resumen-bar { padding: 8px 10px 10px; }
+      .van-tabs-header { padding-left: 10px; padding-right: 10px; }
+      .van-tabs { padding-left: 10px; padding-right: 10px; }
+      .nav-tabs { display: grid; grid-template-columns: repeat(2, 1fr); overflow: visible; }
+      .nav-btn { width: 100%; min-height: 40px; }
+      .grid-container { grid-template-columns: 1fr; }
+      .top-controls { gap: 8px; }
+    }
+
+
+    /* Botón "＋ Añadir furgoneta" (antes este estilo estaba por error dentro del PDF y no se aplicaba) */
+    .van-add-btn { border: 1px dashed var(--accent) !important; background: transparent !important; color: var(--accent) !important; font-weight: 700; }
+    .van-add-btn:hover { background: var(--accent-glow) !important; }
+
+    /* Número en gris mientras el toque se está guardando en el servidor */
+    .qty-box.guardando .qty-val { opacity: 0.55; }
+
+    .mov-ajuste { color: var(--mio-color); }
+    .mov-devolucion { color: #34d399; }
+    .btn-devolver { width: 100%; margin: 2px 0 14px; padding: 11px; border-radius: 10px; border: 1px dashed #34d399;
+      background: rgba(52, 211, 153, 0.08); color: #34d399; font-weight: 700; font-size: 0.88rem; cursor: pointer; }
+    .btn-devolver:active { background: rgba(52, 211, 153, 0.18); }
+
+    /* Aviso flotante (errores al guardar sin bloquear la pantalla) */
+    .toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%) translateY(20px); max-width: min(92vw, 420px);
+      background: #1e293b; color: var(--text-main); border: 1px solid var(--warn-border); border-radius: 10px; padding: 10px 14px;
+      font-size: 0.82rem; box-shadow: 0 8px 24px rgba(0,0,0,0.4); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 9999; }
+    .toast.visible { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ===== Inicio (panel general, solo responsables) ===== */
+    body.modo-inicio .resumen-bar, body.modo-inicio .top-controls, body.modo-inicio #bottomBar,
+    body.modo-inicio #lowBadge, body.modo-inicio #papeleraBadge { display: none !important; }
+    .van-inicio-btn .van-name { font-weight: 800; }
+    .dash { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 12px; }
+    .kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    @media (min-width: 700px) { .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .kpi { background: var(--card-bg, rgba(255,255,255,0.04)); border: 1px solid var(--card-border); border-radius: 12px;
+      padding: 12px; text-align: left; font-family: inherit; color: #e2e8f0; cursor: default; }
+    button.kpi { cursor: pointer; }
+    .kpi .k-num { font-size: 1.6rem; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+    .kpi .k-lbl { font-size: 0.72rem; color: var(--text-muted); font-weight: 700; margin-top: 4px; }
+    .kpi .k-sub { font-size: 0.68rem; color: var(--text-muted); margin-top: 2px; }
+    .kpi.k-red { border-color: rgba(239,68,68,0.5); background: rgba(239,68,68,0.10); }
+    .kpi.k-red .k-num { color: #f87171; }
+    .kpi.k-amber { border-color: rgba(245,158,11,0.5); background: rgba(245,158,11,0.10); }
+    .kpi.k-amber .k-num { color: #fbbf24; }
+    .kpi.k-purple .k-num { color: #d8b4fe; }
+    .kpi.k-green .k-num { color: #34d399; }
+    .dash-cols { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 900px) { .dash-cols { grid-template-columns: 1fr 1fr; } }
+    .dash-box { border: 1px solid var(--card-border); border-radius: 12px; background: rgba(255,255,255,0.03); padding: 12px; }
+    .dash-box h3 { font-size: 0.82rem; margin: 0 0 8px; color: #e2e8f0; display: flex; justify-content: space-between; gap: 8px; }
+    .dash-box h3 small { color: var(--text-muted); font-weight: 600; }
+    .dash-list { list-style: none; margin: 0; padding: 0; font-size: 0.8rem; }
+    .dash-list li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--card-border); }
+    .dash-list li:last-child { border-bottom: none; }
+    .dash-list li > span { min-width: 0; overflow-wrap: anywhere; }
+    .dash-list li b { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .dash-list li b.mov-txt { white-space: normal; max-width: 55%; text-align: right; }
+    .dash-list .sub { display: block; font-size: 0.68rem; color: var(--text-muted); margin-top: 2px; }
+    .dash-list li.clic { cursor: pointer; }
+    .dash-list li.clic:active { background: rgba(255,255,255,0.04); }
+    .dash-scroll { max-height: 560px; overflow-y: auto; padding-right: 6px; overscroll-behavior: contain; }
+    .dash-scroll::-webkit-scrollbar { width: 6px; }
+    .dash-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.18); border-radius: 99px; }
+    .mov-veces { display: inline-block; font-size: 0.72em; font-weight: 800; padding: 1px 7px; margin-left: 4px; border-radius: 99px;
+      background: rgba(56,189,248,0.15); color: var(--accent); border: 1px solid rgba(56,189,248,0.35); vertical-align: 1px; }
+    .dash .hint { font-size: 0.75rem; color: var(--text-muted); margin: 0; }
+    .mes-row { display: grid; grid-template-columns: 1fr auto auto; gap: 4px 12px; font-size: 0.8rem; align-items: center; }
+    .mes-row .h { color: var(--text-muted); font-size: 0.68rem; font-weight: 700; }
+    .mes-row b { text-align: right; font-variant-numeric: tabular-nums; }
+    .t-in { color: #34d399; } .t-out { color: #f87171; } .t-dev { color: #5eead4; } .t-aj { color: var(--mio-color); }
+    .t-rev { color: var(--text-muted); text-decoration: line-through; }
+    .barra { height: 6px; border-radius: 99px; background: rgba(255,255,255,0.06); margin-top: 5px; overflow: hidden; }
+    .barra > i { display: block; height: 100%; background: linear-gradient(90deg, #f87171, #fbbf24); border-radius: 99px; }
+
+    .autoria { text-align: center; font-size: 0.6rem; color: var(--text-muted); opacity: 0.45; padding: 18px 10px 90px; }
+
+    /* ===================== ⏱️ HORAS EXTRA ===================== */
+    .hx-sheet { max-width: 620px; }
+    .hx-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .hx-head h2 { margin: 0; }
+    .hx-x { background: rgba(255,255,255,0.08); border: none; color: white; border-radius: 8px; width: 38px; height: 38px; font-size: 1.1rem; cursor: pointer; }
+    .hx-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 10px; }
+    .hx-row .fg { flex: 1; min-width: 130px; margin-bottom: 0; }
+    .hx-cards { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; margin-bottom: 12px; }
+    .hx-card { background: rgba(255,255,255,0.04); border: 1px solid var(--card-border); border-radius: 12px; padding: 10px 12px; }
+    .hx-card span { display: block; font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; }
+    .hx-card b { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+    .hx-card.big { grid-column: 1 / -1; border-color: rgba(56,189,248,0.45); background: rgba(56,189,248,0.08); }
+    .hx-card.big b { font-size: 1.9rem; color: var(--accent); }
+    #hxMes, #horasModal input[type="date"], #hxIntModal input[type="date"], #hxDescModal input[type="date"] { color-scheme: dark; }
+    #horasModal input::-webkit-calendar-picker-indicator, #hxIntModal input::-webkit-calendar-picker-indicator, #hxDescModal input::-webkit-calendar-picker-indicator { filter: invert(1); opacity: 1; cursor: pointer; }
+    .hx-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .hx-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+    .hx-cal-h { font-size: .7rem; text-align: center; opacity: .7; padding: 4px 0; }
+    .hx-cal-d { min-height: 64px; border: 1px solid rgba(255,255,255,.12); border-radius: 6px; padding: 3px; font-size: .75rem; overflow: hidden; }
+    .hx-cal-d.vacio { border-style: dashed; opacity: .3; }
+    .hx-cal-d.hoy { border-color: #f5b400; }
+    .hx-cal-chip { font-size: .65rem; border-radius: 4px; padding: 1px 4px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hx-cal-chip.aprobado { background: rgba(60,160,90,.35); }
+    .hx-cal-chip.pendiente { background: rgba(245,180,0,.35); }
+    .hx-btn { padding: 10px 14px; border-radius: 8px; border: 1px solid var(--card-border); background: rgba(255,255,255,0.06); color: white; font-weight: 700; font-size: 0.82rem; cursor: pointer; }
+    .hx-btn.pri { background: var(--accent); color: #0b0f19; border-color: var(--accent); }
+    .hx-btn.ok { background: rgba(52,211,153,0.15); color: #34d399; border-color: rgba(52,211,153,0.45); }
+    .hx-btn.no { background: rgba(248,113,113,0.12); color: #f87171; border-color: rgba(248,113,113,0.4); }
+    .hx-btn:disabled { opacity: .5; }
+    .hx-sec { font-size: 0.75rem; color: var(--accent); text-transform: uppercase; letter-spacing: .06em; margin: 14px 0 6px; font-weight: 800; }
+    .hx-list { display: flex; flex-direction: column; gap: 6px; }
+    .hx-item { background: rgba(255,255,255,0.04); border: 1px solid var(--card-border); border-radius: 10px; padding: 9px 12px; display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+    .hx-item.clic { cursor: pointer; }
+    .hx-item .l { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .hx-item .l b { font-size: 0.9rem; }
+    .hx-item .l span { font-size: 0.74rem; color: var(--text-muted); overflow-wrap: anywhere; }
+    .hx-item .r { text-align: right; flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+    .hx-item .r b { font-variant-numeric: tabular-nums; }
+    .hx-tag { font-size: 0.65rem; font-weight: 800; padding: 2px 7px; border-radius: 6px; text-transform: uppercase; }
+    .hx-tag.pendiente { background: rgba(251,191,36,0.15); color: #fbbf24; }
+    .hx-tag.validada { background: rgba(52,211,153,0.15); color: #34d399; }
+    .hx-tag.rechazada { background: rgba(248,113,113,0.15); color: #f87171; }
+    .hx-tag.descanso { background: rgba(56,189,248,0.15); color: var(--accent); }
+    .hx-acts { display: flex; gap: 6px; margin-top: 4px; }
+    .hx-acts .hx-btn { padding: 6px 10px; font-size: 0.75rem; }
+    .hx-calc { background: rgba(56,189,248,0.08); border: 1px solid rgba(56,189,248,0.3); border-radius: 10px; padding: 10px 12px; font-size: 0.82rem; margin-bottom: 4px; }
+    .hx-calc b { color: var(--accent); }
+    .hx-hint { font-size: 0.74rem; color: var(--text-muted); margin: 4px 0 8px; }
+    .hx-err { color: #f87171; font-size: 0.8rem; margin-top: 6px; display: none; }
+    .hx-empty { color: var(--text-muted); font-size: 0.82rem; padding: 12px; text-align: center; background: rgba(255,255,255,0.03); border-radius: 10px; }
+    .fg textarea { width: 100%; padding: 10px; background: #0b0f19; border: 1px solid var(--card-border); border-radius: 8px; color: white; font-size: 0.95rem; }
+  </style>
+  <link rel="stylesheet" href="hoopo-tema.css">
+</head>
+<body>
+
+  <header>
+    <div class="header-left">
+      <div class="header-title">
+        <span>📦</span>
+        <span>Gestión de Stock</span>
+      </div>
+      <div class="header-subtitle">
+        <span class="company-name">Hoopo</span>
+        <span class="rol-sep" style="display:none;">•</span>
+        <span id="rolTag" class="plate-tag" style="display:none;"></span>
+        <span>•</span>
+        <span class="furgo-owner">Furgo David</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <button type="button" id="papeleraBadge" class="papelera-badge" onclick="openPapeleraModal()" title="Papelera de material borrado">🗑️<span id="papeleraCount" class="papelera-count" style="display:none;">0</span></button>
+      <button type="button" id="operarioBadge" class="operario-badge" onclick="cerrarSesion()" title="Cerrar sesión">👤</button>
+      <button type="button" id="horasBadge" class="papelera-badge" onclick="abrirHoras()" title="Horas extra de guardia">⏱️ <span class="hx-badge-txt">Horas extra</span></button>
+      <button type="button" class="papelera-badge" onclick="exportarBackupCompleto()" title="Descargar copia de seguridad de todo">💾</button>
+      <span id="lowBadge" class="badge-alert">0 REPONER</span>
+    </div>
+    <div class="company-logo-container" title="Hoopo">
+      <img src="../img/hoopo-logo-blanco.png" alt="Logo Hoopo" class="company-logo">
+    </div>
+  </header>
+  <!-- Resumen discreto de la furgoneta/almacén activo -->
+  <div class="resumen-bar">
+    <div class="resumen-titulo" id="resumenTitulo">ALMACÉN PRINCIPAL</div>
+    <div class="resumen-cards">
+      <div class="resumen-card">
+        <span class="resumen-icon">📦</span>
+        <div class="resumen-info"><span class="resumen-label">Productos</span><span class="resumen-valor" id="resumenProductos">0</span></div>
+      </div>
+      <div class="resumen-card resumen-alerta">
+        <span class="resumen-icon">⚠️</span>
+        <div class="resumen-info"><span class="resumen-label">Para reponer</span><span class="resumen-valor" id="resumenReponer">0</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pestañas de furgonetas: cada una lleva su propio inventario -->
+  <div class="van-tabs-header">
+    <span class="van-tabs-label">Ubicaciones de stock</span>
+    <span class="van-tabs-hint">Pulsa ✏️ para renombrar</span>
+  </div>
+  <div id="vanTabsBar" class="van-tabs"></div>
+
+  <div class="container">
+    <div class="top-controls">
+      <input type="text" id="searchInput" class="search-box" placeholder="🔎 Buscar material, router, herramienta..." oninput="handleSearch()">
+
+      <!-- Aviso de solo lectura cuando ves una furgoneta que no es la tuya -->
+      <div id="soloLecturaBanner" style="display:none; background:rgba(255,255,255,0.06); border:1px solid var(--card-border); color:var(--text-muted); font-size:0.78rem; padding:8px 12px; border-radius:8px;">
+        🔒 Solo lectura: esta furgoneta/almacén no es la tuya. Puedes ver el stock, no modificarlo.
+      </div>
+
+      <!-- Contador de entradas/salidas de material de la furgoneta/almacén seleccionado -->
+      <div id="movStats" class="mov-stats"></div>
+
+      <!-- 4 Pestañas Principales -->
+      <div class="nav-tabs">
+        <button class="nav-btn active" onclick="setMainTab('consumibles')">📦 Consumibles (<span id="countConsumibles">0</span>)</button>
+        <button class="nav-btn tab-estandar" onclick="setMainTab('estandar')">🛠️ Herramientas (<span id="countEstandar">0</span>)</button>
+        <button class="nav-btn tab-mio" onclick="setMainTab('mio')">👤 Material Mío (<span id="countMio">0</span>)</button>
+        <button class="nav-btn alert-tab" onclick="setMainTab('reponer')">⚠️ Reponer (<span id="countReponer">0</span>)</button>
+      </div>
+
+      <!-- Desplegable de familias de productos (Consumibles), con botón para borrar la seleccionada -->
+      <div style="display:flex; gap:6px; align-items:flex-start;">
+        <select id="familySelect" class="family-select" style="flex:1; margin-bottom:0;" onchange="setSubFilter(this.value)"></select>
+        <button type="button" id="btnBorrarFamilia" class="mov-pill mov-export" style="flex:0 0 auto; margin-bottom:8px;" onclick="borrarFamiliaSeleccionada()" title="Borrar la familia seleccionada">🗑️</button>
+      </div>
+
+      <!-- Sub-filtros para Consumibles: se generan dinámicamente desde CATEGORIAS -->
+      <div id="subChipsBar" class="sub-chips"></div>
+    </div>
+
+    <!-- Grid Adaptable -->
+    <div id="itemsContainer" class="grid-container"></div>
+  </div>
+
+  <footer class="autoria">© 2026 David Villa. Todos los derechos reservados. Prohibida su copia o uso sin autorización.</footer>
+
+  <div id="bottomBar" class="bottom-bar">
+    <button id="btnAddBottom" class="btn-action-add" onclick="openAddModal()">➕ Añadir Material Consumible</button>
+  </div>
+
+  <!-- Modal Editar / Crear -->
+  <div id="itemModal" class="modal-backdrop" onclick="closeModal(event)">
+    <div class="modal-sheet" onclick="event.stopPropagation()">
+      <h2 id="modalTitle">Detalle Consumible</h2>
+      <input type="hidden" id="editId">
+      
+      <div class="fg">
+        <label>Nombre del material</label>
+        <input type="text" id="mName">
+      </div>
+
+      <div class="fg">
+        <label>Familia / Categoría</label>
+        <select id="mCategory"></select>
+      </div>
+
+      <div style="display:flex; gap:8px;">
+        <div class="fg" style="flex:1;">
+          <label>Stock Actual</label>
+          <input type="number" id="mQty" min="0">
+        </div>
+        <div class="fg" style="flex:1;">
+          <label>Avisar con menos de</label>
+          <input type="number" id="mMin" min="0">
+        </div>
+      </div>
+
+      <button type="button" id="btnDevolver" class="btn-devolver" style="display:none;" onclick="abrirDevolver()">↩️ Devolver al almacén (no usado)</button>
+
+      <div class="modal-btns">
+        <button id="btnDelete" class="m-btn m-del" style="display:none;" onclick="deleteItem()">Eliminar</button>
+        <button class="m-btn m-cancel" onclick="closeModal()">Cerrar</button>
+        <button class="m-btn m-save" onclick="saveItem()">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Editar / Crear Herramienta o Material Mío -->
+  <div id="toolModal" class="modal-backdrop" onclick="closeToolModal(event)">
+    <div class="modal-sheet" onclick="event.stopPropagation()">
+      <h2 id="toolModalTitle">Detalle</h2>
+      <input type="hidden" id="toolEditId">
+      <input type="hidden" id="toolTipo">
+
+      <div class="fg">
+        <label>Nombre</label>
+        <input type="text" id="toolName">
+      </div>
+
+      <div class="fg">
+        <label>Cantidad</label>
+        <input type="number" id="toolQty" min="0">
+      </div>
+
+      <div class="modal-btns">
+        <button id="toolBtnDelete" class="m-btn m-del" style="display:none;" onclick="deleteTool()">Eliminar</button>
+        <button class="m-btn m-cancel" onclick="closeToolModal()">Cerrar</button>
+        <button class="m-btn m-save" onclick="saveTool()">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Listado de Movimientos (Entradas / Salidas) -->
+  <div id="movModal" class="modal-backdrop" onclick="closeMovModal(event)">
+    <div class="modal-sheet mov-sheet" onclick="event.stopPropagation()">
+      <h2 id="movModalTitle">Movimientos</h2>
+      <p class="mov-sheet-sub">Furgoneta/Almacén: <span id="movModalFurgo"></span></p>
+
+      <div class="mov-table-wrap">
+        <div id="movTableBody" class="mov-list"></div>
+      </div>
+
+      <div class="modal-btns">
+        <button class="m-btn m-cancel" onclick="closeMovModal()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Exportar Movimientos por Mes -->
+  <div id="exportMovModal" class="modal-backdrop" onclick="closeExportMovModal(event)">
+    <div class="modal-sheet" onclick="event.stopPropagation()">
+      <h2>📅 Exportar movimientos por mes</h2>
+      <p style="font-size:0.78rem; color:var(--text-muted); margin-bottom:12px;">
+        Furgoneta/Almacén: <strong id="exportMovFurgo"></strong>. Solo se pueden exportar los movimientos registrados a partir de esta actualización, ya que antes no se guardaba la fecha de cada entrada/salida.
+      </p>
+
+      <div class="fg">
+        <label>Mes</label>
+        <select id="exportMovMonth"></select>
+      </div>
+
+      <div class="modal-btns">
+        <button class="m-btn m-cancel" onclick="closeExportMovModal()">Cerrar</button>
+        <button class="m-btn m-save" onclick="exportMovimientosMes()">📊 Exportar a Excel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Papelera: material borrado, con quién lo borró y opción de restaurar -->
+  <div id="papeleraModal" class="modal-backdrop" onclick="closePapeleraModal(event)">
+    <div class="modal-sheet mov-sheet" onclick="event.stopPropagation()">
+      <h2>🗑️ Papelera</h2>
+      <p class="mov-sheet-sub">Furgoneta/Almacén: <span id="papeleraFurgo"></span></p>
+
+      <div class="mov-table-wrap">
+        <div id="papeleraTableBody" class="mov-list"></div>
+      </div>
+
+      <div class="modal-btns">
+        <button class="m-btn m-cancel" onclick="closePapeleraModal()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: devolver al Almacén Principal material que no se ha usado -->
+  <div id="devolverModal" class="modal-backdrop" onclick="closeDevolver(event)">
+    <div class="modal-sheet" onclick="event.stopPropagation()" style="max-width:380px;">
+      <h2>↩️ Devolver al almacén</h2>
+      <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:14px;">
+        <strong id="devolverNombre"></strong> — tienes <span id="devolverDisponible"></span> en la furgoneta.
+        Lo que devuelvas se suma al Almacén Principal y queda en el historial como devolución, no como gastado.
+      </p>
+      <div class="fg">
+        <label>Cantidad a devolver</label>
+        <input type="number" id="devolverCantidad" min="1" value="1" inputmode="numeric">
+      </div>
+      <div class="modal-btns">
+        <button class="m-btn m-cancel" onclick="closeDevolver()">Cancelar</button>
+        <button id="btnConfirmarDevolver" class="m-btn m-save" onclick="confirmarDevolver()">Devolver</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: asignar un material "solo Almacén" a una furgoneta en concreto -->
+  <div id="asignarModal" class="modal-backdrop" onclick="closeAsignarModal(event)">
+    <div class="modal-sheet" onclick="event.stopPropagation()">
+      <h2>📤 Asignar a furgoneta</h2>
+      <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:14px;">
+        <strong id="asignarNombre"></strong> — <span id="asignarDisponible"></span> disponibles en Almacén Principal.
+      </p>
+      <div class="fg">
+        <label>Furgoneta destino</label>
+        <select id="asignarFurgoSelect"></select>
+      </div>
+      <div class="fg">
+        <label>Cantidad</label>
+        <input type="number" id="asignarCantidad" min="1" value="1">
+      </div>
+      <div class="modal-btns">
+        <button class="m-btn m-cancel" onclick="closeAsignarModal()">Cancelar</button>
+        <button class="m-btn m-save" onclick="confirmarAsignar()">Asignar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pantalla de login: tapa toda la app hasta que Supabase confirme la sesión -->
+  <div id="loginScreen" class="modal-backdrop" style="display:flex;">
+    <div class="modal-sheet" onclick="event.stopPropagation()" style="max-width:340px;">
+      <h2>🔒 Iniciar sesión</h2>
+      <p style="font-size:0.78rem; color:var(--text-muted); margin-bottom:14px;">Entra con la cuenta que te han dado para que tus movimientos queden a tu nombre.</p>
+      <div class="fg">
+        <label>Email</label>
+        <input type="email" id="loginEmail" autocomplete="username">
+      </div>
+      <div class="fg">
+        <label>Contraseña</label>
+        <input type="password" id="loginPassword" autocomplete="current-password" onkeydown="if (event.key === 'Enter') iniciarSesion()">
+      </div>
+      <p id="loginError" style="color:#f87171; font-size:0.78rem; display:none; margin-bottom:8px;"></p>
+      <div class="modal-btns">
+        <button class="m-btn m-save" style="flex:1;" onclick="iniciarSesion()">Entrar</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ⏱️ Horas extra de guardia -->
+  <div id="horasModal" class="modal-backdrop" onclick="if(event.target===this)hxCerrar()">
+    <div class="modal-sheet hx-sheet">
+      <div class="hx-head"><h2>⏱️ Horas extra de guardia</h2><button type="button" class="hx-x" onclick="hxCerrar()" aria-label="Cerrar">✕</button></div>
+      <div class="hx-row">
+        <div class="fg" id="hxPersonaBox"><label for="hxPersona">Persona</label><select id="hxPersona" onchange="hxCambiarPersona()"></select></div>
+        <div class="fg"><label for="hxMes">📅 Mes</label><select id="hxMes" onchange="hxRender()"></select></div>
+      </div>
+      <div id="hxCuerpo"><div class="hx-empty">Cargando…</div></div>
+    </div>
+  </div>
+
+  <!-- Apuntar / editar intervención -->
+  <div id="hxIntModal" class="modal-backdrop" onclick="if(event.target===this)hxCerrarInt()">
+    <div class="modal-sheet">
+      <h2 id="hxIntTitulo">Nueva intervención</h2>
+      <div class="fg"><label for="hxIFecha">Fecha</label><input type="date" id="hxIFecha"></div>
+      <div class="fg"><label for="hxIAviso">Aviso (n.º o cliente)</label><input type="text" id="hxIAviso" maxlength="80" placeholder="Ej. 123456 / Calle Nueva 4"></div>
+      <div style="display:flex;gap:8px;">
+        <div class="fg" style="flex:1;"><label for="hxIInicio">Inicio</label><input type="time" id="hxIInicio" oninput="hxCalcPreview()"></div>
+        <div class="fg" style="flex:1;"><label for="hxIFin">Fin</label><input type="time" id="hxIFin" oninput="hxCalcPreview()"></div>
+      </div>
+      <div class="hx-calc" id="hxICalc">Pon la hora de inicio y fin.</div>
+      <p class="hx-hint">Si termina pasada la medianoche, pon la hora real (p. ej. 23:00 a 02:00). El cálculo definitivo lo hace el servidor al guardar.</p>
+      <div class="fg"><label for="hxINota">Incidencia / nota (opcional)</label><input type="text" id="hxINota" maxlength="200" placeholder="Qué se hizo, quién avisó…"></div>
+      <p class="hx-err" id="hxIErr"></p>
+      <div class="modal-btns">
+        <button type="button" id="hxIBorrar" class="m-btn m-del" style="display:none;" onclick="hxBorrarInt()">Eliminar</button>
+        <button type="button" class="m-btn m-cancel" onclick="hxCerrarInt()">Cerrar</button>
+        <button type="button" id="hxIGuardar" class="m-btn m-save" onclick="hxGuardarInt()">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Apuntar descanso disfrutado (responsable) -->
+  <div id="hxDescModal" class="modal-backdrop" onclick="if(event.target===this)hxCerrarDesc()">
+    <div class="modal-sheet">
+      <h2>Descanso disfrutado</h2>
+      <p class="hx-hint" id="hxDPara"></p>
+      <div class="fg"><label for="hxDFecha">Fecha del descanso</label><input type="date" id="hxDFecha"></div>
+      <div class="fg"><label for="hxDHoras">Horas (8, 4,5 o 2:30)</label><input type="text" id="hxDHoras" inputmode="decimal" placeholder="8"></div>
+      <div class="fg"><label for="hxDNota">Nota (opcional)</label><input type="text" id="hxDNota" maxlength="200" placeholder="Ej. viernes libre"></div>
+      <p class="hx-hint" id="hxDAviso"></p>
+      <p class="hx-err" id="hxDErr"></p>
+      <div class="modal-btns">
+        <button type="button" class="m-btn m-cancel" onclick="hxCerrarDesc()">Cerrar</button>
+        <button type="button" id="hxDGuardar" class="m-btn m-save" onclick="hxGuardarDesc()">Aprobar y restar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rechazar intervención (responsable) -->
+  <div id="hxRechModal" class="modal-backdrop" onclick="if(event.target===this)hxCerrarRech()">
+    <div class="modal-sheet">
+      <h2>Rechazar intervención</h2>
+      <p class="hx-hint" id="hxRInfo"></p>
+      <div class="fg"><label for="hxRMotivo">Motivo</label><input type="text" id="hxRMotivo" maxlength="200" placeholder="Ej. duplicada, horas mal puestas…"></div>
+      <div class="modal-btns">
+        <button type="button" class="m-btn m-cancel" onclick="hxCerrarRech()">Cancelar</button>
+        <button type="button" class="m-btn m-del" onclick="hxConfirmarRech()">Rechazar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+  <!-- Librería para generar el archivo .xlsx que se importa en Google Sheets -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="../mock/supabase-local.js"></script>
+
+  <script>
+    // ----- Conexión con Supabase (Auth) -----
+    const SUPABASE_URL = "https://local.hoopo-sat";
+    const SUPABASE_ANON_KEY = "datos-de-ejemplo";
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    // ----- Utilidades -----
+    // Escapa texto antes de meterlo en HTML: un nombre con comillas, < o & ya no rompe la tarjeta.
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    // Aviso flotante que no bloquea la pantalla (para errores al sumar/restar rápido).
+    let toastTimer = null;
+    function toast(msg) {
+      let el = document.getElementById("toast");
+      if (!el) {
+        el = document.createElement("div");
+        el.id = "toast";
+        el.className = "toast";
+        document.body.appendChild(el);
+      }
+      el.textContent = msg;
+      el.classList.add("visible");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("visible"), 3500);
+    }
+
+    // Agrupa varios repintados seguidos en uno solo.
+    let renderPendiente = false;
+    function programarRender() {
+      if (renderPendiente) return;
+      renderPendiente = true;
+      requestAnimationFrame(() => { renderPendiente = false; render(); });
+    }
+
+    // Cantidad que se ve en pantalla: lo confirmado por el servidor + toques aún en camino.
+    function qtyDe(item) {
+      return item.qty + (item.pend || 0);
+    }
+
+    async function comprobarSesion() {
+      const { data } = await supabaseClient.auth.getSession();
+      if (data.session) {
+        onLoginOk(data.session.user);
+      } else {
+        document.getElementById("loginScreen").style.display = "flex";
+      }
+    }
+
+    async function iniciarSesion() {
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPassword").value;
+      const errorEl = document.getElementById("loginError");
+      errorEl.style.display = "none";
+      if (!email || !password) return;
+
+      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      if (error) {
+        errorEl.textContent = "Error de Supabase: " + error.message;
+        errorEl.style.display = "block";
+        return;
+      }
+      onLoginOk(data.user);
+    }
+
+    // Rol y furgoneta asignada del usuario logueado (se rellena en cargarMiPerfil()).
+    // Sin fila en "perfiles", se trata como sin permisos de escritura en ningún sitio
+    // (puede ver, no tocar) — es el valor seguro por defecto.
+    let miRol = null;
+    let miFurgoId = null;
+    let misFurgosExtra = []; // furgonetas en las que también puede trabajar (técnicos que cogen la que esté libre)
+
+    async function cargarMiPerfil() {
+      const { data: sesion } = await supabaseClient.auth.getSession();
+      const uid = sesion?.session?.user?.id;
+      if (!uid) { miRol = null; miFurgoId = null; return; }
+      // select("*"): funciona tenga o no la tabla la columna "etiqueta"
+      const { data, error } = await supabaseClient.from("perfiles").select("*").eq("id", uid).maybeSingle();
+      if (error || !data) { miRol = null; miFurgoId = null; return; }
+      miRol = data.rol;
+      miFurgoId = data.furgo_id;
+      misFurgosExtra = Array.isArray(data.furgos_extra) ? data.furgos_extra.map(Number) : [];
+      miEtiqueta = (data.etiqueta || "").trim();
+      pintarRol();
+    }
+
+    // Etiqueta de la cabecera: la "etiqueta" del perfil si tiene (p. ej. ROVIRA);
+    // si no, el rol de quien ha entrado.
+    let miEtiqueta = "";
+    function pintarRol() {
+      const tag = document.getElementById("rolTag");
+      const sep = document.querySelector(".rol-sep");
+      if (!tag) return;
+      const texto = miEtiqueta ? miEtiqueta.toUpperCase()
+        : miRol === "responsable" ? "RESPONSABLE" : miRol === "tecnico" ? "TÉCNICO" : "";
+      tag.textContent = texto;
+      tag.style.display = texto ? "" : "none";
+      if (sep) sep.style.display = texto ? "" : "none";
+    }
+
+    // ¿Puedo escribir (sumar/restar/añadir/borrar/editar) en esta furgoneta?
+    function puedoEscribirEnFurgo(furgoId) {
+      if (miRol === "responsable") return true;
+      if (miRol === "tecnico") return miFurgoId === furgoId || misFurgosExtra.includes(Number(furgoId));
+      return false; // sin perfil asignado todavía: solo lectura
+    }
+
+    // ¿Puedo borrar cosas (materiales, herramientas, familias)? Solo el responsable,
+    // ni siquiera un técnico en su propia furgoneta.
+    function esResponsable() {
+      return miRol === "responsable";
+    }
+
+    // ¿Ve el panel 🏠 Inicio? Responsables, y técnicos que trabajan en varias furgonetas (p. ej. Jose).
+    function veInicio() {
+      return esResponsable() || (miRol === "tecnico" && misFurgosExtra.length > 0);
+    }
+
+    async function onLoginOk(user) {
+      // El "quién" de cada movimiento pasa a ser el usuario logueado en Supabase,
+      // ya no un nombre escrito a mano (ver OPERARIO_KEY más abajo).
+      operarioActual = user.email;
+      localStorage.setItem(OPERARIO_KEY, operarioActual);
+      document.getElementById("loginScreen").style.display = "none";
+      actualizarBadgeOperario();
+      await cargarMiPerfil();
+      await init();
+      // Si tienes furgoneta asignada (técnico o responsable), te lleva directo a ella al entrar.
+      // Sin furgoneta (p. ej. Rovira, que gestiona desde oficina): se abre el Inicio.
+      if (miFurgoId !== null && miFurgoId !== undefined && vanIds.includes(Number(miFurgoId))) {
+        if (Number(miFurgoId) !== currentFurgoIndex) selectFurgo(Number(miFurgoId));
+      } else if (veInicio()) {
+        abrirInicio();
+      }
+    }
+
+    supabaseClient.auth.onAuthStateChange((evento) => {
+      if (evento === "SIGNED_OUT") location.reload();
+    });
+
+    async function cerrarSesion() {
+      if (!confirm(`¿Cerrar sesión de ${operarioActual}?`)) return;
+      await supabaseClient.auth.signOut();
+      location.reload();
+    }
+
+    // Herramientas (antes "Estándar") y Material Mío: ahora editables, con lista independiente por furgoneta/almacén
+    let materialEstandar = [];
+    let materialMio = [];
+
+    const CATEGORIAS_BASE = [
+      { key: "FibraAcometida", label: "🧵 Acometidas Fibra Óptica" },
+      { key: "FibraBobina", label: "🎡 Bobinas Fibra Óptica" },
+      { key: "CableadoRed", label: "🖧 Cableado de Red" },
+      { key: "LatiguilloFibra", label: "🟢 Latiguillos Fibra" },
+      { key: "Tornilleria", label: "🔩 Tornillería" },
+      { key: "RouterMikrotik", label: "📡 Router Mikrotik" },
+      { key: "TelefoniaIP", label: "☎️ Telefonía IP" },
+      { key: "WifiAP", label: "📶 WiFi / AP" },
+      { key: "SwitchPoe", label: "🔌 Switch / POE" },
+      { key: "Wimax", label: "📡 WiMAX" },
+      { key: "EquiposVarios", label: "🧰 Equipos Varios" },
+      { key: "Router", label: "📦 Router" },
+    ];
+
+    // Las familias son globales (no dependen de la furgoneta) y ahora se pueden ampliar a mano.
+    let CATEGORIAS = [];
+
+    async function loadCategorias() {
+      const { data, error } = await supabaseClient.from("categorias").select("*").order("key");
+      if (error || !data || data.length === 0) {
+        CATEGORIAS = JSON.parse(JSON.stringify(CATEGORIAS_BASE));
+        return;
+      }
+      CATEGORIAS = data.map(c => ({ key: c.key, label: c.label, soloAlmacen: !!c.solo_almacen }));
+    }
+
+    function esCategoriaSoloAlmacen(key) {
+      const c = CATEGORIAS.find(c => c.key === key);
+      return !!(c && c.soloAlmacen);
+    }
+
+    async function crearFamilia() {
+      if (!esResponsable()) { alert("Solo el responsable puede crear familias."); return; }
+      const nombre = prompt("Nombre de la nueva familia de materiales:");
+      if (!nombre || !nombre.trim()) return;
+      const label = nombre.trim();
+      let key = label.replace(/[^a-zA-Z0-9]+/g, "");
+      if (!key) key = "Familia" + Date.now();
+      let finalKey = key, n = 1;
+      while (CATEGORIAS.some(c => c.key === finalKey)) { finalKey = key + (++n); }
+      const nuevaLabel = "🏷️ " + label;
+      const { error } = await supabaseClient.from("categorias").insert({ key: finalKey, label: nuevaLabel });
+      if (error) { alert("No se pudo crear la familia: " + error.message); return; }
+      CATEGORIAS.push({ key: finalKey, label: nuevaLabel });
+      populateCategorySelect();
+      renderSubChips();
+      renderFamilySelect();
+    }
+
+    // Borra la familia elegida en el desplegable de "Todas las familias". No se puede borrar
+    // si todavía hay materiales usándola (en cualquier furgoneta), para no dejar productos
+    // huérfanos sin categoría de golpe.
+    async function borrarFamiliaSeleccionada() {
+      if (!esResponsable()) { alert("Solo el responsable puede borrar familias."); return; }
+      const sel = document.getElementById("familySelect");
+      const key = sel.value;
+      if (!key || key === "all") { alert("Elige primero una familia concreta en el desplegable (no \"Todas las familias\")."); return; }
+
+      const catDef = CATEGORIAS.find(c => c.key === key);
+      const nombreFamilia = catDef ? catDef.label : key;
+
+      const { count, error: e1 } = await supabaseClient
+        .from("materiales").select("*", { count: "exact", head: true })
+        .eq("categoria", key);
+      if (e1) { alert("No se pudo comprobar si la familia está en uso: " + e1.message); return; }
+      if (count > 0) {
+        alert(`No se puede borrar "${nombreFamilia}": hay ${count} materiales usándola, incluida la papelera (en alguna furgoneta). Cámbialos de familia o bórralos primero.`);
+        return;
+      }
+
+      if (!confirm(`¿Borrar la familia "${nombreFamilia}"? No tiene materiales asignados, así que no afecta a ningún stock.`)) return;
+
+      const { error } = await supabaseClient.from("categorias").delete().eq("key", key);
+      if (error) { alert("No se pudo borrar la familia: " + error.message); return; }
+
+      CATEGORIAS = CATEGORIAS.filter(c => c.key !== key);
+      currentSub = "all";
+      populateCategorySelect();
+      renderSubChips();
+      renderFamilySelect();
+      render();
+    }
+
+
+    let items = [];
+    let currentMainTab = 'consumibles';
+    let currentSub = 'all';
+    let searchQuery = '';
+
+    // ----- Furgonetas -----
+    // Los IDs de Supabase se conservan como furgo_id. Las antiguas 4, 5, 6 y 7 no se
+    // muestran, pero no borramos sus datos para no romper historiales. Cualquier
+    // furgoneta creada después (con "＋ Añadir furgoneta") sí aparece.
+    const FURGO_SELECTED_KEY = "teleco_furgo_selected_v2";
+    const MAX_FURGOS_INICIALES = 4; // 0 = almacén + 1..3
+    const IDS_FURGOS_OCULTAS = new Set([4, 5, 6, 7]);
+    let furgonetas = [];
+    let vanIds = [];
+    let currentFurgoIndex = 0;
+    let vistaInicio = false; // true = se está viendo el panel 🏠 Inicio (solo responsables)
+
+    function defaultFurgonetas() {
+      return [
+        "Almacén Principal Motril",
+        "Furgoneta 1",
+        "Furgoneta 2",
+        "Furgoneta 3",
+        "Furgoneta 4"
+      ];
+    }
+
+    async function loadFurgonetas() {
+      const { data, error } = await supabaseClient.from("furgonetas").select("*").order("id");
+      furgonetas = [];
+      vanIds = [];
+      if (error || !data || data.length === 0) {
+        const nombres = defaultFurgonetas();
+        nombres.forEach((nombre, id) => { furgonetas[id] = nombre; vanIds.push(id); });
+        return;
+      }
+
+      data.filter(f => !IDS_FURGOS_OCULTAS.has(Number(f.id))).forEach(f => {
+        furgonetas[Number(f.id)] = f.nombre;
+        vanIds.push(Number(f.id));
+      });
+
+      // Si alguna de las 5 iniciales no existe en Supabase, dejamos un nombre de respaldo.
+      for (let id = 0; id < MAX_FURGOS_INICIALES; id++) {
+        if (!furgonetas[id]) furgonetas[id] = id === 0 ? "Almacén Principal Motril" : `Furgoneta ${id}`;
+        if (!vanIds.includes(id)) vanIds.push(id);
+      }
+      vanIds.sort((a,b) => a-b);
+    }
+
+    async function anadirFurgoneta() {
+      if (!esResponsable()) { alert("Solo el responsable puede añadir una furgoneta."); return; }
+
+      const nombre = prompt("Nombre de la nueva furgoneta:", `Furgoneta ${vanIds.length}`);
+      if (!nombre || !nombre.trim()) return;
+
+      const { data: furgo, error: furgoError } = await supabaseClient
+        .from("furgonetas")
+        .insert({ nombre: nombre.trim() })
+        .select("id, nombre")
+        .single();
+
+      if (furgoError) {
+        alert("No se pudo crear la furgoneta: " + furgoError.message);
+        return;
+      }
+
+      const nuevoId = Number(furgo.id);
+
+      // Copiamos el catálogo de CONSUMIBLES activos del Almacén Principal para que la
+      // nueva furgoneta nazca con los mismos materiales, pero con stock 0. Herramientas
+      // y Material Mío NO se copian (son independientes por furgoneta), y las familias
+      // marcadas como "solo Almacén" (Router Mikrotik, Switch/POE, Telefonía IP, WiFi/AP,
+      // Equipos Varios) tampoco, porque esas no se reparten a las furgonetas.
+      const { data: plantillaCruda, error: plantillaError } = await supabaseClient
+        .from("materiales")
+        .select("tipo, nombre, categoria, minimo")
+        .eq("furgo_id", 0)
+        .eq("tipo", "consumible")
+        .eq("activo", true)
+        .order("id");
+
+      if (plantillaError) {
+        await supabaseClient.from("furgonetas").delete().eq("id", nuevoId);
+        alert("La furgoneta se creó, pero no se pudo preparar su inventario: " + plantillaError.message);
+        return;
+      }
+
+      const plantilla = (plantillaCruda || []).filter(m => !esCategoriaSoloAlmacen(m.categoria));
+
+      if (plantilla && plantilla.length) {
+        const nuevosMateriales = plantilla.map(m => ({
+          furgo_id: nuevoId,
+          tipo: m.tipo,
+          nombre: m.nombre,
+          categoria: m.categoria || null,
+          cantidad: 0,
+          minimo: m.minimo || 0,
+          activo: true
+        }));
+
+        const { error: materialError } = await supabaseClient.from("materiales").insert(nuevosMateriales);
+        if (materialError) {
+          await supabaseClient.from("furgonetas").delete().eq("id", nuevoId);
+          alert("No se pudo crear el inventario de la furgoneta: " + materialError.message);
+          return;
+        }
+      }
+
+      furgonetas[nuevoId] = furgo.nombre;
+      vanIds.push(nuevoId);
+      vanIds.sort((a,b) => a-b);
+      currentFurgoIndex = nuevoId;
+      localStorage.setItem(FURGO_SELECTED_KEY, String(currentFurgoIndex));
+
+      await cargarFurgoActual();
+      actualizarControlesEscritura();
+      renderVanTabs();
+      updateHeaderForFurgo();
+      render();
+      alert(`Furgoneta "${furgo.nombre}" creada con ${plantilla?.length || 0} materiales a 0.`);
+    }
+
+    // Carga de una vez todo el material activo de la furgoneta/almacén actual
+    // (consumibles, herramientas y material mío). Reutiliza los objetos que ya había
+    // en pantalla para no perder los toques de +/− que todavía se están guardando.
+    let cargaSeq = 0;
+    async function cargarFurgoActual() {
+      const furgo = currentFurgoIndex;
+      const seq = ++cargaSeq;
+      const { data, error } = await supabaseClient
+        .from("materiales")
+        .select("id, tipo, nombre, categoria, cantidad, minimo")
+        .eq("furgo_id", furgo)
+        .eq("activo", true)
+        .order("id");
+      if (seq !== cargaSeq || furgo !== currentFurgoIndex) return; // llegó tarde: hay una carga más nueva
+      if (error) {
+        toast("Error cargando el material: " + error.message);
+        return;
+      }
+
+      const previos = new Map();
+      [...items, ...materialEstandar, ...materialMio].forEach(o => previos.set(o.id, o));
+      const reutilizar = (row, extra) => {
+        const o = previos.get(row.id) || { id: row.id, pend: 0 };
+        o.name = row.nombre;
+        if (!o.pend) o.qty = Number(row.cantidad) || 0; // con toques en camino manda la respuesta del servidor
+        Object.assign(o, extra);
+        return o;
+      };
+
+      items = [];
+      materialEstandar = [];
+      materialMio = [];
+      data.forEach(row => {
+        if (row.tipo === "consumible") items.push(reutilizar(row, { cat: row.categoria, min: Number(row.minimo) || 0 }));
+        else if (row.tipo === "herramienta") materialEstandar.push(reutilizar(row, {}));
+        else if (row.tipo === "mio") materialMio.push(reutilizar(row, {}));
+      });
+    }
+
+    // Copia de seguridad completa: descarga en un .json todo lo que hay en Supabase
+    // (furgonetas, familias, materiales incluida la papelera, y movimientos).
+    async function exportarBackupCompleto() {
+      const [furgonetasR, categoriasR, materialesR, movimientosR] = await Promise.all([
+        supabaseClient.from("furgonetas").select("*").order("id"),
+        supabaseClient.from("categorias").select("*").order("key"),
+        supabaseClient.from("materiales").select("*").order("furgo_id"),
+        supabaseClient.from("movimientos").select("*, materiales(nombre)").order("fecha", { ascending: false })
+      ]);
+
+      const backup = {
+        fecha: new Date().toISOString(),
+        furgonetas: furgonetasR.data || [],
+        categorias: categoriasR.data || [],
+        materiales: materialesR.data || [],
+        movimientos: movimientosR.data || []
+      };
+
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `backup_stock_motril_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function nombreCategoria(catKey) {
+      const c = CATEGORIAS.find(c => c.key === catKey);
+      return c ? c.label : catKey;
+    }
+
+    function updateHeaderForFurgo() {
+      const nombre = vistaInicio ? "Inicio" : furgonetas[currentFurgoIndex];
+      const owner = document.querySelector(".furgo-owner");
+      if (owner) owner.textContent = nombre;
+      document.title = `Stock de Almacén - ${nombre}`;
+    }
+
+    // Totales de entradas/salidas de la furgoneta actual. Se guardan en memoria y solo
+    // se vuelven a pedir cuando cambia algo (antes se consultaban en cada + o −).
+    let movStatsCache = { entradas: 0, salidas: 0 };
+    let statsSeq = 0, statsTimer = null;
+
+    async function refrescarMovStats() {
+      const furgo = currentFurgoIndex;
+      const seq = ++statsSeq;
+      const { data, error } = await supabaseClient
+        .from("movimientos")
+        .select("tipo, cantidad, revertido, materiales!inner(furgo_id)")
+        .eq("materiales.furgo_id", furgo);
+      if (seq !== statsSeq || furgo !== currentFurgoIndex) return;
+      if (error) { console.error(error); return; }
+      let entradas = 0, salidas = 0;
+      data.forEach(m => {
+        if (m.revertido) return;
+        if (m.tipo === "entrada") entradas += m.cantidad; else salidas += m.cantidad;
+      });
+      movStatsCache = { entradas, salidas };
+      renderMovStats();
+    }
+
+    function programarStats() {
+      clearTimeout(statsTimer);
+      statsTimer = setTimeout(refrescarMovStats, 700);
+    }
+
+    function renderMovStats() {
+      const el = document.getElementById("movStats");
+      if (!el) return;
+      const t = movStatsCache;
+      el.innerHTML = `
+        <button type="button" class="mov-pill mov-in" onclick="openMovModal('entradas')">🔺 Entradas: ${t.entradas}</button>
+        <button type="button" class="mov-pill mov-out" onclick="openMovModal('salidas')">🔻 Salidas: ${t.salidas}</button>
+        <button type="button" class="mov-pill mov-export" onclick="openExportMovModal()" title="Exportar movimientos por mes">📅</button>
+      `;
+    }
+
+    // Resumen discreto de 4 tarjetas (productos, por reponer, entradas, salidas) de la
+    // furgoneta/almacén activo. lowCount ya viene calculado desde render() para no repetirlo.
+    function renderResumen(lowCount) {
+      const titulo = document.getElementById("resumenTitulo");
+      if (titulo) titulo.textContent = (furgonetas[currentFurgoIndex] || "").toUpperCase();
+
+      const elProductos = document.getElementById("resumenProductos");
+      if (elProductos) elProductos.textContent = items.length;
+
+      const elReponer = document.getElementById("resumenReponer");
+      if (elReponer) elReponer.textContent = lowCount;
+    }
+
+    // Junta en una sola línea los toques seguidos del mismo material, mismo tipo y misma persona
+    // hechos con menos de 10 minutos entre uno y otro (p. ej. 3 toques de "+" → "Roseta ×3").
+    // La lista debe venir ordenada de más nuevo a más antiguo.
+    const MINUTOS_AGRUPAR = 10;
+    function agruparMovs(lista) {
+      const grupos = [];
+      for (const r of lista) {
+        const clave = [r.materiales.nombre, r.materiales.furgo_id, r.tipo, r.quien_email || "", !!r.ajuste, !!r.devolucion, !!r.revertido].join("|");
+        const g = grupos[grupos.length - 1];
+        const t = new Date(r.fecha).getTime();
+        if (g && g.clave === clave && (g.tUltimo - t) <= MINUTOS_AGRUPAR * 60000) {
+          g.ids.push(r.id); g.cantidad += r.cantidad; g.veces++; g.tUltimo = t;
+        } else {
+          grupos.push({ ...r, clave, ids: [r.id], veces: 1, tUltimo: t });
+        }
+      }
+      return grupos;
+    }
+
+    // Muestra el registro individual de movimientos (con fecha y quién lo hizo), no solo el total.
+    // Así se puede ver quién ha metido o sacado cada cosa, y revertirlo si hace falta.
+    async function openMovModal(tipo) {
+      const tipoLog = tipo === 'entradas' ? 'entrada' : 'salida';
+      const titulo = tipo === 'entradas' ? '🔺 Materiales que han entrado' : '🔻 Materiales que han salido';
+      document.getElementById("movModalTitle").textContent = titulo;
+      document.getElementById("movModalFurgo").textContent = furgonetas[currentFurgoIndex];
+      document.getElementById("movModal").style.display = "flex";
+      const tbody = document.getElementById("movTableBody");
+      tbody.innerHTML = `<div class="mov-row-empty">Cargando...</div>`;
+
+      const { data, error } = await supabaseClient
+        .from("movimientos")
+        .select("id, tipo, cantidad, fecha, quien_email, revertido, revertido_por_email, ajuste, devolucion, materiales!inner(nombre, categoria, furgo_id)")
+        .eq("tipo", tipoLog)
+        .eq("materiales.furgo_id", currentFurgoIndex)
+        .order("fecha", { ascending: false });
+
+      if (error) { tbody.innerHTML = `<div class="mov-row-empty">Error cargando movimientos: ${esc(error.message)}</div>`; return; }
+
+      if (!data || data.length === 0) {
+        tbody.innerHTML = `<div class="mov-row-empty">Todavía no hay movimientos de este tipo en esta furgoneta/almacén.</div>`;
+      } else {
+        tbody.innerHTML = agruparMovs(data).map(r => {
+          const d = new Date(r.fecha);
+          const fechaTxt = d.toLocaleDateString("es-ES") + " " + d.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
+          const cat = nombreCategoria(r.materiales.categoria);
+          const accion = r.revertido
+            ? `<span class="mov-reverted">↩️ Revertido por ${esc(r.revertido_por_email)}</span>`
+            : (puedoEscribirEnFurgo(currentFurgoIndex)
+                ? `<button type="button" class="mov-undo-btn" onclick="revertirGrupo('${r.ids.map(Number).join(",")}')">↩️ Revertir${r.veces > 1 ? " ×" + r.veces : ""}</button>`
+                : '');
+          const ajusteTag = (r.ajuste ? ' · <span class="mov-ajuste">✏️ ajuste a mano</span>' : '')
+            + (r.devolucion ? ' · <span class="mov-devolucion">↩️ devuelto al almacén</span>' : '');
+          return `
+          <div class="mov-row"${r.revertido ? ' style="opacity:0.5;"' : ''}>
+            <div class="mov-row-main">
+              <div class="mov-row-name">${esc(r.materiales.nombre)}${r.veces > 1 ? ` <span class="mov-veces">×${r.veces}</span>` : ""}</div>
+              <div class="mov-row-meta">${fechaTxt} · ${esc(cat)} · ${esc(r.quien_email || "Sin nombre")}${ajusteTag}</div>
+            </div>
+            <div class="mov-row-qty ${tipo === 'entradas' ? 'mov-in-cell' : 'mov-out-cell'}">${r.cantidad}</div>
+            <div>${accion}</div>
+          </div>
+        `;
+        }).join("");
+      }
+    }
+
+    // Revierte un movimiento concreto: ajusta el stock en sentido contrario (y devuelve al
+    // Almacén Principal lo que se descontó de allí), todo en una sola operación en Supabase.
+    // El movimiento original no se borra: queda marcado con quién lo revirtió.
+    let revirtiendo = false;
+
+    // Revierte una línea agrupada (varios toques seguidos) de una vez.
+    async function revertirGrupo(idsTxt) {
+      const ids = String(idsTxt).split(",").map(Number).filter(Boolean);
+      if (ids.length <= 1) return revertirMovimiento(ids[0]);
+      if (revirtiendo) return;
+      const { data: mov, error: e1 } = await supabaseClient
+        .from("movimientos").select("tipo, materiales!inner(nombre)").eq("id", ids[0]).single();
+      if (e1 || !mov) { alert("No se pudo cargar el movimiento: " + (e1 ? e1.message : "no encontrado")); return; }
+      if (!confirm(`¿Revertir los ${ids.length} movimientos de "${mov.materiales.nombre}"? Se ajustará el stock y quedará registrado quién lo revirtió.`)) return;
+
+      revirtiendo = true;
+      let hechos = 0;
+      try {
+        for (const id of ids) {
+          const { error } = await supabaseClient.rpc("revertir_movimiento", { p_mov_id: id });
+          if (error && !/ya estaba revertido/i.test(error.message)) {
+            alert(`Se revirtieron ${hechos} de ${ids.length}. El siguiente falló: ${error.message}`);
+            break;
+          }
+          hechos++;
+        }
+      } finally { revirtiendo = false; }
+
+      await cargarFurgoActual();
+      render();
+      refrescarMovStats();
+      openMovModal(mov.tipo === "entrada" ? "entradas" : "salidas");
+    }
+
+    async function revertirMovimiento(movId) {
+      if (revirtiendo) return;
+      const { data: mov, error: e1 } = await supabaseClient
+        .from("movimientos")
+        .select("tipo, revertido, materiales!inner(nombre)")
+        .eq("id", movId)
+        .single();
+      if (e1 || !mov) { alert("No se pudo cargar el movimiento: " + (e1 ? e1.message : "no encontrado")); return; }
+      if (mov.revertido) return;
+      if (!confirm(`¿Revertir este movimiento de "${mov.materiales.nombre}"? Se ajustará el stock y quedará registrado quién lo revirtió.`)) return;
+
+      revirtiendo = true;
+      try {
+        const { error } = await supabaseClient.rpc("revertir_movimiento", { p_mov_id: movId });
+        if (error) { alert("No se pudo revertir: " + error.message); return; }
+      } finally { revirtiendo = false; }
+
+      await cargarFurgoActual();
+      render();
+      refrescarMovStats();
+      openMovModal(mov.tipo === "entrada" ? "entradas" : "salidas");
+    }
+
+    function closeMovModal(e) {
+      if (!e || e.target === document.getElementById("movModal") || e.target.classList.contains("m-cancel")) {
+        document.getElementById("movModal").style.display = "none";
+      }
+    }
+
+    // ----- Exportar movimientos (entradas/salidas) agrupados por mes -----
+    function etiquetaMes(aaaaMm) {
+      const [y, m] = aaaaMm.split("-");
+      const nombres = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+      return `${nombres[parseInt(m, 10) - 1]} ${y}`;
+    }
+
+    async function openExportMovModal() {
+      document.getElementById("exportMovFurgo").textContent = furgonetas[currentFurgoIndex];
+      const sel = document.getElementById("exportMovMonth");
+      sel.innerHTML = `<option value="">Cargando...</option>`;
+      document.getElementById("exportMovModal").style.display = "flex";
+
+      const { data, error } = await supabaseClient
+        .from("movimientos")
+        .select("fecha, materiales!inner(furgo_id)")
+        .eq("materiales.furgo_id", currentFurgoIndex);
+
+      if (error) { sel.innerHTML = `<option value="">Error: ${esc(error.message)}</option>`; return; }
+
+      const meses = Array.from(new Set((data || []).map(m => m.fecha.slice(0, 7)))).sort().reverse();
+      if (meses.length === 0) {
+        sel.innerHTML = `<option value="">Sin movimientos registrados todavía</option>`;
+      } else {
+        sel.innerHTML = meses.map(m => `<option value="${m}">${etiquetaMes(m)}</option>`).join("");
+      }
+    }
+
+    function closeExportMovModal(e) {
+      if (!e || e.target === document.getElementById("exportMovModal") || e.target.classList.contains("m-cancel")) {
+        document.getElementById("exportMovModal").style.display = "none";
+      }
+    }
+
+    async function exportMovimientosMes() {
+      const mes = document.getElementById("exportMovMonth").value;
+      if (!mes) { alert("No hay movimientos registrados para exportar todavía."); return; }
+      if (typeof XLSX === "undefined") {
+        alert("No se ha podido cargar la librería necesaria para exportar. Comprueba tu conexión a internet e inténtalo de nuevo.");
+        return;
+      }
+
+      const desde = `${mes}-01T00:00:00.000Z`;
+      const [y, m] = mes.split("-").map(Number);
+      const hastaDate = new Date(Date.UTC(m === 12 ? y + 1 : y, m === 12 ? 0 : m, 1));
+      const hasta = hastaDate.toISOString();
+
+      const { data, error } = await supabaseClient
+        .from("movimientos")
+        .select("fecha, tipo, cantidad, quien_email, revertido, ajuste, devolucion, materiales!inner(nombre, categoria, furgo_id)")
+        .eq("materiales.furgo_id", currentFurgoIndex)
+        .gte("fecha", desde)
+        .lt("fecha", hasta)
+        .order("fecha");
+
+      if (error) { alert("Error exportando: " + error.message); return; }
+
+      const filas = (data || []).map(m => {
+        const d = new Date(m.fecha);
+        return [
+          d.toLocaleDateString("es-ES"),
+          d.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" }),
+          m.materiales.nombre,
+          nombreCategoria(m.materiales.categoria),
+          m.tipo === "entrada" ? "Entrada" : (m.devolucion ? "Devolución al almacén" : "Salida"),
+          m.cantidad,
+          m.quien_email || "",
+          m.ajuste ? "Sí" : "No",
+          m.revertido ? "Sí" : "No"
+        ];
+      });
+
+      const headers = ["Fecha", "Hora", "Producto", "Categoría", "Tipo", "Cantidad", "Quién", "Ajuste a mano", "Revertido"];
+      const ws = XLSX.utils.aoa_to_sheet([headers, ...filas]);
+      const colWidths = headers.map((h, colIdx) => {
+        let maxLen = h.length;
+        filas.forEach(r => { const val = String(r[colIdx] ?? ""); if (val.length > maxLen) maxLen = val.length; });
+        return { wch: maxLen + 2 };
+      });
+      ws["!cols"] = colWidths;
+
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, etiquetaMes(mes).slice(0, 28));
+
+      const nombreFurgo = furgonetas[currentFurgoIndex].replace(/[^\w\-]+/g, "_");
+      XLSX.writeFile(wb, `movimientos_${nombreFurgo}_${mes}.xlsx`);
+      closeExportMovModal();
+    }
+
+    function renderVanTabs() {
+      const bar = document.getElementById("vanTabsBar");
+      if (!bar) return;
+      const conInicio = veInicio();
+      const pista = document.querySelector(".van-tabs-hint");
+      if (pista) pista.style.display = esResponsable() ? "" : "none"; // el técnico no puede renombrar
+      bar.innerHTML = "";
+      if (conInicio) {
+        const ini = document.createElement("button");
+        ini.type = "button";
+        ini.className = "van-btn van-inicio-btn" + (vistaInicio ? " active" : "");
+        ini.innerHTML = '<span class="van-name">🏠 Inicio</span>';
+        ini.title = "Resumen de todo el stock";
+        ini.addEventListener("click", abrirInicio);
+        bar.appendChild(ini);
+      }
+
+      vanIds.forEach((id) => {
+        const nombre = furgonetas[id];
+        const btn = document.createElement("button");
+        btn.className = "van-btn" + (id === currentFurgoIndex && !vistaInicio ? " active" : "");
+        btn.type = "button";
+
+        const nameSpan = document.createElement("span");
+        nameSpan.className = "van-name";
+        nameSpan.textContent = nombre;
+
+        const editSpan = document.createElement("span");
+        editSpan.className = "van-edit";
+        editSpan.textContent = "✎";
+        editSpan.title = "Renombrar furgoneta";
+        editSpan.addEventListener("click", (e) => {
+          e.stopPropagation();
+          renameFurgo(id);
+        });
+
+        btn.appendChild(nameSpan);
+        if (esResponsable()) btn.appendChild(editSpan);
+        btn.addEventListener("click", () => selectFurgo(id));
+        if (esResponsable()) btn.addEventListener("dblclick", (e) => {
+          e.stopPropagation();
+          renameFurgo(id);
+        });
+
+        bar.appendChild(btn);
+      });
+
+      // Acción de alta siempre al final.
+      const addBtn = document.createElement("button");
+      addBtn.type = "button";
+      addBtn.className = "van-btn van-add-btn";
+      addBtn.innerHTML = "<span class=\"van-name\">＋ Añadir furgoneta</span>";
+      addBtn.title = "Crear una nueva furgoneta con todos los materiales a 0";
+      addBtn.addEventListener("click", anadirFurgoneta);
+      if (esResponsable()) bar.appendChild(addBtn);
+    }
+
+    async function selectFurgo(idx) {
+      if (idx === currentFurgoIndex && !vistaInicio) return;
+      if (vistaInicio) { vistaInicio = false; document.body.classList.remove("modo-inicio"); }
+      currentFurgoIndex = idx;
+      localStorage.setItem(FURGO_SELECTED_KEY, String(currentFurgoIndex));
+      movStatsCache = { entradas: 0, salidas: 0 };
+      refrescarMovStats();
+      await cargarFurgoActual();
+      actualizarBadgePapelera();
+      actualizarControlesEscritura();
+      updateHeaderForFurgo();
+      renderVanTabs();
+      render();
+    }
+
+    async function renameFurgo(idx) {
+      if (!esResponsable()) { alert("Solo el responsable puede renombrar furgonetas."); return; }
+      const actual = furgonetas[idx];
+      const nuevo = prompt("Nuevo nombre para la furgoneta:", actual);
+      if (nuevo && nuevo.trim() && nuevo.trim() !== actual) {
+        const { error } = await supabaseClient.from("furgonetas").update({ nombre: nuevo.trim() }).eq("id", idx);
+        if (error) { alert("No se pudo renombrar: " + error.message); return; }
+        furgonetas[idx] = nuevo.trim();
+        renderVanTabs();
+        if (idx === currentFurgoIndex) updateHeaderForFurgo();
+      }
+    }
+
+    // Las barras de "chips" (familias, pestañas, furgonetas) solo se podían desplazar
+    // con gestos táctiles. Esto añade scroll con la rueda del ratón y arrastre con clic,
+    // para que en ordenador también se pueda ver el contenido que queda cortado.
+    function enableHorizontalScroll(el) {
+      if (!el || el.dataset.scrollEnabled) return;
+      el.dataset.scrollEnabled = "1";
+      el.addEventListener("wheel", (e) => {
+        if (el.scrollWidth > el.clientWidth) {
+          el.scrollLeft += e.deltaY;
+          e.preventDefault();
+        }
+      }, { passive: false });
+
+      let isDown = false, startX = 0, startScroll = 0;
+      el.addEventListener("mousedown", (e) => {
+        isDown = true;
+        el.classList.add("dragging");
+        startX = e.pageX;
+        startScroll = el.scrollLeft;
+      });
+      window.addEventListener("mouseup", () => { isDown = false; el.classList.remove("dragging"); });
+      window.addEventListener("mousemove", (e) => {
+        if (!isDown) return;
+        e.preventDefault();
+        el.scrollLeft = startScroll - (e.pageX - startX);
+      });
+    }
+
+    // ----- Operario: identidad real, ahora viene de Supabase Auth (ver onLoginOk más arriba) -----
+    const OPERARIO_KEY = "teleco_operario_v1";
+    let operarioActual = "";
+
+    function actualizarBadgeOperario() {
+      const el = document.getElementById("operarioBadge");
+      if (el) el.textContent = "👤 " + (operarioActual || "Sin nombre");
+    }
+
+    // ----- Papelera: material borrado (consumibles, herramientas, material mío), todo en Supabase -----
+    function etiquetaTipoPapelera(tipo) {
+      if (tipo === "consumible") return "Consumible";
+      if (tipo === "herramienta") return "Herramienta";
+      if (tipo === "mio") return "Material Mío";
+      return tipo;
+    }
+
+    async function actualizarBadgePapelera() {
+      const count = document.getElementById("papeleraCount");
+      if (!count) return;
+      const { count: n } = await supabaseClient
+        .from("materiales").select("*", { count: "exact", head: true })
+        .eq("furgo_id", currentFurgoIndex).eq("activo", false);
+      if (n > 0) {
+        count.style.display = "inline-block";
+        count.textContent = n;
+      } else {
+        count.style.display = "none";
+      }
+    }
+
+    // ----- Asignar a furgoneta: mete material "solo Almacén" (equipos, routers, centralitas...)
+    // en una furgoneta concreta para un trabajo puntual, sin que ese material pase a formar
+    // parte del catálogo normal de esa furgoneta. Solo responsable, solo desde Almacén Principal.
+    let asignarMaterialId = null;
+    let asignando = false;
+
+    function abrirAsignarModal(materialId) {
+      const item = items.find(i => i.id === materialId);
+      if (!item) return;
+      const nombre = item.name, disponible = qtyDe(item);
+      asignarMaterialId = materialId;
+      document.getElementById("asignarNombre").textContent = nombre;
+      document.getElementById("asignarDisponible").textContent = disponible;
+      document.getElementById("asignarCantidad").value = 1;
+      document.getElementById("asignarCantidad").max = disponible;
+
+      const sel = document.getElementById("asignarFurgoSelect");
+      sel.innerHTML = vanIds
+        .filter(id => id !== 0)
+        .map(id => `<option value="${id}">${esc(furgonetas[id])}</option>`)
+        .join("");
+
+      document.getElementById("asignarModal").style.display = "flex";
+    }
+
+    function closeAsignarModal(e) {
+      if (!e || e.target === document.getElementById("asignarModal") || e.target.classList.contains("m-cancel")) {
+        document.getElementById("asignarModal").style.display = "none";
+      }
+    }
+
+    async function confirmarAsignar() {
+      const furgoDestino = parseInt(document.getElementById("asignarFurgoSelect").value, 10);
+      const cantidad = parseInt(document.getElementById("asignarCantidad").value, 10);
+      if (!cantidad || cantidad <= 0) { alert("Indica una cantidad válida."); return; }
+      if (asignando) return;
+      asignando = true;
+
+      let error;
+      try {
+        ({ error } = await supabaseClient.rpc("asignar_a_furgoneta", {
+          p_material_id: asignarMaterialId,
+          p_furgo_destino: furgoDestino,
+          p_cantidad: cantidad
+        }));
+      } finally { asignando = false; }
+      if (error) { alert("No se pudo asignar: " + error.message); return; }
+
+      closeAsignarModal();
+      await cargarFurgoActual();
+      render();
+      alert(`Asignado: ${cantidad} unidad(es) a ${furgonetas[furgoDestino]}.`);
+    }
+
+    async function openPapeleraModal() {
+      document.getElementById("papeleraFurgo").textContent = furgonetas[currentFurgoIndex];
+      const tbody = document.getElementById("papeleraTableBody");
+      tbody.innerHTML = `<div class="mov-row-empty">Cargando...</div>`;
+
+      const { data, error } = await supabaseClient
+        .from("materiales")
+        .select("*")
+        .eq("furgo_id", currentFurgoIndex)
+        .eq("activo", false)
+        .order("borrado_en", { ascending: false });
+
+      if (error) { tbody.innerHTML = `<div class="mov-row-empty">Error cargando la papelera: ${esc(error.message)}</div>`; return; }
+
+      if (!data || data.length === 0) {
+        tbody.innerHTML = `<div class="mov-row-empty">La papelera de esta furgoneta/almacén está vacía.</div>`;
+      } else {
+        tbody.innerHTML = data.map(m => {
+          const d = new Date(m.borrado_en);
+          const fechaTxt = d.toLocaleDateString("es-ES") + " " + d.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
+          return `
+          <div class="mov-row">
+            <div class="mov-row-main">
+              <div class="mov-row-name">${esc(m.nombre)}</div>
+              <div class="mov-row-meta">${etiquetaTipoPapelera(m.tipo)} · borrado por ${esc(m.borrado_por_email || "Sin nombre")} · ${fechaTxt}</div>
+            </div>
+            <div>${puedoEscribirEnFurgo(currentFurgoIndex) ? `<button type="button" class="mov-undo-btn" onclick="restaurarDePapelera(${Number(m.id)})">♻️ Restaurar</button>` : ''}</div>
+          </div>
+        `;
+        }).join("");
+      }
+      document.getElementById("papeleraModal").style.display = "flex";
+    }
+
+    async function restaurarDePapelera(id) {
+      const { error } = await supabaseClient.from("materiales").update({
+        activo: true, borrado_por_email: null, borrado_en: null
+      }).eq("id", id);
+      if (error) { alert("No se pudo restaurar: " + error.message); return; }
+      await cargarFurgoActual();
+      actualizarBadgePapelera();
+      render();
+      openPapeleraModal();
+    }
+
+    function closePapeleraModal(e) {
+      if (!e || e.target === document.getElementById("papeleraModal") || e.target.classList.contains("m-cancel")) {
+        document.getElementById("papeleraModal").style.display = "none";
+      }
+    }
+
+    async function init() {
+      actualizarBadgeOperario();
+      await loadCategorias();
+      populateCategorySelect();
+      await loadFurgonetas();
+      enableHorizontalScroll(document.querySelector(".nav-tabs"));
+      enableHorizontalScroll(document.getElementById("subChipsBar"));
+      enableHorizontalScroll(document.getElementById("vanTabsBar"));
+      let savedIdx = parseInt(localStorage.getItem(FURGO_SELECTED_KEY), 10);
+      if (isNaN(savedIdx) || !vanIds.includes(savedIdx)) savedIdx = 0;
+      currentFurgoIndex = savedIdx;
+
+      await cargarFurgoActual();
+      actualizarBadgePapelera();
+      actualizarControlesEscritura();
+      renderVanTabs();
+      updateHeaderForFurgo();
+      render();
+      refrescarMovStats();
+      suscribirTiempoReal();
+    }
+
+    // ===================== 🏠 INICIO =====================
+    // Panel general para responsables: todo el stock de un vistazo (Almacén y furgonetas).
+    let inicioDatos = null;
+    let inicioSeq = 0;
+
+    async function abrirInicio() {
+      if (!veInicio()) return;
+      vistaInicio = true;
+      document.body.classList.add("modo-inicio");
+      updateHeaderForFurgo();
+      renderVanTabs();
+      if (!inicioDatos) {
+        document.getElementById("itemsContainer").innerHTML =
+          '<div style="grid-column:1/-1;text-align:center;padding:30px;color:var(--text-muted);">Cargando resumen...</div>';
+      } else {
+        render();
+      }
+      await cargarInicio();
+      if (vistaInicio) render();
+    }
+
+    function inicioMes(d) { return new Date(d.getFullYear(), d.getMonth(), 1); }
+    function claveMes(fecha) { const d = new Date(fecha); return d.getFullYear() * 12 + d.getMonth(); }
+
+    async function cargarInicio() {
+      const seq = ++inicioSeq;
+      const hoy = new Date();
+      const desde = new Date(hoy.getFullYear(), hoy.getMonth() - 1, 1).toISOString(); // desde el mes pasado
+      const [mat, mov, ult] = await Promise.all([
+        supabaseClient.from("materiales")
+          .select("id, furgo_id, nombre, categoria, cantidad, minimo")
+          .eq("tipo", "consumible").eq("activo", true),
+        supabaseClient.from("movimientos")
+          .select("id, tipo, cantidad, fecha, quien_email, revertido, ajuste, devolucion, materiales!inner(nombre, furgo_id)")
+          .gte("fecha", desde)
+          .order("fecha", { ascending: false })
+          .limit(2000),
+        // Últimos movimientos para la lista con barra (sin límite de fechas)
+        supabaseClient.from("movimientos")
+          .select("id, tipo, cantidad, fecha, quien_email, revertido, ajuste, devolucion, materiales!inner(nombre, furgo_id)")
+          .order("fecha", { ascending: false })
+          .limit(400)
+      ]);
+      if (seq !== inicioSeq) return;
+      if (mat.error || mov.error || ult.error) {
+        toast("No se pudo cargar el resumen: " + ((mat.error || mov.error || ult.error).message));
+        return;
+      }
+      inicioDatos = { materiales: mat.data || [], movimientos: mov.data || [], ultimos: ult.data || [] };
+    }
+
+    function irAUbicacion(furgoId, pestana) {
+      selectFurgo(furgoId).then(() => { if (pestana) setMainTab(pestana); });
+    }
+
+    function textoMovInicio(m) {
+      const n = m.cantidad;
+      let txt, cls;
+      if (m.ajuste) { txt = `✏️ ${m.tipo === "entrada" ? "+" : "−"}${n} ajuste`; cls = "t-aj"; }
+      else if (m.devolucion) { txt = `↩️ ${n} al almacén`; cls = "t-dev"; }
+      else if (m.tipo === "entrada") { txt = `+${n}`; cls = "t-in"; }
+      else { txt = `−${n} gastado`; cls = "t-out"; }
+      if (m.revertido) cls += " t-rev";
+      return { txt, cls };
+    }
+
+    function fechaCortaInicio(f) {
+      const d = new Date(f);
+      return d.toLocaleDateString("es-ES", { day: "2-digit", month: "2-digit" }) + " " +
+             d.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function renderInicio() {
+      const container = document.getElementById("itemsContainer");
+      if (!inicioDatos) return;
+      const { materiales, movimientos } = inicioDatos;
+      const visibles = new Set(vanIds);
+      const furgos = vanIds.filter(id => id !== 0);
+      const nombreUb = id => furgonetas[id] || `Furgoneta ${id}`;
+      const bajo = m => m.minimo > 0 && m.cantidad <= m.minimo;
+
+      const alm = materiales.filter(m => m.furgo_id === 0);
+      const almConStock = alm.filter(m => m.cantidad > 0).length;
+      const almBajos = alm.filter(bajo);
+      const almAgotados = alm.filter(m => m.cantidad <= 0 && m.minimo > 0);
+
+      const porFurgo = furgos.map(id => {
+        const lista = materiales.filter(m => m.furgo_id === id);
+        return { id, total: lista.length, conStock: lista.filter(m => m.cantidad > 0).length, bajos: lista.filter(bajo).length };
+      });
+      const furgosCortas = porFurgo.filter(f => f.bajos > 0);
+
+      const hoy = new Date();
+      const mesAct = claveMes(hoy), mesAnt = mesAct - 1;
+      const vivos = movimientos.filter(m => !m.revertido && visibles.has(Number(m.materiales.furgo_id)));
+      const suma = (mes, filtro) => vivos.filter(m => claveMes(m.fecha) === mes && filtro(m)).reduce((a, m) => a + m.cantidad, 0);
+      const fEntrada = m => m.tipo === "entrada" && !m.ajuste;
+      const fGasto   = m => m.tipo === "salida" && !m.ajuste && !m.devolucion;
+      const fDevol   = m => m.devolucion;
+      const fAjuste  = m => m.ajuste;
+
+      const kpi = (num, lbl, sub, cls, accion) =>
+        `<${accion ? `button type="button" data-accion="${accion}"` : "div"} class="kpi ${cls}">
+           <div class="k-num">${num}</div><div class="k-lbl">${lbl}</div>${sub ? `<div class="k-sub">${sub}</div>` : ""}
+         </${accion ? "button" : "div"}>`;
+
+      let html = `<div class="kpis">
+        ${kpi(almConStock, "Con stock en el Almacén", `de ${alm.length} materiales`, "k-green", "almacen")}
+        ${kpi(almBajos.length, "Bajo mínimo en el Almacén", almBajos.length ? "toca para ver la lista" : "todo bien", almBajos.length ? "k-amber" : "", "almacen-reponer")}
+        ${kpi(almAgotados.length, "Agotados en el Almacén", "", almAgotados.length ? "k-red" : "", almAgotados.length ? "almacen-reponer" : "")}
+        ${kpi(furgosCortas.length, "Furgonetas por reponer", `de ${furgos.length} furgonetas`, furgosCortas.length ? "k-amber" : "k-purple", "")}
+      </div>`;
+
+      // 🚨 Alertas
+      const alertas = [];
+      if (almAgotados.length) alertas.push(`<li class="clic" data-ir="0" data-tab="reponer"><span>🔴 Agotados en el Almacén</span><b>${almAgotados.length}</b></li>`);
+      if (almBajos.length) alertas.push(`<li class="clic" data-ir="0" data-tab="reponer"><span>🟠 Bajo mínimo en el Almacén</span><b>${almBajos.length}</b></li>`);
+      furgosCortas.sort((a, b) => b.bajos - a.bajos).forEach(f =>
+        alertas.push(`<li class="clic" data-ir="${f.id}" data-tab="reponer"><span>🚐 ${esc(nombreUb(f.id))}<span class="sub">toca para ver qué reponer</span></span><b>${f.bajos} por reponer</b></li>`));
+      html += `<div class="dash-box"><h3>🚨 Alertas</h3>${alertas.length ? `<ul class="dash-list">${alertas.join("")}</ul>` : `<p class="hint">Sin alertas: todo por encima del mínimo.</p>`}</div>`;
+
+      html += `<div class="dash-cols">`;
+
+      // 📅 Mes
+      const meses = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+      const fila = (lbl, f) => `<span>${lbl}</span><b>${suma(mesAct, f)}</b><b style="color:var(--text-muted)">${suma(mesAnt, f)}</b>`;
+      html += `<div class="dash-box"><h3>📅 ${meses[hoy.getMonth()][0].toUpperCase() + meses[hoy.getMonth()].slice(1)} de ${hoy.getFullYear()} <small>unidades</small></h3>
+        <div class="mes-row">
+          <span class="h"></span><span class="h" style="text-align:right">Este mes</span><span class="h" style="text-align:right">Mes anterior</span>
+          ${fila("🔺 Entradas", fEntrada)}
+          ${fila("🔻 Gastado", fGasto)}
+          ${fila("↩️ Devuelto al almacén", fDevol)}
+          ${fila("✏️ Ajustes a mano", fAjuste)}
+        </div></div>`;
+
+      // 👷 Gasto del mes por furgoneta
+      const gastoFurgo = furgos.map(id => ({ id, n: vivos.filter(m => Number(m.materiales.furgo_id) === id && claveMes(m.fecha) === mesAct && fGasto(m)).reduce((a, m) => a + m.cantidad, 0) }))
+        .filter(x => x.n > 0).sort((a, b) => b.n - a.n);
+      const maxG = gastoFurgo.length ? gastoFurgo[0].n : 1;
+      html += `<div class="dash-box"><h3>👷 Gastado este mes por furgoneta</h3>${gastoFurgo.length
+        ? `<ul class="dash-list">${gastoFurgo.map(x => `<li class="clic" data-ir="${x.id}"><span style="flex:1">${esc(nombreUb(x.id))}<span class="barra"><i style="width:${Math.max(6, Math.round(x.n / maxG * 100))}%"></i></span></span><b>${x.n} uds</b></li>`).join("")}</ul>`
+        : `<p class="hint">Todavía no hay gasto este mes.</p>`}</div>`;
+
+      // 🚐 Estado de las furgonetas
+      html += `<div class="dash-box"><h3>🚐 Estado de las furgonetas</h3>${porFurgo.length
+        ? `<ul class="dash-list">${porFurgo.map(f => `<li class="clic" data-ir="${f.id}"><span>${esc(nombreUb(f.id))}<span class="sub">${f.conStock} de ${f.total} materiales con stock</span></span><b class="${f.bajos ? "t-out" : "t-in"}">${f.bajos ? `${f.bajos} bajo mínimo` : "✓ al día"}</b></li>`).join("")}</ul>`
+        : `<p class="hint">No hay furgonetas.</p>`}</div>`;
+
+      // 🔴 Agotado en el Almacén
+      html += `<div class="dash-box"><h3>🔴 Agotado en el Almacén</h3>${almAgotados.length
+        ? `<ul class="dash-list">${almAgotados.slice(0, 15).map(m => `<li class="clic" data-ir="0" data-tab="reponer"><span>${esc(m.nombre)}<span class="sub">${esc(nombreCategoria(m.categoria))}</span></span><b class="t-out">0 · mín ${m.minimo}</b></li>`).join("")}</ul>${almAgotados.length > 15 ? `<p class="hint">Y ${almAgotados.length - 15} más.</p>` : ""}`
+        : `<p class="hint">Nada agotado.</p>`}</div>`;
+
+      html += `</div>`;
+
+      // 🕒 Últimos movimientos (todas las ubicaciones)
+      const ult = agruparMovs((inicioDatos.ultimos || []).filter(m => visibles.has(Number(m.materiales.furgo_id)))).slice(0, 100);
+      html += `<div class="dash-box"><h3>🕒 Últimos movimientos <small>${ult.length >= 100 ? "los 100 últimos" : ult.length + " en total"} · los seguidos van juntos</small></h3>${ult.length
+        ? `<ul class="dash-list dash-scroll">${ult.map(m => { const x = textoMovInicio(m); const fid = Number(m.materiales.furgo_id);
+            return `<li class="clic" data-ir="${fid}"><span>${esc(m.materiales.nombre)}${m.veces > 1 ? ` <span class="mov-veces">×${m.veces}</span>` : ""}<span class="sub">${fechaCortaInicio(m.fecha)} · ${esc(nombreUb(fid))} · ${esc((m.quien_email || "").split("@")[0])}</span></span><b class="mov-txt ${x.cls}">${x.txt}</b></li>`; }).join("")}</ul>`
+        : `<p class="hint">Todavía no hay movimientos.</p>`}</div>`;
+
+      const dash = document.createElement("div");
+      dash.className = "dash";
+      dash.innerHTML = html;
+      dash.querySelectorAll("[data-ir]").forEach(el => el.addEventListener("click", () => irAUbicacion(Number(el.dataset.ir), el.dataset.tab || "")));
+      dash.querySelectorAll("[data-accion]").forEach(el => el.addEventListener("click", () => {
+        if (el.dataset.accion === "almacen") irAUbicacion(0, "consumibles");
+        if (el.dataset.accion === "almacen-reponer") irAUbicacion(0, "reponer");
+      }));
+      container.innerHTML = "";
+      container.appendChild(dash);
+    }
+
+    // ----- Tiempo real: lo que cambia otro técnico (o tú en otro dispositivo) aparece solo -----
+    let recargaTimer = null;
+    function programarRecarga() {
+      clearTimeout(recargaTimer);
+      recargaTimer = setTimeout(async () => {
+        if (vistaInicio) { await cargarInicio(); programarRender(); return; }
+        await cargarFurgoActual();
+        actualizarBadgePapelera();
+        programarRender();
+      }, 300);
+    }
+
+    let canalTiempoReal = null;
+    function suscribirTiempoReal() {
+      if (canalTiempoReal) return;
+      canalTiempoReal = supabaseClient.channel("stock-hoopo")
+        .on("postgres_changes", { event: "*", schema: "public", table: "materiales" }, p => {
+          const fila = (p.new && p.new.furgo_id !== undefined) ? p.new : p.old;
+          // Un DELETE sin datos de la fila no dice de qué furgoneta era: recargamos por si acaso.
+          if (vistaInicio || !fila || fila.furgo_id === undefined || Number(fila.furgo_id) === currentFurgoIndex) programarRecarga();
+        })
+        .on("postgres_changes", { event: "*", schema: "public", table: "movimientos" }, () => { if (vistaInicio) programarRecarga(); else programarStats(); })
+        .on("postgres_changes", { event: "*", schema: "public", table: "furgonetas" }, async () => {
+          await loadFurgonetas();
+          renderVanTabs();
+          updateHeaderForFurgo();
+        })
+        .on("postgres_changes", { event: "*", schema: "public", table: "categorias" }, async () => {
+          await loadCategorias();
+          populateCategorySelect();
+          programarRender();
+        })
+        .subscribe();
+
+      // Al volver a la app (móvil en segundo plano, pestaña oculta) se pone al día.
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") { programarRecarga(); programarStats(); }
+      });
+      window.addEventListener("online", () => { programarRecarga(); programarStats(); });
+    }
+
+    // ----- Sumar / restar -----
+    // Cada toque se manda al servidor como "+1" o "−1" (no como "ahora hay 7"), así dos
+    // personas tocando el mismo material a la vez nunca se pisan. La función de Supabase
+    // ajusta la cantidad, apunta el movimiento y descuenta del Almacén Principal en una
+    // sola operación: o se hace todo, o no se hace nada.
+    // Los toques de un mismo material se envían en fila, uno detrás de otro.
+    function enviarAjuste(item, delta) {
+      if (qtyDe(item) + delta < 0) return;
+      item.pend = (item.pend || 0) + delta;
+      programarRender();
+      item.cola = (item.cola || Promise.resolve()).then(async () => {
+        try {
+          const { data, error } = await supabaseClient.rpc("ajustar_material", { p_id: item.id, p_delta: delta });
+          if (error) throw error;
+          item.qty = Number(data?.cantidad ?? item.qty);
+        } catch (e) {
+          toast("No se ha guardado: " + (e?.message || "sin conexión con el servidor"));
+        } finally {
+          item.pend -= delta;
+          programarRender();
+          programarStats();
+        }
+      });
+    }
+
+    function changeQty(id, delta) {
+      if (!puedoEscribirEnFurgo(currentFurgoIndex)) { alert("Esta furgoneta/almacén no es tuya: solo puedes verla, no modificarla."); return; }
+      const item = items.find(i => i.id === id);
+      if (item) enviarAjuste(item, delta);
+    }
+
+    function handleSearch() {
+      searchQuery = document.getElementById("searchInput").value.toLowerCase().trim();
+      render();
+    }
+
+    function actualizarControlesEscritura() {
+      const puedoEscribir = puedoEscribirEnFurgo(currentFurgoIndex);
+      document.getElementById("soloLecturaBanner").style.display = puedoEscribir ? 'none' : 'block';
+
+      const btnFamilia = document.getElementById("btnBorrarFamilia");
+      if (btnFamilia) btnFamilia.style.display = esResponsable() ? 'inline-flex' : 'none';
+
+      const bottomBar = document.getElementById("bottomBar");
+      const addBtn = document.getElementById("btnAddBottom");
+      const tab = currentMainTab;
+      if (!puedoEscribir) {
+        bottomBar.style.display = 'none';
+      } else if (tab === 'consumibles') {
+        bottomBar.style.display = 'flex';
+        addBtn.textContent = '➕ Añadir Material Consumible';
+        addBtn.onclick = openAddModal;
+      } else if (tab === 'estandar') {
+        bottomBar.style.display = 'flex';
+        addBtn.textContent = '➕ Añadir Herramienta';
+        addBtn.onclick = () => openAddTool('estandar');
+      } else if (tab === 'mio') {
+        if (currentFurgoIndex === 0) {
+          bottomBar.style.display = 'none';
+        } else {
+          bottomBar.style.display = 'flex';
+          addBtn.textContent = '➕ Añadir Material Mío';
+          addBtn.onclick = () => openAddTool('mio');
+        }
+      } else {
+        bottomBar.style.display = 'none';
+      }
+      return puedoEscribir;
+    }
+
+    function setMainTab(tab) {
+      currentMainTab = tab;
+      const navBtns = document.querySelectorAll('.nav-btn');
+      navBtns[0].classList.toggle('active', tab === 'consumibles');
+      navBtns[1].classList.toggle('active', tab === 'estandar');
+      navBtns[2].classList.toggle('active', tab === 'mio');
+      navBtns[3].classList.toggle('active', tab === 'reponer');
+
+      document.getElementById("subChipsBar").style.display = (tab === 'consumibles') ? 'flex' : 'none';
+      document.getElementById("familySelect").style.display = (tab === 'consumibles') ? 'block' : 'none';
+
+      actualizarControlesEscritura();
+
+      render();
+    }
+
+    function setSubFilter(sub) {
+      currentSub = sub;
+      render();
+    }
+
+    // Familias con material primero, las vacías (en esta furgoneta) al final —
+    // mantiene el orden relativo dentro de cada grupo, solo las reordena entre grupos.
+    function categoriasOrdenadasPorUso() {
+      const conteo = catKey => items.filter(i => i.cat === catKey).length;
+      return CATEGORIAS
+        .map((catDef, idx) => ({ catDef, idx, count: conteo(catDef.key) }))
+        .sort((a, b) => {
+          const aVacia = a.count === 0 ? 1 : 0;
+          const bVacia = b.count === 0 ? 1 : 0;
+          if (aVacia !== bVacia) return aVacia - bVacia;
+          return a.idx - b.idx;
+        })
+        .map(x => ({ ...x.catDef, count: x.count }));
+    }
+
+    function renderSubChips() {
+      const bar = document.getElementById("subChipsBar");
+      if (!bar) return;
+      bar.innerHTML = "";
+
+      const totalBtn = document.createElement("button");
+      totalBtn.className = "sub-chip" + (currentSub === "all" ? " active" : "");
+      totalBtn.textContent = `Todo (${items.length})`;
+      totalBtn.addEventListener("click", () => setSubFilter("all"));
+      bar.appendChild(totalBtn);
+
+      categoriasOrdenadasPorUso().forEach(catDef => {
+        const btn = document.createElement("button");
+        btn.className = "sub-chip" + (currentSub === catDef.key ? " active" : "");
+        btn.textContent = `${catDef.label} (${catDef.count})`;
+        btn.addEventListener("click", () => setSubFilter(catDef.key));
+        bar.appendChild(btn);
+      });
+
+      const addBtn = document.createElement("button");
+      addBtn.className = "sub-chip sub-chip-add";
+      addBtn.textContent = "➕ Nueva familia";
+      addBtn.addEventListener("click", crearFamilia);
+      if (esResponsable()) bar.appendChild(addBtn);
+
+      renderFamilySelect();
+    }
+
+    function renderFamilySelect() {
+      const sel = document.getElementById("familySelect");
+      if (!sel) return;
+
+      const opciones = [`<option value="all">📦 Todas las familias (${items.length})</option>`];
+      categoriasOrdenadasPorUso().forEach(catDef => {
+        opciones.push(`<option value="${esc(catDef.key)}">${esc(catDef.label)} (${catDef.count})</option>`);
+      });
+      sel.innerHTML = opciones.join("");
+      sel.value = currentSub;
+    }
+
+    function populateCategorySelect() {
+      const sel = document.getElementById("mCategory");
+      if (!sel) return;
+      sel.innerHTML = "";
+      CATEGORIAS.forEach(catDef => {
+        const opt = document.createElement("option");
+        opt.value = catDef.key;
+        opt.textContent = catDef.label;
+        sel.appendChild(opt);
+      });
+    }
+
+    function render() {
+      if (vistaInicio) { renderInicio(); return; }
+      const container = document.getElementById("itemsContainer");
+      container.innerHTML = "";
+
+      renderSubChips();
+      renderMovStats();
+
+      let lowCount = 0;
+      items.forEach(i => { if (i.min > 0 && qtyDe(i) <= i.min) lowCount++; });
+
+      document.getElementById("countConsumibles").textContent = items.length;
+      document.getElementById("countEstandar").textContent = materialEstandar.length;
+      document.getElementById("countMio").textContent = materialMio.length;
+      document.getElementById("countReponer").textContent = lowCount;
+
+      const badge = document.getElementById("lowBadge");
+      if (lowCount > 0) {
+        badge.style.display = "inline-block";
+        badge.textContent = `${lowCount} REPONER`;
+      } else {
+        badge.style.display = "none";
+      }
+
+      renderResumen(lowCount);
+
+      // 1. MATERIAL MÍO (editable, con cantidad) — bloqueado en el Almacén Principal (furgo 0):
+      // ahí se queda siempre a 0, solo tiene sentido llevarlo en las furgonetas.
+      if (currentMainTab === 'mio') {
+        if (currentFurgoIndex === 0) {
+          container.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding: 30px 10px; color: var(--text-muted); font-size: 0.85rem;">🔒 Material Mío no se lleva en el Almacén Principal, solo en las furgonetas de cada técnico.</div>`;
+          return;
+        }
+        let list = materialMio.filter(e => e.name.toLowerCase().includes(searchQuery));
+        if (list.length === 0) {
+          container.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding: 30px 10px; color: var(--text-muted); font-size: 0.85rem;">No se encontraron elementos. Pulsa "➕ Añadir Material Mío" para crear uno.</div>`;
+          return;
+        }
+        list.forEach(item => {
+          const card = document.createElement("div");
+          card.className = "item-card mio-card";
+          card.innerHTML = `
+            <div class="item-info consumable-info" onclick="openEditTool('mio', ${Number(item.id)})">
+              <div class="item-name">${esc(item.name)}</div>
+              <div class="item-meta"><span>Herramienta personal</span><span>✎ Editar</span></div>
+            </div>
+            <div class="controls">
+              <button class="btn-step btn-minus" onclick="event.stopPropagation(); changeToolQty('mio', ${Number(item.id)}, -1)">−</button>
+              <div class="qty-box${item.pend ? ' guardando' : ''}"><div class="qty-val">${qtyDe(item)}</div></div>
+              <button class="btn-step btn-plus" onclick="event.stopPropagation(); changeToolQty('mio', ${Number(item.id)}, 1)">+</button>
+            </div>
+          `;
+          container.appendChild(card);
+        });
+        return;
+      }
+
+      // 2. HERRAMIENTAS (antes "Estándar", editable, con cantidad)
+      if (currentMainTab === 'estandar') {
+        let list = materialEstandar.filter(e => e.name.toLowerCase().includes(searchQuery));
+        if (list.length === 0) {
+          container.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding: 30px 10px; color: var(--text-muted); font-size: 0.85rem;">No se encontraron elementos. Pulsa "➕ Añadir Herramienta" para crear uno.</div>`;
+          return;
+        }
+        list.forEach(item => {
+          const card = document.createElement("div");
+          card.className = "item-card estandar-card";
+          card.innerHTML = `
+            <div class="item-info consumable-info" onclick="openEditTool('estandar', ${Number(item.id)})">
+              <div class="item-name">${esc(item.name)}</div>
+              <div class="item-meta"><span>Dotación furgoneta</span><span>✎ Editar</span></div>
+            </div>
+            <div class="controls">
+              <button class="btn-step btn-minus" onclick="event.stopPropagation(); changeToolQty('estandar', ${Number(item.id)}, -1)">−</button>
+              <div class="qty-box${item.pend ? ' guardando' : ''}"><div class="qty-val">${qtyDe(item)}</div></div>
+              <button class="btn-step btn-plus" onclick="event.stopPropagation(); changeToolQty('estandar', ${Number(item.id)}, 1)">+</button>
+            </div>
+          `;
+          container.appendChild(card);
+        });
+        return;
+      }
+
+      // 3. REPONER (con exportación a Excel/PDF)
+      if (currentMainTab === 'reponer') {
+        const toolbar = document.createElement("div");
+        toolbar.className = "reponer-toolbar";
+        toolbar.innerHTML = `
+          <button type="button" class="export-btn export-sheets" onclick="exportReponerGoogleSheets()">📊 Exportar a Google Sheets</button>
+          <button type="button" class="export-btn export-pdf" onclick="exportReponerPDF()">🖨️ Exportar a PDF</button>
+        `;
+        container.appendChild(toolbar);
+
+        let lowItems = items.filter(i => i.min > 0 && qtyDe(i) <= i.min && i.name.toLowerCase().includes(searchQuery));
+        if (lowItems.length === 0) {
+          const empty = document.createElement("div");
+          empty.style.cssText = "grid-column:1/-1; text-align:center; padding: 30px 10px; color: var(--text-muted); font-size: 0.85rem;";
+          empty.textContent = "✅ Todo el consumible está por encima del mínimo.";
+          container.appendChild(empty);
+          return;
+        }
+        lowItems.forEach(item => container.appendChild(createItemCard(item)));
+        return;
+      }
+
+      // 4. CONSUMIBLES
+      let list = items.filter(i => {
+        const matchesSearch = i.name.toLowerCase().includes(searchQuery);
+        if (!matchesSearch) return false;
+        if (currentSub === 'all') return true;
+        return i.cat === currentSub;
+      });
+
+      // Orden natural: dentro de cada grupo, por distancia (20M antes que 300M);
+      // las variantes "armada" siempre van al final, no mezcladas por longitud.
+      list = list.slice().sort((a, b) => {
+        const aArmada = /armada/i.test(a.name) ? 1 : 0;
+        const bArmada = /armada/i.test(b.name) ? 1 : 0;
+        if (aArmada !== bArmada) return aArmada - bArmada;
+        return a.name.localeCompare(b.name, 'es', { numeric: true, sensitivity: 'base' });
+      });
+
+      if (list.length === 0) {
+        container.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding: 30px 10px; color: var(--text-muted); font-size: 0.85rem;">No hay materiales en esta sección.</div>`;
+        return;
+      }
+
+      list.forEach(item => {
+        container.appendChild(createItemCard(item));
+      });
+    }
+
+    function createItemCard(item) {
+      const qty = qtyDe(item);
+      const isLow = item.min > 0 && qty <= item.min;
+      const card = document.createElement("div");
+
+      const puedeAsignar = currentFurgoIndex === 0 && esResponsable() && esCategoriaSoloAlmacen(item.cat);
+      card.className = `item-card ${isLow ? 'warning' : ''} ${puedeAsignar ? 'con-asignar' : ''}`;
+
+      const filaAsignar = puedeAsignar
+        ? `<button type="button" class="asignar-strip" onclick="event.stopPropagation(); abrirAsignarModal(${Number(item.id)})">📤 Asignar a técnico</button>`
+        : '';
+
+      card.innerHTML = `
+        <div class="item-card-top">
+          <div class="item-info consumable-info" onclick="openEditModal(${Number(item.id)})">
+            <div class="item-name">${esc(item.name)}</div>
+            <div class="item-meta">
+              <span>Mín: ${Number(item.min)}</span>
+              ${isLow ? '<span class="reponer-tag">⚠️ REPONER</span>' : ''}
+            </div>
+          </div>
+          <div class="controls">
+            <button class="btn-step btn-minus" onclick="changeQty(${Number(item.id)}, -1)">−</button>
+            <div class="qty-box${item.pend ? ' guardando' : ''}">
+              <div class="qty-val">${qty}</div>
+            </div>
+            <button class="btn-step btn-plus" onclick="changeQty(${Number(item.id)}, 1)">+</button>
+          </div>
+        </div>
+        ${filaAsignar}
+      `;
+      return card;
+    }
+
+    function openAddModal() {
+      document.getElementById("modalTitle").textContent = "Nuevo Consumible";
+      document.getElementById("editId").value = "";
+      document.getElementById("mName").value = "";
+      document.getElementById("mQty").value = "5";
+      document.getElementById("mQty").dataset.inicial = "";
+      document.getElementById("mMin").value = "2";
+      document.getElementById("btnDelete").style.display = "none";
+      document.getElementById("btnDevolver").style.display = "none";
+      document.getElementById("itemModal").style.display = "flex";
+      document.getElementById("mName").focus();
+    }
+
+    function openEditModal(id) {
+      if (!puedoEscribirEnFurgo(currentFurgoIndex)) { alert("Esta furgoneta/almacén no es tuya: solo puedes verla, no modificarla."); return; }
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+      document.getElementById("modalTitle").textContent = "Editar Consumible";
+      document.getElementById("editId").value = item.id;
+      document.getElementById("mName").value = item.name;
+      document.getElementById("mCategory").value = item.cat || CATEGORIAS[0].key;
+      document.getElementById("mQty").value = qtyDe(item);
+      document.getElementById("mQty").dataset.inicial = qtyDe(item);
+      document.getElementById("mMin").value = item.min;
+      document.getElementById("btnDelete").style.display = esResponsable() ? "inline-block" : "none";
+      document.getElementById("btnDevolver").style.display = currentFurgoIndex !== 0 ? "block" : "none";
+      document.getElementById("itemModal").style.display = "flex";
+    }
+
+    function closeModal(e) {
+      if (!e || e.target === document.getElementById("itemModal") || e.target.classList.contains("m-cancel")) {
+        document.getElementById("itemModal").style.display = "none";
+      }
+    }
+
+    // ----- Devolver al Almacén Principal material no usado -----
+    // No es lo mismo que "−" (gastado): aquí el material vuelve al almacén. Lo hace una
+    // función de Supabase en una sola operación (resta de la furgo, suma al almacén, lo apunta).
+    let devolverId = null;
+    let devolviendo = false;
+
+    function abrirDevolver() {
+      const id = parseInt(document.getElementById("editId").value, 10);
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+      const disponible = qtyDe(item);
+      if (disponible <= 0) { alert("No tienes unidades de este material en la furgoneta."); return; }
+      devolverId = id;
+      document.getElementById("devolverNombre").textContent = item.name;
+      document.getElementById("devolverDisponible").textContent = disponible;
+      const input = document.getElementById("devolverCantidad");
+      input.value = 1;
+      input.max = disponible;
+      closeModal();
+      document.getElementById("devolverModal").style.display = "flex";
+      input.focus();
+      input.select();
+    }
+
+    function closeDevolver(e) {
+      if (!e || e.target === document.getElementById("devolverModal") || e.target.classList.contains("m-cancel")) {
+        document.getElementById("devolverModal").style.display = "none";
+      }
+    }
+
+    async function confirmarDevolver() {
+      if (devolviendo) return;
+      const item = items.find(i => i.id === devolverId);
+      if (!item) return;
+      const cantidad = parseInt(document.getElementById("devolverCantidad").value, 10);
+      if (!cantidad || cantidad <= 0) { alert("Indica una cantidad válida."); return; }
+      if (cantidad > qtyDe(item)) { alert(`Solo tienes ${qtyDe(item)} en la furgoneta.`); return; }
+
+      devolviendo = true;
+      const btn = document.getElementById("btnConfirmarDevolver");
+      btn.disabled = true;
+      try {
+        await (item.cola || Promise.resolve()); // espera a que terminen los +/− pendientes
+        const { data, error } = await supabaseClient.rpc("devolver_al_almacen", { p_id: item.id, p_cantidad: cantidad });
+        if (error) { alert("No se pudo devolver: " + error.message); return; }
+        item.qty = Number(data?.cantidad ?? item.qty - cantidad);
+        closeDevolver();
+        render();
+        programarStats();
+        toast(`↩️ ${cantidad} × ${item.name} devuelto al Almacén Principal`);
+      } catch (e) {
+        alert("Sin conexión con el servidor. Inténtalo de nuevo.");
+      } finally {
+        devolviendo = false;
+        btn.disabled = false;
+      }
+    }
+
+    async function deleteItem() {
+      if (!esResponsable()) { alert("Solo el responsable puede borrar material."); return; }
+      const id = parseInt(document.getElementById("editId").value, 10);
+      if (!id) return;
+      if (!confirm("¿Borrar este consumible? Se podrá restaurar luego desde la papelera 🗑️.")) return;
+
+      const { error } = await supabaseClient.from("materiales").update({
+        activo: false,
+        borrado_por_email: operarioActual || "Sin nombre",
+        borrado_en: new Date().toISOString()
+      }).eq("id", id);
+      if (error) { alert("No se pudo borrar: " + error.message); return; }
+
+      items = items.filter(i => i.id !== id);
+      closeModal();
+      render();
+    }
+
+    // Cambiar el stock a mano desde "Editar" pasa por Supabase como ajuste (queda en el
+    // historial marcado como "ajuste a mano" y no toca el Almacén Principal). Si no has
+    // cambiado el número, no se toca la cantidad: así no pisas lo que otro haya movido
+    // mientras tenías la ventana abierta.
+    async function fijarCantidadSiCambio(item, inputId) {
+      const input = document.getElementById(inputId);
+      const nueva = Math.max(0, parseInt(input.value, 10) || 0);
+      if (input.dataset.inicial === "" || nueva === Number(input.dataset.inicial)) return true;
+      const { data, error } = await supabaseClient.rpc("fijar_cantidad", { p_id: item.id, p_cantidad: nueva });
+      if (error) { alert("Se guardó lo demás, pero no la cantidad: " + error.message); return false; }
+      item.qty = Number(data?.cantidad ?? nueva);
+      programarStats();
+      return true;
+    }
+
+    let guardando = false;
+    async function saveItem() {
+      if (guardando) return;
+      const name = document.getElementById("mName").value.trim();
+      const cat = document.getElementById("mCategory").value;
+      const qty = Math.max(0, parseInt(document.getElementById("mQty").value, 10) || 0);
+      const min = Math.max(0, parseInt(document.getElementById("mMin").value, 10) || 0);
+      const editId = document.getElementById("editId").value;
+
+      if (!name) return alert("Indica un nombre");
+
+      guardando = true;
+      try {
+        if (editId) {
+          const id = parseInt(editId, 10);
+          const item = items.find(i => i.id === id);
+          const { error } = await supabaseClient.from("materiales").update({
+            nombre: name, categoria: cat, minimo: min
+          }).eq("id", id);
+          if (error) { alert("No se pudo guardar: " + error.message); return; }
+          if (item) {
+            item.name = name; item.cat = cat; item.min = min;
+            await fijarCantidadSiCambio(item, "mQty");
+          }
+        } else {
+          const { data, error } = await supabaseClient.from("materiales").insert({
+            furgo_id: currentFurgoIndex, tipo: "consumible", nombre: name, categoria: cat, cantidad: qty, minimo: min
+          }).select().single();
+          if (error) { alert("No se pudo crear: " + error.message); return; }
+          if (!items.some(i => i.id === data.id)) {
+            items.push({ id: data.id, name: data.nombre, cat: data.categoria, qty: data.cantidad, min: data.minimo, pend: 0 });
+          }
+        }
+        closeModal();
+        render();
+      } finally { guardando = false; }
+    }
+
+    // ----- Herramientas / Material Mío: alta, edición y borrado -----
+    function openAddTool(tipo) {
+      document.getElementById("toolModalTitle").textContent = tipo === 'mio' ? "Nuevo Material Mío" : "Nueva Herramienta";
+      document.getElementById("toolEditId").value = "";
+      document.getElementById("toolTipo").value = tipo;
+      document.getElementById("toolName").value = "";
+      document.getElementById("toolQty").value = "1";
+      document.getElementById("toolQty").dataset.inicial = "";
+      document.getElementById("toolBtnDelete").style.display = "none";
+      document.getElementById("toolModal").style.display = "flex";
+      document.getElementById("toolName").focus();
+    }
+
+    function openEditTool(tipo, id) {
+      if (!puedoEscribirEnFurgo(currentFurgoIndex)) { alert("Esta furgoneta/almacén no es tuya: solo puedes verla, no modificarla."); return; }
+      if (tipo === 'mio' && currentFurgoIndex === 0) { alert("Material Mío está bloqueado en el Almacén Principal: solo se usa en las furgonetas."); return; }
+      const list = tipo === 'mio' ? materialMio : materialEstandar;
+      const item = list.find(i => String(i.id) === String(id));
+      if (!item) return;
+      document.getElementById("toolModalTitle").textContent = tipo === 'mio' ? "Editar Material Mío" : "Editar Herramienta";
+      document.getElementById("toolEditId").value = item.id;
+      document.getElementById("toolTipo").value = tipo;
+      document.getElementById("toolName").value = item.name;
+      document.getElementById("toolQty").value = qtyDe(item);
+      document.getElementById("toolQty").dataset.inicial = qtyDe(item);
+      document.getElementById("toolBtnDelete").style.display = esResponsable() ? "inline-block" : "none";
+      document.getElementById("toolModal").style.display = "flex";
+    }
+
+    function closeToolModal(e) {
+      if (!e || e.target === document.getElementById("toolModal") || e.target.classList.contains("m-cancel")) {
+        document.getElementById("toolModal").style.display = "none";
+      }
+    }
+
+    async function saveTool() {
+      if (guardando) return;
+      const tipo = document.getElementById("toolTipo").value;
+      if (tipo === 'mio' && currentFurgoIndex === 0) { alert("Material Mío está bloqueado en el Almacén Principal: solo se usa en las furgonetas."); return; }
+      const name = document.getElementById("toolName").value.trim();
+      const qty = parseInt(document.getElementById("toolQty").value, 10);
+      const qtyFinal = isNaN(qty) ? 1 : Math.max(0, qty);
+      const editId = document.getElementById("toolEditId").value;
+
+      if (!name) return alert("Indica un nombre");
+
+      const list = tipo === 'mio' ? materialMio : materialEstandar;
+      guardando = true;
+      try {
+        if (editId) {
+          const item = list.find(i => String(i.id) === String(editId));
+          const { error } = await supabaseClient.from("materiales").update({ nombre: name }).eq("id", editId);
+          if (error) { alert("No se pudo guardar: " + error.message); return; }
+          if (item) {
+            item.name = name;
+            await fijarCantidadSiCambio(item, "toolQty");
+          }
+        } else {
+          const { data, error } = await supabaseClient.from("materiales").insert({
+            furgo_id: currentFurgoIndex, tipo, nombre: name, cantidad: qtyFinal
+          }).select().single();
+          if (error) { alert("No se pudo crear: " + error.message); return; }
+          if (!list.some(i => i.id === data.id)) list.push({ id: data.id, name: data.nombre, qty: data.cantidad, pend: 0 });
+        }
+        closeToolModal();
+        render();
+      } finally { guardando = false; }
+    }
+
+    async function deleteTool() {
+      if (!esResponsable()) { alert("Solo el responsable puede borrar material."); return; }
+      const tipo = document.getElementById("toolTipo").value;
+      const editId = document.getElementById("toolEditId").value;
+      if (!editId) return;
+      if (!confirm("¿Borrar este elemento? Se podrá restaurar luego desde la papelera 🗑️.")) return;
+
+      const { error } = await supabaseClient.from("materiales").update({
+        activo: false, borrado_por_email: operarioActual || "Sin nombre", borrado_en: new Date().toISOString()
+      }).eq("id", editId);
+      if (error) { alert("No se pudo borrar: " + error.message); return; }
+
+      if (tipo === 'mio') {
+        materialMio = materialMio.filter(i => String(i.id) !== String(editId));
+      } else {
+        materialEstandar = materialEstandar.filter(i => String(i.id) !== String(editId));
+      }
+      closeToolModal();
+      render();
+    }
+
+    function changeToolQty(tipo, id, delta) {
+      if (!puedoEscribirEnFurgo(currentFurgoIndex)) { alert("Esta furgoneta/almacén no es tuya: solo puedes verla, no modificarla."); return; }
+      if (tipo === 'mio' && currentFurgoIndex === 0) { alert("Material Mío está bloqueado en el Almacén Principal: solo se usa en las furgonetas."); return; }
+      const list = tipo === 'mio' ? materialMio : materialEstandar;
+      const item = list.find(i => String(i.id) === String(id));
+      if (item) enviarAjuste(item, delta);
+    }
+
+    // ----- Exportación del listado "Reponer" a Excel (CSV) y a PDF (impresión) -----
+    function listaReponer() {
+      return items
+        .filter(i => i.min > 0 && qtyDe(i) <= i.min)
+        .map(i => ({ name: i.name, cat: i.cat, min: i.min, qty: qtyDe(i), pedir: Math.max(0, i.min - qtyDe(i)) }));
+    }
+
+    // Copia texto al portapapeles, con un método de reserva por si el navegador bloquea
+    // la API moderna (pasa a veces al abrir el archivo directamente desde el disco).
+    async function copiarTextoPortapapeles(texto) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(texto);
+          return true;
+        } catch (e) { /* seguimos con el método de reserva */ }
+      }
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = texto;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        return ok;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function exportReponerGoogleSheets() {
+      const lowItems = listaReponer();
+      const headers = ["Producto", "Categoría", "Stock Actual", "Mínimo", "Cantidad a Pedir"];
+      const rows = lowItems.map(it => [it.name, nombreCategoria(it.cat), it.qty, it.min, it.pedir]);
+
+      if (typeof XLSX === "undefined") {
+        alert("No se ha podido cargar la librería necesaria para exportar. Comprueba tu conexión a internet e inténtalo de nuevo.");
+        return;
+      }
+
+      const data = [headers, ...rows];
+      const ws = XLSX.utils.aoa_to_sheet(data);
+
+      // Ajustar el ancho de cada columna al texto más largo que contiene (incluida la de Categoría)
+      const colWidths = headers.map((h, colIdx) => {
+        let maxLen = h.length;
+        rows.forEach(r => {
+          const val = String(r[colIdx] ?? "");
+          if (val.length > maxLen) maxLen = val.length;
+        });
+        return { wch: maxLen + 2 };
+      });
+      ws["!cols"] = colWidths;
+
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Reponer");
+
+      const fecha = new Date().toISOString().slice(0, 10);
+      const nombreFurgo = furgonetas[currentFurgoIndex].replace(/[^\w\-]+/g, "_");
+      XLSX.writeFile(wb, `reponer_${nombreFurgo}_${fecha}.xlsx`);
+
+      // Abrir sheets.new SOLO descarga un archivo y abre una hoja en blanco: Google Sheets
+      // no se rellena solo, alguien tiene que importar o pegar los datos a mano. Para que
+      // sea lo más directo posible, copiamos los datos al portapapeles para poder pegarlos
+      // directamente con Ctrl+V, y dejamos el .xlsx descargado como plan B.
+      const tsv = data.map(fila => fila.join("\t")).join("\n");
+      const copiado = await copiarTextoPortapapeles(tsv);
+
+      window.open("https://sheets.new", "_blank");
+
+      if (copiado) {
+        alert("Datos copiados al portapapeles. Se ha abierto una hoja de Google Sheets en blanco: haz clic en la celda A1 y pega (Ctrl+V). También se ha descargado un Excel de reserva por si prefieres importarlo con Archivo → Importar.");
+      } else {
+        alert("No se ha podido copiar automáticamente al portapapeles (algunos navegadores lo bloquean, sobre todo si abres el archivo directamente desde el disco). Se ha descargado un Excel: en la hoja de Google Sheets que se acaba de abrir, ve a Archivo → Importar → Subir y selecciona ese archivo descargado.");
+      }
+    }
+
+    function exportReponerPDF() {
+      const lowItems = listaReponer();
+
+      let filasHtml = lowItems.map(it => `
+        <tr>
+          <td>${esc(it.name)}</td>
+          <td>${esc(nombreCategoria(it.cat))}</td>
+          <td style="text-align:center;">${it.qty}</td>
+          <td style="text-align:center;">${it.min}</td>
+          <td style="text-align:center; font-weight:bold;">${it.pedir}</td>
+        </tr>
+      `).join("");
+
+      if (lowItems.length === 0) {
+        filasHtml = `<tr><td colspan="5" style="text-align:center;padding:18px;">Sin materiales por reponer.</td></tr>`;
+      }
+
+      const win = window.open("", "_blank");
+      if (!win) { alert("El navegador ha bloqueado la ventana de impresión. Permite las ventanas emergentes para esta página e inténtalo de nuevo."); return; }
+
+      win.document.write(`
+        <html>
+        <head>
+          <meta charset="UTF-8">
+          <title>Reponer - ${esc(furgonetas[currentFurgoIndex])}</title>
+          <style>
+            body { font-family: Arial, sans-serif; padding: 24px; color: #111; }
+            h1 { font-size: 18px; margin: 0 0 4px; }
+            p.sub { color: #555; margin: 0 0 20px; font-size: 13px; }
+            table { width: 100%; border-collapse: collapse; font-size: 13px; }
+            th, td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; }
+            th { background: #f0f0f0; }
+          </style>
+        </head>
+        <body>
+          <h1>⚠️ Materiales a Reponer</h1>
+          <p class="sub">${esc(furgonetas[currentFurgoIndex])} — Generado el ${new Date().toLocaleString("es-ES")}</p>
+          <table>
+            <thead><tr><th>Producto</th><th>Categoría</th><th>Stock</th><th>Mínimo</th><th>Cantidad a Pedir</th></tr></thead>
+            <tbody>${filasHtml}</tbody>
+          </table>
+        </body>
+        </html>
+      `);
+      win.document.close();
+      win.focus();
+      setTimeout(() => { win.print(); }, 300);
+    }
+
+
+    // ===================== ⏱️ HORAS EXTRA DE GUARDIA =====================
+    // Cada técnico apunta sus intervenciones; el responsable las valida (entran en la bolsa)
+    // y apunta los descansos que da (se restan). Minutos por franja y minutos a bolsa los
+    // calcula el servidor (horas.sql), aquí solo se muestran y se previsualizan.
+    const HX = { ajustes: { f_dia: 1.6, f_noche: 1.8, f_madrugada: 1.8 }, ints: [], descs: [], personas: [], persona: null, sinTablas: false, cargando: false, editId: null, rechId: null, cal: false };
+
+    const hxPad = n => String(n).padStart(2, "0");
+    const hxHoy = () => { const d = new Date(); return `${d.getFullYear()}-${hxPad(d.getMonth() + 1)}-${hxPad(d.getDate())}`; };
+    const hxYm = f => String(f || "").slice(0, 7);
+    const hxFechaEs = f => String(f || "").split("-").reverse().join("/");
+    const hxNum = (n, d = 2) => Number(n).toLocaleString("es-ES", { minimumFractionDigits: d, maximumFractionDigits: d });
+    function hxH(min) {
+      const neg = min < 0; let m = Math.abs(Math.round(min)); const h = Math.floor(m / 60); m %= 60;
+      return (neg ? "−" : "") + (h && m ? `${h} h ${m} min` : h ? `${h} h` : `${m} min`);
+    }
+    function hxHM(min) { const neg = min < 0; let m = Math.abs(Math.round(min)); return `${neg ? "−" : ""}${Math.floor(m / 60)} h ${hxPad(m % 60)} min`; }
+    function hxMesLabel(ym) { const [y, m] = ym.split("-").map(Number); const s = new Date(y, m - 1, 1).toLocaleDateString("es-ES", { month: "long", year: "numeric" }); return s.charAt(0).toUpperCase() + s.slice(1); }
+    function hxParseHoras(v) {
+      v = String(v || "").trim().toLowerCase().replace(/\s+/g, ""); if (!v) return 0;
+      let m = v.match(/^(\d{1,3})[:h'](\d{1,2})(m|min)?$/); if (m) return +m[1] * 60 + +m[2];
+      m = v.match(/^(\d{1,3})h?$/); if (m) return +m[1] * 60;
+      const n = parseFloat(v.replace(",", ".")); return isFinite(n) ? Math.round(n * 60) : 0;
+    }
+    // Reparto de minutos por franja (igual que el servidor): 00–09 madrugada, 09–21 día, 21–24 noche
+    function hxTramos(ini, fin) {
+      if (!ini || !fin) return null;
+      const [ah, am] = ini.split(":").map(Number), [bh, bm] = fin.split(":").map(Number);
+      const s = ah * 60 + am; let d = bh * 60 + bm - s; if (d <= 0) d += 1440;
+      let dia = 0, noche = 0, mad = 0;
+      for (let i = 0; i < d; i++) { const m = (s + i) % 1440; if (m < 540) mad++; else if (m < 1260) dia++; else noche++; }
+      const a = HX.ajustes;
+      return { minutos: d, dia, noche, mad, bolsa: Math.round(dia * a.f_dia + noche * a.f_noche + mad * a.f_madrugada) };
+    }
+    function hxFactorTxt(r) {
+      const p = [];
+      if (r.min_dia) p.push(hxNum(r.f_dia));
+      if (r.min_noche) p.push(hxNum(r.f_noche));
+      if (r.min_madrugada) p.push(hxNum(r.f_madrugada));
+      return [...new Set(p)].join(" / ") || hxNum(r.f_dia);
+    }
+    function hxDesglose(r) {
+      const p = [];
+      if (r.min_dia) p.push(`${r.min_dia} min ×${hxNum(r.f_dia)}`);
+      if (r.min_noche) p.push(`${r.min_noche} min ×${hxNum(r.f_noche)}`);
+      if (r.min_madrugada) p.push(`${r.min_madrugada} min ×${hxNum(r.f_madrugada)} (madrugada)`);
+      return p.join(" + ");
+    }
+    const hxUid = () => HX.yo;
+    // Nombre legible a partir del correo (david.villa@… → David Villa); si tiene etiqueta (p. ej. ROVIRA), se añade
+    function hxNombreDeEmail(e) {
+      const b = String(e || "").split("@")[0].replace(/[._-]+/g, " ").replace(/\d+/g, "").trim();
+      return b ? b.replace(/\b\p{L}/gu, c => c.toUpperCase()) : (e || "—");
+    }
+    function hxNombre(uid) {
+      const p = HX.personas.find(x => x.id === uid);
+      if (p) { const n = hxNombreDeEmail(p.email), et = (p.etiqueta || "").trim(); return et && et.toUpperCase() !== "CREADOR" && !n.toUpperCase().includes(et.toUpperCase()) ? `${n} (${et})` : n; }
+      const r = HX.ints.find(x => x.user_id === uid) || HX.descs.find(x => x.user_id === uid);
+      return hxNombreDeEmail(r && r.email ? r.email : (uid === HX.yo ? operarioActual : ""));
+    }
+    function hxEmail(uid) {
+      const p = HX.personas.find(x => x.id === uid);
+      if (p) return p.email;
+      const r = HX.ints.find(x => x.user_id === uid) || HX.descs.find(x => x.user_id === uid);
+      return r ? r.email : (uid === HX.yo ? operarioActual : "");
+    }
+    function hxSaldo(uid, hasta) { // hasta: 'YYYY-MM-DD' exclusivo (opcional)
+      const ok = x => x.user_id === uid && (!hasta || x.fecha < hasta);
+      const gen = HX.ints.filter(x => ok(x) && x.estado === "validada").reduce((s, x) => s + x.min_bolsa, 0);
+      const des = HX.descs.filter(x => ok(x) && x.estado === "aprobado").reduce((s, x) => s + x.minutos, 0);
+      return gen - des;
+    }
+
+    async function hxCargar() {
+      HX.cargando = true;
+      const { data: ses } = await supabaseClient.auth.getSession();
+      HX.yo = ses?.session?.user?.id || null;
+      const [ra, ri, rd] = await Promise.all([
+        supabaseClient.from("horas_ajustes").select("*").eq("id", 1).maybeSingle(),
+        supabaseClient.from("horas_intervenciones").select("*").order("fecha", { ascending: false }).order("inicio", { ascending: false }),
+        supabaseClient.from("horas_descansos").select("*").order("fecha", { ascending: false })
+      ]);
+      HX.cargando = false;
+      if (ri.error || rd.error) { HX.sinTablas = true; return; }
+      HX.sinTablas = false;
+      if (ra.data) HX.ajustes = { f_dia: Number(ra.data.f_dia), f_noche: Number(ra.data.f_noche), f_madrugada: Number(ra.data.f_madrugada), updated_by: ra.data.updated_by, updated_at: ra.data.updated_at };
+      HX.ints = (ri.data || []).map(r => ({ ...r, inicio: String(r.inicio).slice(0, 5), fin: String(r.fin).slice(0, 5), f_dia: Number(r.f_dia), f_noche: Number(r.f_noche), f_madrugada: Number(r.f_madrugada) }));
+      HX.descs = (rd.data || []).map(r => ({ ...r }));
+      if (esResponsable()) {
+        const rp = await supabaseClient.rpc("horas_personas");
+        HX.personas = rp.error ? [] : (rp.data || []);
+      } else HX.personas = [];
+    }
+
+    async function abrirHoras() {
+      document.getElementById("horasModal").style.display = "flex";
+      document.getElementById("hxCuerpo").innerHTML = '<div class="hx-empty">Cargando…</div>';
+      await hxCargar();
+      if (HX.persona === null) HX.persona = esResponsable() ? "todos" : HX.yo;
+      hxPintarPersonas();
+      hxPintarMeses();
+      hxRender();
+    }
+    function hxPintarMeses() {
+      const sel = document.getElementById("hxMes"), actual = sel.value, hoy = hxYm(hxHoy());
+      const meses = new Set([hoy]);
+      [...HX.ints, ...HX.descs].forEach(x => { if (HX.persona === "todos" || x.user_id === HX.persona) meses.add(x.fecha.slice(0, 7)); });
+      const lista = [...meses].sort().reverse();
+      const anios = [...new Set(lista.map(m => m.slice(0, 4)))];
+      sel.innerHTML = anios.map(a => `<optgroup label="${a}">` + lista.filter(m => m.startsWith(a)).map(m => `<option value="${m}">${esc(hxMesLabel(m))}</option>`).join("") + `</optgroup>`).join("");
+      sel.value = lista.includes(actual) ? actual : hoy;
+    }
+    function hxCerrar() { document.getElementById("horasModal").style.display = "none"; }
+
+    function hxPintarPersonas() {
+      const sel = document.getElementById("hxPersona"), box = document.getElementById("hxPersonaBox");
+      if (!esResponsable()) { box.style.display = "none"; HX.persona = HX.yo; return; }
+      box.style.display = "";
+      const ids = new Set([...HX.personas.map(p => p.id), ...HX.ints.map(x => x.user_id), ...HX.descs.map(x => x.user_id)]);
+      const lista = [...ids].map(id => ({ id, n: hxNombre(id) })).sort((a, b) => a.n.localeCompare(b.n, "es"));
+      sel.innerHTML = `<option value="todos">👥 Todo el equipo</option>` + lista.map(p => `<option value="${esc(p.id)}">${esc(p.n)}${p.id === HX.yo ? " (yo)" : ""}</option>`).join("");
+      sel.value = HX.persona;
+      if (sel.value !== HX.persona) { HX.persona = "todos"; sel.value = "todos"; }
+    }
+    function hxCambiarPersona() { HX.persona = document.getElementById("hxPersona").value; hxPintarMeses(); hxRender(); }
+
+    function hxRender() {
+      const c = document.getElementById("hxCuerpo");
+      if (HX.sinTablas) { c.innerHTML = '<div class="hx-empty">Falta preparar la base de datos: ejecuta <b>horas.sql</b> en Supabase y vuelve a abrir.</div>'; return; }
+      hxPintarMeses();
+      const ym = document.getElementById("hxMes").value || hxYm(hxHoy());
+      if (HX.cal) { c.innerHTML = hxCalHtml(ym); return; }
+      const resp = esResponsable();
+      let html = "";
+      const pendTodos = HX.ints.filter(x => x.estado === "pendiente");
+
+      if (resp && HX.persona === "todos") {
+        // Contador por persona
+        const ids = [...new Set([...HX.personas.filter(p => p.rol === "tecnico" || HX.ints.some(x => x.user_id === p.id)).map(p => p.id), ...HX.ints.map(x => x.user_id), ...HX.descs.map(x => x.user_id)])];
+        const filas = ids.map(id => ({ id, n: hxNombre(id), saldo: hxSaldo(id), pend: HX.ints.filter(x => x.user_id === id && x.estado === "pendiente") })).sort((a, b) => a.n.localeCompare(b.n, "es"));
+        const total = filas.reduce((s, f) => s + f.saldo, 0);
+        html += `<div class="hx-cards"><div class="hx-card big"><span>Bolsa total del equipo</span><b>${hxH(total)}</b></div>
+          <div class="hx-card"><span>Por validar</span><b>${pendTodos.length}</b></div>
+          <div class="hx-card"><span>Personas</span><b>${filas.length}</b></div></div>`;
+        html += `<div class="hx-btns"><button type="button" class="hx-btn pri" onclick="hxNuevaInt()">➕ Mi intervención</button><button type="button" class="hx-btn" onclick="hxToggleCal()">📅 Calendario del equipo</button></div>`;
+        if (pendTodos.length) html += `<div class="hx-sec">Por validar (${pendTodos.length})</div><div class="hx-list">${[...pendTodos].sort((a, b) => (a.fecha + a.inicio).localeCompare(b.fecha + b.inicio)).map(r => hxItemInt(r, true)).join("")}</div>`;
+        const descPend = HX.descs.filter(x => x.estado === "pendiente"); if (descPend.length) html += `<div class="hx-sec">Descansos por aprobar (${descPend.length})</div><div class="hx-list">${descPend.map(d => hxItemDesc(d, true)).join("")}</div>`;
+        html += `<div class="hx-sec">Contador por persona</div><div class="hx-list">` + (filas.length ? filas.map(f => `<div class="hx-item clic" onclick="hxIrPersona('${esc(f.id)}')"><div class="l"><b>${esc(f.n)}</b><span>${f.pend.length ? `${f.pend.length} por validar (${hxH(f.pend.reduce((s, x) => s + x.min_bolsa, 0))})` : "Nada por validar"}</span></div><div class="r"><b>${hxH(f.saldo)}</b><span class="hx-hint" style="margin:0">en bolsa ›</span></div></div>`).join("") : '<div class="hx-empty">Todavía nadie ha apuntado horas.</div>') + `</div>`;
+        html += hxAjustesHtml();
+        c.innerHTML = html; return;
+      }
+
+      const uid = HX.persona;
+      const ini = ym + "-01", sig = (() => { const [y, m] = ym.split("-").map(Number); return m === 12 ? `${y + 1}-01-01` : `${y}-${hxPad(m + 1)}-01`; })();
+      const delMes = HX.ints.filter(x => x.user_id === uid && x.fecha >= ini && x.fecha < sig);
+      const descMes = HX.descs.filter(x => x.user_id === uid && x.fecha >= ini && x.fecha < sig);
+      const saldo = hxSaldo(uid), pend = HX.ints.filter(x => x.user_id === uid && x.estado === "pendiente");
+      const genMes = delMes.filter(x => x.estado === "validada").reduce((s, x) => s + x.min_bolsa, 0);
+      const desMes = descMes.filter(x => x.estado === "aprobado").reduce((s, x) => s + x.minutos, 0);
+      const esYo = uid === HX.yo;
+
+      html += `<div class="hx-cards"><div class="hx-card big"><span>${esYo ? "Tu bolsa de descanso" : "Bolsa de " + esc(hxNombre(uid))}</span><b>${hxH(saldo)}</b></div>
+        <div class="hx-card"><span>Por validar</span><b>${hxH(pend.reduce((s, x) => s + x.min_bolsa, 0))}</b></div>
+        <div class="hx-card"><span>${esc(hxMesLabel(ym))}</span><b>+${hxH(genMes)} / −${hxH(desMes)}</b></div></div>`;
+      html += `<div class="hx-btns"><button type="button" class="hx-btn" onclick="hxToggleCal()">📅 Calendario del equipo</button>`;
+      if (esYo || resp) html += `<button type="button" class="hx-btn pri" onclick="hxNuevaInt()">➕ Intervención</button>`;
+      if (resp && !esYo) html += `<button type="button" class="hx-btn" onclick="hxNuevoDesc()">🛌 Apuntar descanso</button>`;
+      else if (esYo) html += `<button type="button" class="hx-btn" onclick="hxNuevoDesc()">🛌 Pedir descanso</button>`;
+      html += `<button type="button" class="hx-btn" onclick="hxPdf()">📄 PDF de ${esc(hxMesLabel(ym).toLowerCase())}</button></div>`;
+
+      html += `<div class="hx-sec">Intervenciones de ${esc(hxMesLabel(ym).toLowerCase())}</div><div class="hx-list">`;
+      html += delMes.length ? [...delMes].sort((a, b) => (b.fecha + b.inicio).localeCompare(a.fecha + a.inicio)).map(r => hxItemInt(r, false)).join("") : '<div class="hx-empty">Sin intervenciones este mes.</div>';
+      html += `</div><div class="hx-sec">Descansos de ${esc(hxMesLabel(ym).toLowerCase())}</div><div class="hx-list">`;
+      html += descMes.length ? [...descMes].sort((a, b) => a.fecha.localeCompare(b.fecha)).map(d => hxItemDesc(d, false)).join("") : '<div class="hx-empty">Sin descansos este mes.</div>';
+      html += `</div>`;
+      if (resp) html += hxAjustesHtml();
+      c.innerHTML = html;
+    }
+    function hxItemDesc(d, conNombre) {
+      const resp = esResponsable(), mia = d.user_id === HX.yo, ok = d.estado === "aprobado";
+      const quien = ok ? `Aprobado por ${esc(d.aprobado_por || d.registrado_por || "—")} el ${hxSello(d.aprobado_el || d.created_at)}` : `Pedido el ${hxSello(d.solicitado_el || d.created_at)} · pendiente de aprobación`;
+      const info = [conNombre ? esc(hxNombre(d.user_id)) : "", d.nota ? esc(d.nota) : ""].filter(Boolean).join(" · ");
+      const bt = 'style="padding:4px 8px;font-size:.7rem"';
+      let acts = "";
+      if (!ok && resp && d.user_id !== HX.yo) acts = `<button type="button" class="hx-btn ok" ${bt} onclick="event.stopPropagation();hxAprobarDesc('${esc(d.id)}')">✔ Aprobar</button> <button type="button" class="hx-btn no" ${bt} onclick="event.stopPropagation();hxBorrarDesc('${esc(d.id)}')">✖ Rechazar</button>`;
+      else if (ok && resp) acts = `<button type="button" class="hx-btn no" ${bt} onclick="event.stopPropagation();hxBorrarDesc('${esc(d.id)}')">Quitar</button>`;
+      else if (!ok && mia) acts = `<button type="button" class="hx-btn no" ${bt} onclick="event.stopPropagation();hxBorrarDesc('${esc(d.id)}')">Cancelar</button>`;
+      return `<div class="hx-item"><div class="l"><b>${hxFechaEs(d.fecha)} · Descanso</b><span>${quien}${info ? " · " + info : ""}</span></div><div class="r"><b>−${hxH(d.minutos)}</b><span class="hx-tag descanso">${ok ? "Descanso" : "Pendiente"}</span>${acts}</div></div>`;
+    }
+    function hxToggleCal() { HX.cal = !HX.cal; hxRender(); }
+    function hxCalHtml(ym) {
+      const [y, m] = ym.split("-").map(Number), dias = new Date(y, m, 0).getDate(), off = (new Date(y, m - 1, 1).getDay() + 6) % 7;
+      const hoy = hxHoy();
+      let h = `<div class="hx-btns"><button type="button" class="hx-btn" onclick="hxToggleCal()">‹ Volver al detalle</button></div>`;
+      h += `<div class="hx-sec">Calendario del equipo · ${esc(hxMesLabel(ym))}</div>`;
+      h += `<p class="hx-hint">Verde: descanso aprobado. Amarillo: pedido, pendiente de aprobar.</p><div class="hx-cal">`;
+      h += ["L","M","X","J","V","S","D"].map(d => `<div class="hx-cal-h">${d}</div>`).join("");
+      for (let i = 0; i < off; i++) h += `<div class="hx-cal-d vacio"></div>`;
+      for (let d = 1; d <= dias; d++) {
+        const f = `${ym}-${hxPad(d)}`;
+        const items = HX.descs.filter(x => x.fecha === f).sort((a, b) => (a.estado > b.estado ? 1 : -1));
+        const chips = items.map(x => `<div class="hx-cal-chip ${x.estado}" title="${esc(hxNombre(x.user_id))} · ${hxH(x.minutos)} · ${x.estado === "aprobado" ? "aprobado" : "pendiente"}">${esc(hxNombre(x.user_id).split(" ")[0])} · ${hxH(x.minutos)}${x.estado === "pendiente" ? " ⏳" : ""}</div>`).join("");
+        h += `<div class="hx-cal-d${f === hoy ? " hoy" : ""}"><b>${d}</b>${chips}</div>`;
+      }
+      return h + `</div>`;
+    }
+    function hxIrPersona(id) { HX.persona = id; document.getElementById("hxPersona").value = id; hxRender(); }
+    function hxSello(ts) { if (!ts) return "—"; const d = new Date(ts); return `${hxPad(d.getDate())}/${hxPad(d.getMonth() + 1)}/${d.getFullYear()} a las ${hxPad(d.getHours())}:${hxPad(d.getMinutes())}`; }
+
+    function hxItemInt(r, conNombre) {
+      const resp = esResponsable(), mia = r.user_id === HX.yo;
+      const info = [
+        conNombre ? esc(hxNombre(r.user_id)) : "",
+        `${r.inicio}–${r.fin}`, r.aviso ? "Aviso " + esc(r.aviso) : "",
+        `${hxH(r.minutos)} efectivos: ${hxDesglose(r)}`,
+        r.estado === "validada" ? `Validada por ${esc(r.validado_por || "")} el ${hxSello(r.validado_el)}` : "",
+        r.estado === "rechazada" ? `Rechazada por ${esc(r.validado_por || "")}${r.motivo ? ": " + esc(r.motivo) : ""}` : "",
+        r.nota ? esc(r.nota) : ""
+      ].filter(Boolean).join(" · ");
+      let acts = "";
+      if (r.estado === "pendiente" && resp) acts = `<div class="hx-acts"><button type="button" class="hx-btn ok" onclick="event.stopPropagation();hxValidar('${esc(r.id)}')">✔ Validar</button><button type="button" class="hx-btn no" onclick="event.stopPropagation();hxRechazar('${esc(r.id)}')">✖ Rechazar</button></div>`;
+      else if (r.estado !== "pendiente" && resp) acts = `<div class="hx-acts"><button type="button" class="hx-btn" onclick="event.stopPropagation();hxReabrir('${esc(r.id)}')">↺ Volver a pendiente</button></div>`;
+      const editable = r.estado === "pendiente" && (mia || resp);
+      return `<div class="hx-item${editable ? " clic" : ""}" ${editable ? `onclick="hxEditarInt('${esc(r.id)}')"` : ""}><div class="l"><b>${hxFechaEs(r.fecha)}</b><span>${info}</span>${acts}</div><div class="r"><b>+${hxH(r.min_bolsa)}</b><span class="hx-tag ${r.estado}">${r.estado === "pendiente" ? "Por validar" : r.estado}</span></div></div>`;
+    }
+
+    function hxAjustesHtml() {
+      const a = HX.ajustes;
+      return `<div class="hx-sec">Factores (solo responsable)</div>
+        <div class="hx-row">
+          <div class="fg"><label for="hxFDia">09:00–21:00</label><input type="text" inputmode="decimal" id="hxFDia" value="${hxNum(a.f_dia)}"></div>
+          <div class="fg"><label for="hxFNoche">21:00–24:00</label><input type="text" inputmode="decimal" id="hxFNoche" value="${hxNum(a.f_noche)}"></div>
+          <div class="fg"><label for="hxFMad">00:00–09:00</label><input type="text" inputmode="decimal" id="hxFMad" value="${hxNum(a.f_madrugada)}"></div>
+        </div>
+        <p class="hx-hint">El anexo fija ×1,60 de día y ×1,80 de 21:00 a 24:00. La madrugada no la indica: confirma el factor con la empresa. Cambiar un factor solo afecta a las intervenciones nuevas.${a.updated_by ? ` Último cambio: ${esc(a.updated_by)} el ${hxSello(a.updated_at)}.` : ""}</p>
+        <div class="hx-btns"><button type="button" class="hx-btn" onclick="hxGuardarAjustes()">Guardar factores</button></div>`;
+    }
+    async function hxGuardarAjustes() {
+      const leer = id => { const n = parseFloat(String(document.getElementById(id).value).replace(",", ".")); return isFinite(n) && n > 0 && n <= 5 ? Math.round(n * 100) / 100 : null; };
+      const f_dia = leer("hxFDia"), f_noche = leer("hxFNoche"), f_madrugada = leer("hxFMad");
+      if (!f_dia || !f_noche || !f_madrugada) { toast("Cada factor debe ser un número entre 0 y 5, por ejemplo 1,60."); return; }
+      const { error } = await supabaseClient.from("horas_ajustes").update({ f_dia, f_noche, f_madrugada, updated_at: new Date().toISOString(), updated_by: operarioActual }).eq("id", 1);
+      if (error) { toast("No se pudieron guardar los factores: " + error.message); return; }
+      HX.ajustes = { ...HX.ajustes, f_dia, f_noche, f_madrugada, updated_by: operarioActual, updated_at: new Date().toISOString() };
+      toast("Factores guardados. Se aplican a las intervenciones nuevas."); hxRender();
+    }
+
+    // ---- intervención ----
+    function hxNuevaInt() {
+      HX.editId = null;
+      document.getElementById("hxIntTitulo").textContent = (esResponsable() && HX.persona !== "todos" && HX.persona !== HX.yo) ? `Nueva intervención de ${hxNombre(HX.persona)}` : "Nueva intervención";
+      document.getElementById("hxIFecha").value = hxHoy();
+      ["hxIAviso", "hxIInicio", "hxIFin", "hxINota"].forEach(id => document.getElementById(id).value = "");
+      document.getElementById("hxIBorrar").style.display = "none";
+      document.getElementById("hxIErr").style.display = "none";
+      hxCalcPreview();
+      document.getElementById("hxIntModal").style.display = "flex";
+    }
+    function hxEditarInt(id) {
+      const r = HX.ints.find(x => x.id === id); if (!r) return;
+      HX.editId = id;
+      document.getElementById("hxIntTitulo").textContent = "Editar intervención" + (r.user_id !== HX.yo ? ` de ${hxNombre(r.user_id)}` : "");
+      document.getElementById("hxIFecha").value = r.fecha; document.getElementById("hxIAviso").value = r.aviso || "";
+      document.getElementById("hxIInicio").value = r.inicio; document.getElementById("hxIFin").value = r.fin;
+      document.getElementById("hxINota").value = r.nota || "";
+      document.getElementById("hxIBorrar").style.display = "";
+      document.getElementById("hxIErr").style.display = "none";
+      hxCalcPreview();
+      document.getElementById("hxIntModal").style.display = "flex";
+    }
+    function hxCerrarInt() { document.getElementById("hxIntModal").style.display = "none"; HX.editId = null; }
+    function hxCalcPreview() {
+      const t = hxTramos(document.getElementById("hxIInicio").value, document.getElementById("hxIFin").value), el = document.getElementById("hxICalc");
+      if (!t) { el.innerHTML = "Pon la hora de inicio y fin."; return; }
+      const a = HX.ajustes, p = [];
+      if (t.dia) p.push(`${t.dia} min ×${hxNum(a.f_dia)}`);
+      if (t.noche) p.push(`${t.noche} min ×${hxNum(a.f_noche)}`);
+      if (t.mad) p.push(`${t.mad} min ×${hxNum(a.f_madrugada)} (madrugada)`);
+      el.innerHTML = `${hxH(t.minutos)} efectivos: ${p.join(" + ")}<br>A la bolsa: <b>${hxH(t.bolsa)}</b> (cuando se valide)`;
+    }
+    async function hxGuardarInt() {
+      const err = document.getElementById("hxIErr"), fail = m => { err.textContent = m; err.style.display = "block"; };
+      err.style.display = "none";
+      const fecha = document.getElementById("hxIFecha").value, inicio = document.getElementById("hxIInicio").value, fin = document.getElementById("hxIFin").value;
+      if (!fecha) return fail("Pon la fecha.");
+      if (!inicio || !fin) return fail("Pon la hora de inicio y la de fin.");
+      if (inicio === fin) return fail("Inicio y fin no pueden ser la misma hora.");
+      const row = { fecha, inicio, fin, aviso: document.getElementById("hxIAviso").value.trim().slice(0, 80), nota: document.getElementById("hxINota").value.trim().slice(0, 200) };
+      const btn = document.getElementById("hxIGuardar"); btn.disabled = true;
+      let res;
+      if (HX.editId) res = await supabaseClient.from("horas_intervenciones").update(row).eq("id", HX.editId);
+      else {
+        if (esResponsable() && HX.persona !== "todos" && HX.persona !== HX.yo) { row.user_id = HX.persona; row.email = hxEmail(HX.persona) || ""; }
+        res = await supabaseClient.from("horas_intervenciones").insert(row);
+      }
+      btn.disabled = false;
+      if (res.error) return fail("No se pudo guardar: " + res.error.message);
+      hxCerrarInt(); await hxCargar(); hxPintarPersonas(); hxPintarMeses(); { const m = document.getElementById("hxMes"); if (fecha && [...m.options].some(o => o.value === fecha.slice(0, 7))) m.value = fecha.slice(0, 7); } hxRender();
+      toast(esResponsable() ? "Intervención guardada. Valídala para que entre en la bolsa." : "Intervención guardada. Queda pendiente de que el responsable la valide.");
+    }
+    async function hxBorrarInt() {
+      if (!HX.editId || !confirm("¿Eliminar esta intervención?")) return;
+      const { error } = await supabaseClient.from("horas_intervenciones").delete().eq("id", HX.editId);
+      if (error) { toast("No se pudo eliminar: " + error.message); return; }
+      hxCerrarInt(); await hxCargar(); hxRender(); toast("Intervención eliminada.");
+    }
+    async function hxValidar(id) {
+      const { error } = await supabaseClient.from("horas_intervenciones").update({ estado: "validada", motivo: "" }).eq("id", id);
+      if (error) { toast("No se pudo validar: " + error.message); return; }
+      await hxCargar(); hxRender(); toast("Validada: ya suma en su bolsa.");
+    }
+    function hxRechazar(id) {
+      const r = HX.ints.find(x => x.id === id); if (!r) return;
+      HX.rechId = id;
+      document.getElementById("hxRInfo").textContent = `${hxNombre(r.user_id)} · ${hxFechaEs(r.fecha)} · ${r.inicio}–${r.fin}`;
+      document.getElementById("hxRMotivo").value = "";
+      document.getElementById("hxRechModal").style.display = "flex";
+    }
+    function hxCerrarRech() { document.getElementById("hxRechModal").style.display = "none"; HX.rechId = null; }
+    async function hxConfirmarRech() {
+      if (!HX.rechId) return;
+      const { error } = await supabaseClient.from("horas_intervenciones").update({ estado: "rechazada", motivo: document.getElementById("hxRMotivo").value.trim().slice(0, 200) }).eq("id", HX.rechId);
+      if (error) { toast("No se pudo rechazar: " + error.message); return; }
+      hxCerrarRech(); await hxCargar(); hxRender(); toast("Intervención rechazada.");
+    }
+    async function hxReabrir(id) {
+      if (!confirm("¿Volver a dejarla pendiente? Dejará de contar en la bolsa hasta que se valide otra vez.")) return;
+      const { error } = await supabaseClient.from("horas_intervenciones").update({ estado: "pendiente" }).eq("id", id);
+      if (error) { toast("No se pudo cambiar: " + error.message); return; }
+      await hxCargar(); hxRender();
+    }
+
+    // ---- descanso ----
+    function hxNuevoDesc() {
+      if (HX.persona === "todos" || (!esResponsable() && HX.persona !== HX.yo)) return;
+      const resp = esResponsable() && HX.persona !== HX.yo;
+      document.getElementById("hxDPara").textContent = resp ? `Para ${hxNombre(HX.persona)}. Bolsa actual: ${hxH(hxSaldo(HX.persona))}.` : `Para ti. Bolsa actual: ${hxH(hxSaldo(HX.persona))}.`;
+      document.getElementById("hxDAviso").textContent = resp ? "Se resta de su bolsa al guardar y queda registrado con tu nombre, fecha y hora." : "Queda pendiente. Se resta de tu bolsa cuando el responsable lo apruebe.";
+      document.getElementById("hxDGuardar").textContent = resp ? "Aprobar y restar" : "Pedir descanso";
+      document.getElementById("hxDFecha").value = hxHoy(); document.getElementById("hxDHoras").value = ""; document.getElementById("hxDNota").value = "";
+      document.getElementById("hxDErr").style.display = "none";
+      document.getElementById("hxDescModal").style.display = "flex";
+    }
+    function hxCerrarDesc() { document.getElementById("hxDescModal").style.display = "none"; }
+    async function hxGuardarDesc() {
+      const err = document.getElementById("hxDErr"), fail = m => { err.textContent = m; err.style.display = "block"; };
+      err.style.display = "none";
+      const fecha = document.getElementById("hxDFecha").value, minutos = hxParseHoras(document.getElementById("hxDHoras").value);
+      if (!fecha) return fail("Pon la fecha del descanso.");
+      if (!(minutos > 0)) return fail("Escribe las horas, por ejemplo 8 o 2:30.");
+      const saldo = hxSaldo(HX.persona);
+      const apruebo = esResponsable() && HX.persona !== HX.yo;
+      if (apruebo && minutos > saldo && !confirm(`Su bolsa es de ${hxH(saldo)} y vas a restar ${hxH(minutos)}. Quedará en negativo. ¿Seguir?`)) return;
+      const btn = document.getElementById("hxDGuardar"); btn.disabled = true;
+      const { error } = await supabaseClient.from("horas_descansos").insert({ user_id: HX.persona, email: hxEmail(HX.persona) || "", fecha, minutos, estado: apruebo ? "aprobado" : "pendiente", nota: document.getElementById("hxDNota").value.trim().slice(0, 200) });
+      btn.disabled = false;
+      if (error) return fail("No se pudo guardar: " + error.message);
+      hxCerrarDesc(); await hxCargar(); hxRender(); toast(apruebo ? `Descanso aprobado: −${hxH(minutos)}.` : "Descanso pedido. Queda pendiente de que lo apruebe el responsable.");
+    }
+    async function hxAprobarDesc(id) {
+      const { error } = await supabaseClient.from("horas_descansos").update({ estado: "aprobado" }).eq("id", id);
+      if (error) { toast("No se pudo aprobar: " + error.message); return; }
+      await hxCargar(); hxRender(); toast("Descanso aprobado.");
+    }
+    async function hxBorrarDesc(id) {
+      if (!confirm("¿Quitar este descanso? Si estaba aprobado, las horas vuelven a su bolsa.")) return;
+      const { error } = await supabaseClient.from("horas_descansos").delete().eq("id", id);
+      if (error) { toast("No se pudo quitar: " + error.message); return; }
+      await hxCargar(); hxRender();
+    }
+
+    // ---- PDF mensual (formato del anexo operativo) ----
+    function hxPdf() {
+      if (!window.jspdf || !window.jspdf.jsPDF) { toast("No se pudo cargar el generador de PDF. Comprueba la conexión y recarga."); return; }
+      const uid = HX.persona, ym = document.getElementById("hxMes").value || hxYm(hxHoy());
+      const [y, m] = ym.split("-").map(Number), ini = ym + "-01", sig = m === 12 ? `${y + 1}-01-01` : `${y}-${hxPad(m + 1)}-01`;
+      const ultimo = new Date(y, m, 0).getDate();
+      const ints = HX.ints.filter(x => x.user_id === uid && x.fecha >= ini && x.fecha < sig && x.estado !== "rechazada").sort((a, b) => (a.fecha + a.inicio).localeCompare(b.fecha + b.inicio));
+      const descs = HX.descs.filter(x => x.user_id === uid && x.fecha >= ini && x.fecha < sig && x.estado === "aprobado").sort((a, b) => a.fecha.localeCompare(b.fecha));
+      const saldoIni = hxSaldo(uid, ini);
+      const generado = ints.filter(x => x.estado === "validada").reduce((s, x) => s + x.min_bolsa, 0);
+      const disfrutado = descs.reduce((s, x) => s + x.minutos, 0);
+      const pendientes = ints.filter(x => x.estado === "pendiente");
+      const minPend = pendientes.reduce((s, x) => s + x.min_bolsa, 0);
+      const saldoFin = saldoIni + generado - disfrutado;
+      const validadores = [...new Set(ints.filter(x => x.validado_por).map(x => x.validado_por).concat(descs.map(d => d.aprobado_por || d.registrado_por)).filter(Boolean))];
+
+      const { jsPDF } = window.jspdf; const doc = new jsPDF({ unit: "mm", format: "a4" });
+      const W = 210, M = 14; let yy = 16;
+      doc.setFont("helvetica", "bold"); doc.setFontSize(13);
+      doc.text("ANEXO OPERATIVO — REGISTRO DE INTERVENCIONES Y BOLSA", W / 2, yy, { align: "center" }); yy += 6;
+      doc.setFont("helvetica", "normal"); doc.setFontSize(9);
+      doc.text("Este modelo forma parte del procedimiento de aplicación del acuerdo y permite acreditar el tiempo efectivo y su compensación.", W / 2, yy, { align: "center", maxWidth: W - 2 * M }); yy += 8;
+      doc.autoTable({ startY: yy, margin: { left: M, right: M }, theme: "grid", styles: { fontSize: 9, cellPadding: 2 },
+        body: [
+          [{ content: "Trabajador/a", styles: { fontStyle: "bold" } }, `${hxNombre(uid)} (${hxEmail(uid) || ""})`, { content: "Periodo", styles: { fontStyle: "bold" } }, `01/${hxPad(m)}/${y} a ${ultimo}/${hxPad(m)}/${y}`],
+          [{ content: "Responsable", styles: { fontStyle: "bold" } }, validadores.join(", ") || "", { content: "Saldo inicial", styles: { fontStyle: "bold" } }, hxHM(saldoIni)]
+        ], columnStyles: { 0: { cellWidth: 28 }, 2: { cellWidth: 26 } } });
+      yy = doc.lastAutoTable.finalY + 5;
+      const filas = ints.map(r => [
+        hxFechaEs(r.fecha), r.aviso || "", r.inicio, r.fin,
+        (r.estado === "validada" ? `Validada por ${r.validado_por || ""} el ${hxSello(r.validado_el)}` : "PENDIENTE DE VALIDAR (no suma)") + (r.nota ? `\n${r.nota}` : "") + (r.min_madrugada ? `\nIncluye ${r.min_madrugada} min de 00:00 a 09:00` : ""),
+        String(r.minutos), hxFactorTxt(r), r.estado === "validada" ? String(r.min_bolsa) : `(${r.min_bolsa})`
+      ]);
+      doc.autoTable({ startY: yy, margin: { left: M, right: M }, theme: "grid",
+        head: [["Fecha", "Aviso", "Inicio", "Fin", "Autoriza / incidencia", "Minutos efectivos", "Factor", "Minutos a bolsa"]],
+        body: filas.length ? filas : [[{ content: "Sin intervenciones en el periodo", colSpan: 8, styles: { halign: "center", textColor: [120, 120, 120] } }]],
+        styles: { fontSize: 8, cellPadding: 1.8, valign: "middle" }, headStyles: { fillColor: [21, 29, 47], textColor: 255, fontStyle: "bold", halign: "center" },
+        columnStyles: { 0: { cellWidth: 18 }, 1: { cellWidth: 20 }, 2: { cellWidth: 12, halign: "center" }, 3: { cellWidth: 12, halign: "center" }, 5: { cellWidth: 18, halign: "right" }, 6: { cellWidth: 18, halign: "center" }, 7: { cellWidth: 18, halign: "right" } },
+        foot: filas.length ? [["", "", "", "", "Total validado", String(ints.filter(x => x.estado === "validada").reduce((s, x) => s + x.minutos, 0)), "", String(generado)]] : undefined,
+        footStyles: { fillColor: [235, 240, 245], textColor: 20, fontStyle: "bold" } });
+      yy = doc.lastAutoTable.finalY + 5;
+      doc.setFontSize(8); doc.setFont("helvetica", "italic");
+      const regla = `Regla de cálculo: minutos efectivos × ${hxNum(HX.ajustes.f_dia)} entre las 09:00 y las 21:00; minutos efectivos × ${hxNum(HX.ajustes.f_noche)} entre las 21:00 y las 24:00, salvo criterio convencional más favorable. De 00:00 a 09:00 se aplica × ${hxNum(HX.ajustes.f_madrugada)}.`;
+      const rl = doc.splitTextToSize(regla, W - 2 * M); doc.text(rl, M, yy); yy += rl.length * 3.6 + 3;
+      if (descs.length) {
+        doc.autoTable({ startY: yy, margin: { left: M, right: M }, theme: "grid", styles: { fontSize: 8, cellPadding: 1.8 },
+          head: [["Descanso disfrutado", "Horas", "Aprobado por", "Fecha y hora de aprobación", "Nota"]], headStyles: { fillColor: [21, 29, 47], textColor: 255 },
+          body: descs.map(d => [hxFechaEs(d.fecha), hxHM(d.minutos), d.aprobado_por || d.registrado_por || "", hxSello(d.aprobado_el || d.created_at), d.nota || ""]) });
+        yy = doc.lastAutoTable.finalY + 5;
+      }
+      doc.autoTable({ startY: yy, margin: { left: M, right: M }, theme: "grid", styles: { fontSize: 9.5, cellPadding: 2.2 },
+        body: [["Total generado este mes (validado)", hxHM(generado)], ["Descanso disfrutado", hxHM(disfrutado)], [{ content: "Saldo final (validado)", styles: { fontStyle: "bold" } }, { content: hxHM(saldoFin), styles: { fontStyle: "bold" } }]]
+          .concat(pendientes.length ? [["Pendiente de validar (no suma todavía)", hxHM(minPend)], [{ content: "Saldo final previsto si se valida todo", styles: { fontStyle: "bold" } }, { content: hxHM(saldoFin + minPend), styles: { fontStyle: "bold" } }]] : [])
+          .concat([["Fecha límite estimada de disfrute", "____ / ____ / ______"]]),
+        columnStyles: { 0: { cellWidth: 80 }, 1: { halign: "right" } } });
+      yy = doc.lastAutoTable.finalY + 4;
+      if (pendientes.length) { doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.text(`Hay ${pendientes.length} intervención(es) pendiente(s) de validar (${hxHM(minPend)} a bolsa) que no suman en el saldo validado hasta que el responsable las valide.`, M, yy); yy += 6; }
+      yy = Math.max(yy + 14, 250); if (yy > 270) { doc.addPage(); yy = 40; }
+      doc.setFont("helvetica", "normal"); doc.setFontSize(9);
+      doc.line(M, yy, M + 75, yy); doc.line(W - M - 75, yy, W - M, yy);
+      doc.text("Validación del responsable", M, yy + 5); doc.text("Firma del trabajador/a", W - M - 75, yy + 5);
+      doc.setFontSize(7); doc.setTextColor(130);
+      doc.text(`Generado con Stock Hoopo el ${hxSello(new Date().toISOString())}`, M, 290);
+      doc.save(`horas-${hxNombre(uid).replace(/[^\wáéíóúñÁÉÍÓÚÑ-]+/g, "-")}-${ym}.pdf`);
+    }
+
+    comprobarSesion();
+  </script>
+
+<script src="iconos.js"></script>
+</body>
+</html>

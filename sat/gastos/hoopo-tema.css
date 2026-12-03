@@ -1,0 +1,83 @@
+/* ==========================================================================
+   Tema Hoopo SAT (colores de hoopo.es): solo aspecto.
+   Se carga DESPUÉS del <style> de index.html y solo redefine colores, letras
+   y formas. No cambia la estructura, los textos ni el comportamiento.
+   ========================================================================== */
+/* Letras propias (licencia OFL, ver fonts/OFL-*.txt). Poppins, como hoopo.es. Funcionan sin conexión. */
+@font-face{font-family:"Poppins";src:url("../fonts/poppins-latin-400-normal.woff2") format("woff2");font-weight:300 400;font-display:swap}
+@font-face{font-family:"Poppins";src:url("../fonts/poppins-latin-500-normal.woff2") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Poppins";src:url("../fonts/poppins-latin-600-normal.woff2") format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Poppins";src:url("../fonts/poppins-latin-700-normal.woff2") format("woff2");font-weight:700 900;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url("../fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2");font-weight:300 400;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url("../fonts/jetbrains-mono-latin-500-normal.woff2") format("woff2");font-weight:500 900;font-display:swap}
+
+:root{
+  color-scheme:dark;
+  /* Paleta de hoopo.es: verde casi negro y turquesa */
+  --bg:#04090B; --surface:#0B1A1C; --fg:#EAF2F2; --muted:#93A9A9; --line:rgb(34 224 206 / .13); --field:rgb(234 242 242 / .2);
+  --head:#071416; --head-fg:#EAF2F2; --head-muted:#93A9A9; --head-line:rgb(34 224 206 / .22);
+  --accent:#22E0CE; --on-accent:#03110F; --ink:#22E0CE; --on-ink:#03110F;
+  --teal-ink:#22E0CE; --accent-on-dark:#22E0CE; --danger:#FF7A7A;
+  /* Estados con el mismo significado, en versión para fondo oscuro */
+  --pend:#FFD36B; --pend-bg:rgb(255 196 0 / .13); --pres:#8FD8FF; --pres-bg:rgb(80 180 255 / .13); --ok:#6EE59A; --ok-bg:rgb(60 210 120 / .13);
+  --sans:"Poppins",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  --shadow:0 1px 2px rgb(0 0 0 / .3),0 10px 28px -14px rgb(0 0 0 / .6);
+}
+
+html,body{background:var(--bg)}
+body{font-size:15px;-webkit-font-smoothing:antialiased;background:radial-gradient(1200px 600px at 100% -10%,#0A3634 0%,transparent 60%),radial-gradient(900px 500px at -10% 110%,#082624 0%,transparent 60%),var(--bg);background-attachment:fixed;color:var(--fg)}
+:focus-visible{outline-color:var(--accent)}
+
+/* Titulares en Poppins semibold, como hoopo.es */
+.login h1,.monthbar h2,.shead h2,.cobros h2,.secTitle,.empty b,.backup b{font-family:var(--sans);font-weight:600;letter-spacing:-.02em}
+.login h1{font-size:38px;line-height:1.08}
+
+/* Importes con cifras alineadas */
+.big,.total b,.hbig b,.hcard b,.split b,.row .r b,.cat b{font-family:var(--sans);font-variant-numeric:tabular-nums;letter-spacing:-.02em;font-weight:600}
+.big{font-size:44px;color:var(--accent)}
+
+/* Etiquetas pequeñas */
+.eyebrow,.f label,.lab,.fbar .fl,.day,.alerts h2,.hcard small,.brand .appname{font-family:var(--sans);font-weight:600;letter-spacing:.08em}
+.login .eyebrow{color:var(--muted)!important}
+.brand .appname{color:var(--accent)}
+.brand img{height:26px;width:auto;object-fit:contain}
+.mchip[aria-pressed="true"] span{color:var(--on-accent)!important}
+
+/* Botones en píldora */
+.save,.fab,.cobrar,.ghost,.del,.out,.queue button,.btnrow button,.btnrow a,.alert button,.fbar .fh button,
+.frow button,.crow .acts button,.dupbox button,.quick button,.filebtn,.mchip,.pf,.comtog{border-radius:999px}
+.seg button,.crow2 .acts button,.urow button,.ctr .k button,.back{border-radius:12px}
+.fab{box-shadow:0 14px 30px -12px rgb(34 224 206 / .5)}
+.save:active{transform:translateY(1px)}
+
+/* Tarjetas */
+.row,.cat,.fbar,.sum,.crow,.box,.empty,.chk,.crow2,.frow,.hcard,.alerts,.queue,.notice,.dupbox,.dif,.editor{border-radius:14px}
+header.top{border-radius:0 0 22px 22px;background:linear-gradient(180deg,#0A2A29,#071416);border-bottom:1px solid var(--line)}
+input[type=text],input[type=email],input[type=password],input[type=date],input[type=time],input[type=number],textarea,select{border-radius:10px;background:#071416;color:var(--fg);border-color:var(--field)}
+input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgb(34 224 206 / .18)}
+input::placeholder,textarea::placeholder{color:#5F7676}
+::-webkit-calendar-picker-indicator{filter:invert(.85)}
+.cat{border-top:2px solid var(--accent)}
+.hcard{border-left:3px solid var(--accent)}
+.split span+span{border-top-color:var(--line)}
+.cobrar{background:transparent;border:1.5px solid var(--accent);color:var(--accent)}
+.cobrar.wa{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.num,.big,.total b{font-family:var(--sans);font-variant-numeric:tabular-nums}
+
+/* Dentro de Hoopo SAT: sin logo ni nombre repetidos (la barra de arriba ya los muestra) */
+html.en-hoopo .brand{display:none}
+html.en-hoopo .toprow{justify-content:flex-end}
+html.en-hoopo header.top{border-radius:0 0 22px 22px;padding-top:12px}
+
+
+/* Modo claro (opcional, desde Ajustes de Hoopo SAT): fondo claro, cabecera verde-negro y turquesa */
+html.tema-claro{color-scheme:light;
+  --bg:#F2F7F7; --surface:#FFFFFF; --fg:#0B1F1F; --muted:#4F6666; --line:#D6E5E4; --field:#B9CCCB;
+  --teal-ink:#0B7F76; --danger:#B3261E;
+  --pend:#7A5C00; --pend-bg:#FFF1C4; --pres:#0F6B75; --pres-bg:#D4F0F2; --ok:#1D6B35; --ok-bg:#D8F1DE;
+  --shadow:0 1px 2px rgb(11 31 31 / .05),0 8px 22px -12px rgb(11 31 31 / .16)}
+html.tema-claro,html.tema-claro body{background:var(--bg)}
+html.tema-claro input[type=text],html.tema-claro input[type=email],html.tema-claro input[type=password],html.tema-claro input[type=date],html.tema-claro input[type=time],html.tema-claro input[type=number],html.tema-claro textarea,html.tema-claro select{background:#FFFFFF;color:var(--fg)}
+html.tema-claro input::placeholder,html.tema-claro textarea::placeholder{color:#8AA0A0}
+html.tema-claro ::-webkit-calendar-picker-indicator{filter:none}

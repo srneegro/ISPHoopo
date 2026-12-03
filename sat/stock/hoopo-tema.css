@@ -1,0 +1,75 @@
+/* ==========================================================================
+   Tema Hoopo SAT (colores de hoopo.es): solo aspecto.
+   Se carga DESPUÉS del <style> de index.html y solo redefine colores, letras
+   y formas. No cambia la estructura, los textos ni el comportamiento.
+   ========================================================================== */
+/* Letras propias (licencia OFL, ver fonts/OFL-*.txt). Poppins, como hoopo.es. Funcionan sin conexión. */
+@font-face{font-family:"Poppins";src:url("../fonts/poppins-latin-400-normal.woff2") format("woff2");font-weight:300 400;font-display:swap}
+@font-face{font-family:"Poppins";src:url("../fonts/poppins-latin-500-normal.woff2") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Poppins";src:url("../fonts/poppins-latin-600-normal.woff2") format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Poppins";src:url("../fonts/poppins-latin-700-normal.woff2") format("woff2");font-weight:700 900;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url("../fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2");font-weight:300 400;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url("../fonts/jetbrains-mono-latin-500-normal.woff2") format("woff2");font-weight:500 900;font-display:swap}
+
+:root{
+  --bg-main:#04090B;
+  --card-bg:rgba(16,42,43,.55);
+  --card-border:rgba(34,224,206,.13);
+  --accent:#22E0CE;
+  --accent-glow:rgba(34,224,206,.22);
+  --text-main:#EAF2F2;
+  --text-muted:#93A9A9;
+  --violeta:#1FB5A6;
+  /* Ámbar (mío), morado (estándar), rojo (reponer) y verde (ok) se mantienen: llevan significado. */
+  --f-ui:"Poppins",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+
+*{font-family:var(--f-ui)}
+body{background:radial-gradient(1200px 600px at 100% -10%,#0A3634 0%,transparent 60%),radial-gradient(900px 500px at -10% 110%,#082624 0%,transparent 60%),var(--bg-main);background-attachment:fixed;-webkit-font-smoothing:antialiased}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* Superficies verde-negro */
+header{background:rgba(7,20,22,.94);border-bottom:1px solid rgba(34,224,206,.12)}
+.van-tabs-header,.van-tabs{background:rgba(7,20,22,.78)}
+.resumen-bar{background:rgba(7,20,22,.55)}
+.bottom-bar{background:rgba(7,20,22,.96)}
+.modal-sheet{background:#0B1A1C;border:1px solid rgba(34,224,206,.12)}
+.toast{background:#10292A}
+input,select,textarea{background:#071416!important;color:#EAF2F2!important;border-color:rgba(234,242,242,.18)!important}
+input:focus,select:focus,textarea:focus{border-color:#22E0CE!important;box-shadow:0 0 0 3px rgba(34,224,206,.18)!important}
+
+/* Acentos en turquesa */
+.plate-tag{background:rgba(34,224,206,.12);border-color:rgba(34,224,206,.4);color:var(--accent)}
+.mov-export{background:rgba(34,224,206,.1);border-color:rgba(34,224,206,.3)}
+.sub-chip-add{background:rgba(34,224,206,.06);border-color:rgba(34,224,206,.45)}
+.mov-veces,.hx-tag.descanso{background:rgba(34,224,206,.14);border-color:rgba(34,224,206,.35)}
+.hx-card.big{border-color:rgba(34,224,206,.45);background:rgba(34,224,206,.08)}
+.hx-card.big b{color:var(--accent)}
+.hx-calc{background:rgba(34,224,206,.07);border-color:rgba(34,224,206,.28)}
+
+/* Selección activa: turquesa con texto oscuro, como «Ver tarifas» de hoopo.es */
+.nav-btn.active,.van-btn.active{background:#22E0CE;color:#03110F;border-color:#22E0CE;box-shadow:0 8px 22px -12px rgba(34,224,206,.7)}
+.sub-chip.active{background:rgba(34,224,206,.14);border-color:#22E0CE;color:#EAF2F2}
+
+/* Logo: el de Hoopo en blanco, con sus proporciones */
+.company-logo-container{background:transparent;border:0;box-shadow:none;padding:0}
+.company-logo,.company-logo[src]{width:auto!important;height:28px!important;border-radius:0;object-fit:contain}
+
+/* Titulares y cifras */
+.header-title span:last-child,.modal-sheet h2{font-weight:600;letter-spacing:-.01em}
+.header-title{font-size:1.1rem}
+.modal-sheet h2{font-size:1.2rem}
+.qty-val,.k-num,.mov-row-qty,.hx-card b,.badge-alert,.papelera-count{font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.qty-val,.k-num{font-weight:600}
+.hx-sec,.company-name{font-weight:600;letter-spacing:.08em}
+.company-name{text-transform:uppercase;font-size:.68rem}
+
+/* Dentro de Hoopo SAT: sin título ni logo repetidos (la barra de arriba ya los muestra) */
+html.en-hoopo .header-title,html.en-hoopo .company-logo-container{display:none}
+
+
+/* Modo claro (opcional, desde Ajustes de Hoopo SAT).
+   Stock es una app oscura de origen con muchos colores fijos, así que el modo claro invierte
+   la luminosidad manteniendo los tonos (el turquesa sigue siendo turquesa). Las imágenes se dejan como están. */
+html.tema-claro{filter:invert(1) hue-rotate(180deg);background:#04090B}
+html.tema-claro img,html.tema-claro video,html.tema-claro canvas{filter:invert(1) hue-rotate(180deg)}
