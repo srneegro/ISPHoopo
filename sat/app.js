@@ -77,7 +77,8 @@ let current = null;
 /* Mapa de caídas: con datos reales solo lo ven estas personas (decisión de David, 3-dic). */
 const MAPA_PERMITIDOS = ['david.villa@hoopo.es'];
 function veMapa() { return typeof REAL === 'undefined' || !REAL || MAPA_PERMITIDOS.includes(String(HoopoLocal.user.email || '').toLowerCase()); }
-function aplicarMapa() { const v = veMapa(); $$('[data-nav="mapa"]').forEach(a => { a.hidden = !v; }); }
+function veUsuarios() { return typeof REAL !== 'undefined' && REAL && HoopoLocal.rol() === 'responsable'; }
+function aplicarMapa() { const v = veMapa(); $$('[data-nav="mapa"]').forEach(a => { a.hidden = !v; }); const u = veUsuarios(); $$('[data-nav="usuarios"]').forEach(a => { a.hidden = !u; }); }
 function route() {
   aplicarMapa();
   let k = (location.hash || '').slice(1); if (!VIEWS[k] || (k === 'mapa' && !veMapa())) k = 'inicio';
