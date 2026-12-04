@@ -240,7 +240,7 @@ function ajustes() {
     <div class="between"><h2 id="ajT">Ajustes de la prueba</h2><button class="iconbtn" type="button" data-close aria-label="Cerrar">✕</button></div>
     <div class="f"><span class="lab">Datos</span><div class="seg" id="ajModo"><button type="button" data-v="ejemplo" aria-pressed="${!REAL}">De ejemplo</button><button type="button" data-v="real" aria-pressed="${REAL}">Reales</button></div>
     <span class="hint">${REAL ? 'Conectada a la base unificada con tu usuario. Lo que cambies en Stock, horas extra y Gastos se guarda de verdad.' : 'Con «Reales» entras con tu usuario y trabajas con tus datos de verdad.'}</span></div>
-    ${REAL ? `<div class="wraprow">${rol === 'responsable' ? '<button class="btn sm" type="button" id="ajUsuarios">Usuarios: altas, bajas y contraseñas</button>' : ''}<button class="btn ghost sm" type="button" id="ajSalir">Cerrar sesión</button></div>` : ''}
+    ${REAL ? `<div class="wraprow"><button class="btn ghost sm" type="button" id="ajSalir">Cerrar sesión</button></div>` : ''}
     ${REAL ? '' : `<div class="f"><span class="lab">Ver la app como</span><div class="seg" id="ajRol"><button type="button" data-v="tecnico" aria-pressed="${rol === 'tecnico'}">Técnico</button><button type="button" data-v="responsable" aria-pressed="${rol === 'responsable'}">Responsable</button></div>
     <span class="hint">El responsable valida horas, aprueba descansos y puede tocar todas las furgonetas. El técnico solo la suya.</span></div>`}
     <div class="f"><span class="lab">Aspecto</span><div class="seg" id="ajTema"><button type="button" data-v="oscuro" aria-pressed="${temaActual() === 'oscuro'}">Oscuro (Hoopo)</button><button type="button" data-v="claro" aria-pressed="${temaActual() === 'claro'}">Claro</button></div>
@@ -260,7 +260,6 @@ function ajustes() {
     try { localStorage.setItem('hoopo-sat-modo', b.dataset.v === 'real' ? 'real' : 'ejemplo'); Object.keys(localStorage).filter(k => k.startsWith('mapa-caidas') || k === 'hoopo-sat-mapa-sembrado').forEach(k => localStorage.removeItem(k)); } catch (e) {}
     location.hash = '#inicio'; location.reload();
   });
-  const us = $('#ajUsuarios', bg); if (us) us.onclick = () => { close(); location.hash = '#usuarios'; };
   const sal = $('#ajSalir', bg); if (sal) sal.onclick = async () => { await HoopoLocal.salir(); close(); reloadApp(); await refrescarReal(); toast('Sesión cerrada.'); };
   $$('#ajRol button', bg).forEach(b => b.onclick = () => {
     $$('#ajRol button', bg).forEach(x => x.setAttribute('aria-pressed', String(x === b)));

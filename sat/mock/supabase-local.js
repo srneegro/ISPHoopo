@@ -13,7 +13,7 @@
   window.__HOOPO_REAL__ = true;
   var base = (document.currentScript && document.currentScript.src || '').replace(/supabase-local\.js.*$/, '');
   document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>' +
-    '<script src="' + base + 'conexion-real.js?v=20261203-4"><\/script>');
+    '<script src="' + base + 'conexion-real.js?v=20261204-1"><\/script>');
 })();
 (function () {
   'use strict';
