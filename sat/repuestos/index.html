@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Repuestos · Hoopo SAT</title>
-<script src="../mock/supabase-local.js?v=20261204-1"></script>
+<script src="../mock/supabase-local.js?v=20261206-1"></script>
 <style>
 @font-face{font-family:"Poppins";src:url("../fonts/poppins-latin-400-normal.woff2") format("woff2");font-weight:300 400;font-display:swap}
 @font-face{font-family:"Poppins";src:url("../fonts/poppins-latin-500-normal.woff2") format("woff2");font-weight:500;font-display:swap}
@@ -143,7 +143,7 @@ function pintar() {
   const q = $('#buscar').value.trim().toLowerCase().replace(/[:\-\s]/g, '');
   const verCerr = $('#verCerrados').checked;
   const lista = items.filter(i => (verCerr || i.estado === 'lo_lleva') && (filtroFurgo === null || i.furgo_id === filtroFurgo) &&
-    (!q || (i.sn + i.mac + i.modelo + i.cliente).toLowerCase().replace(/[:\-\s]/g, '').includes(q)));
+    (!q || [i.sn, i.mac, i.modelo, i.cliente].map(v => v || '').join('').toLowerCase().replace(/[:\-\s]/g, '').includes(q)));
   if (!lista.length) { $('#lista').innerHTML = `<div class="empty">${q ? 'No hay ningún repuesto con eso.' : 'Nadie lleva repuestos apuntados ahora mismo.'}</div>`; return; }
   $('#lista').innerHTML = lista.map(i => {
     const abierto = i.estado === 'lo_lleva', p = puedo(i.furgo_id);
@@ -196,8 +196,11 @@ function ficha(it) {
     const datos = { furgo_id: +$('#fFurgo').value, modelo: $('#fModelo').value.trim(), sn: $('#fSn').value.trim().toUpperCase(), mac: normMac($('#fMac').value), notas: $('#fNotas').value.trim() };
     if (!datos.modelo) { err.textContent = 'Pon el modelo.'; err.hidden = false; return; }
     if (!datos.sn && !datos.mac) { err.textContent = 'Pon al menos el número de serie o la MAC: es lo que permite controlarlo.'; err.hidden = false; return; }
-    const dup = datos.sn && items.find(x => x.estado === 'lo_lleva' && x.sn.toLowerCase() === datos.sn.toLowerCase() && (!it || x.id !== it.id));
+    const abiertoOtro = x => x.estado === 'lo_lleva' && (!it || x.id !== it.id);
+    const dup = datos.sn && items.find(x => abiertoOtro(x) && String(x.sn || '').toLowerCase() === datos.sn.toLowerCase());
     if (dup) { err.textContent = `Ese SN ya está apuntado: lo lleva ${nombreFurgo(dup.furgo_id)}.`; err.hidden = false; return; }
+    const dupMac = datos.mac && items.find(x => abiertoOtro(x) && normMac(x.mac) === datos.mac);
+    if (dupMac) { err.textContent = `Esa MAC ya está apuntada: lo lleva ${nombreFurgo(dupMac.furgo_id)}.`; err.hidden = false; return; }
     let r;
     if (it) r = await sb.from('repuestos').update(datos).eq('id', it.id).select();
     else r = await sb.from('repuestos').insert(Object.assign({ estado: 'lo_lleva', cliente: '', creado_email: yo.email, created_at: new Date().toISOString() }, datos)).select();

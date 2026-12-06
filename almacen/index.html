@@ -1655,7 +1655,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `backup_stock_motril_${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `backup_stock_motril_${new Date().toLocaleDateString('sv-SE')}.json`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -3076,7 +3076,7 @@
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, "Reponer");
 
-      const fecha = new Date().toISOString().slice(0, 10);
+      const fecha = new Date().toLocaleDateString('sv-SE');
       const nombreFurgo = furgonetas[currentFurgoIndex].replace(/[^\w\-]+/g, "_");
       XLSX.writeFile(wb, `reponer_${nombreFurgo}_${fecha}.xlsx`);
 

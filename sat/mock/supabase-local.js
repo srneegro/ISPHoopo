@@ -5,15 +5,15 @@
    gt, gte, lt, lte, is, match, order, limit, single, maybeSingle, count y relaciones
    (materiales(...) / materiales!inner(...)); auth; storage (fotos como data URL); rpc del stock;
    y un canal de tiempo real que avisa a las otras pestañas/marcos de la misma web. */
-/* Modo «Datos reales · solo lectura» (Ajustes de la web): en vez del simulador se carga supabase-js
-   y mock/conexion-real.js, que conecta con la base unificada y bloquea cualquier cambio. */
+/* Modo «Datos reales» (Ajustes de la web): en vez del simulador se carga supabase-js
+   y mock/conexion-real.js, que conecta con la base unificada. Los cambios se guardan de verdad. */
 (function () {
   var real = false; try { real = localStorage.getItem('hoopo-sat-modo') === 'real'; } catch (e) {}
   if (!real) return;
   window.__HOOPO_REAL__ = true;
   var base = (document.currentScript && document.currentScript.src || '').replace(/supabase-local\.js.*$/, '');
   document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>' +
-    '<script src="' + base + 'conexion-real.js?v=20261204-1"><\/script>');
+    '<script src="' + base + 'conexion-real.js?v=20261206-1"><\/script>');
 })();
 (function () {
   'use strict';
