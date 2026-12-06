@@ -42,7 +42,7 @@ function aplicarTema() {
 aplicarTema();
 
 /* Misma versión que en index.html: así, tras publicar, cada app se pide de nuevo en vez de salir de la caché. */
-const VERSION = '20261206-2';
+const VERSION = '20261206-3';
 const APPS = {
   gastos: { src: `gastos/index.html?v=${VERSION}` },
   stock: { src: `stock/index.html?v=${VERSION}`, after: cerrarHoras },

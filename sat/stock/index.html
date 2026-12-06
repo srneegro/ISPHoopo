@@ -898,7 +898,7 @@
     .hx-empty { color: var(--text-muted); font-size: 0.82rem; padding: 12px; text-align: center; background: rgba(255,255,255,0.03); border-radius: 10px; }
     .fg textarea { width: 100%; padding: 10px; background: #0b0f19; border: 1px solid var(--card-border); border-radius: 8px; color: white; font-size: 0.95rem; }
   </style>
-  <link rel="stylesheet" href="hoopo-tema.css?v=20261206-2">
+  <link rel="stylesheet" href="hoopo-tema.css?v=20261206-3">
 </head>
 <body>
 
@@ -1234,7 +1234,7 @@
 
   <!-- Librería para generar el archivo .xlsx que se importa en Google Sheets -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-  <script src="../mock/supabase-local.js?v=20261206-2"></script>
+  <script src="../mock/supabase-local.js?v=20261206-3"></script>
 
   <script>
     // ----- Conexión con Supabase (Auth) -----
@@ -1506,6 +1506,7 @@
       if (error || !data || data.length === 0) {
         const nombres = defaultFurgonetas();
         nombres.forEach((nombre, id) => { furgonetas[id] = nombre; vanIds.push(id); });
+        soloMisFurgos();
         return;
       }
 
@@ -1520,6 +1521,13 @@
         if (!vanIds.includes(id)) vanIds.push(id);
       }
       vanIds.sort((a,b) => a-b);
+      soloMisFurgos();
+    }
+
+    // 6-dic (David): un técnico solo ve el almacén principal y su(s) furgoneta(s).
+    function soloMisFurgos() {
+      if (miRol !== "tecnico") return;
+      vanIds = vanIds.filter(id => id === 0 || Number(miFurgoId) === id || misFurgosExtra.includes(id));
     }
 
     async function anadirFurgoneta() {
@@ -3586,6 +3594,6 @@
     comprobarSesion();
   </script>
 
-<script src="iconos.js?v=20261206-2"></script>
+<script src="iconos.js?v=20261206-3"></script>
 </body>
 </html>
