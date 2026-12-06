@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Repuestos · Hoopo SAT</title>
-<script src="../mock/supabase-local.js?v=20261206-3"></script>
+<script src="../mock/supabase-local.js?v=20261206-4"></script>
 <style>
 @font-face{font-family:"Poppins";src:url("../fonts/poppins-latin-400-normal.woff2") format("woff2");font-weight:300 400;font-display:swap}
 @font-face{font-family:"Poppins";src:url("../fonts/poppins-latin-500-normal.woff2") format("woff2");font-weight:500;font-display:swap}
@@ -50,6 +50,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);
 .btn{height:40px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);padding:0 14px;font:500 14px var(--sans);cursor:pointer}
 .btn.pri{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:600}
 .btn.sm{height:34px;font-size:13px;padding:0 12px}
+.btn:disabled{opacity:.38;filter:grayscale(1);cursor:not-allowed}
 .fab{white-space:nowrap;position:fixed;left:50%;transform:translateX(-50%);bottom:max(18px,env(safe-area-inset-bottom));height:52px;padding:0 26px;font-size:16px;box-shadow:0 10px 30px -10px rgb(0 0 0 / .6);z-index:5}
 .empty{border:1px dashed var(--line);border-radius:16px;padding:26px 16px;text-align:center;color:var(--muted)}
 .note{background:var(--pend-bg);color:var(--pend);border-radius:12px;padding:12px 14px;margin:0 0 14px;font-size:14px}
@@ -130,7 +131,10 @@ async function cargar() {
   items = r.data || [];
   const re = /router|ont|mikrotik|huawei|tp-?link|wifi|ap |switch|mesh|starlink|cpe|antena/i;
   modelos = [...new Set((m.data || []).map(x => String(x.nombre).replace(/\s*\(.*?\)\s*/g, ' ').trim()).filter(n => re.test(n)))].sort();
-  $('#nuevo').hidden = !misFurgos().length;
+  /* 6-dic (David): los técnicos ven todo pero los botones les salen en gris. */
+  const soloVer = !misFurgos().length;
+  $('#nuevo').hidden = false; $('#nuevo').disabled = soloVer;
+  $('#nuevo').title = soloVer ? 'Solo David y Rovi pueden apuntar o cambiar repuestos' : '';
   pintar();
 }
 
@@ -153,11 +157,11 @@ function pintar() {
       <p class="meta">${abierto ? 'Lo lleva' : 'Lo llevaba'} <b>${esc(nombreFurgo(i.furgo_id))}</b> desde ${hace(i.created_at)} · apuntado por ${esc(quien(i.creado_email))}
         ${!abierto ? `<br>${ESTADOS[i.estado]}${i.cliente ? ' en ' + esc(i.cliente) : ''} ${hace(i.cerrado_en)}${i.cerrado_email ? ' · por ' + esc(quien(i.cerrado_email)) : ''}` : ''}
         ${i.notas ? `<br>${esc(i.notas)}` : ''}</p>
-      ${p ? `<div class="acts">${abierto ? `
-        <button class="btn sm pri" data-a="instalado" data-id="${i.id}">Instalado en cliente</button>
-        <button class="btn sm" data-a="devuelto" data-id="${i.id}">Devuelto al almacén</button>
-        <button class="btn sm" data-a="averiado" data-id="${i.id}">Averiado</button>` : `<button class="btn sm" data-a="lo_lleva" data-id="${i.id}">Volver a «lo lleva»</button>`}
-        <button class="btn sm" data-a="editar" data-id="${i.id}">Editar</button></div>` : ''}
+      ${(() => { const d = p ? '' : ' disabled title="Solo David y Rovi pueden cambiar repuestos"'; return `<div class="acts">${abierto ? `
+        <button class="btn sm pri" data-a="instalado" data-id="${i.id}"${d}>Instalado en cliente</button>
+        <button class="btn sm" data-a="devuelto" data-id="${i.id}"${d}>Devuelto al almacén</button>
+        <button class="btn sm" data-a="averiado" data-id="${i.id}"${d}>Averiado</button>` : `<button class="btn sm" data-a="lo_lleva" data-id="${i.id}"${d}>Volver a «lo lleva»</button>`}
+        <button class="btn sm" data-a="editar" data-id="${i.id}"${d}>Editar</button></div>`; })()}
     </article>`;
   }).join('');
 }
@@ -278,7 +282,7 @@ $('#nuevo').onclick = () => ficha(null);
 $('#buscar').oninput = pintar; $('#verCerrados').onchange = pintar;
 $('#chips').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; filtroFurgo = b.dataset.f === '' ? null : +b.dataset.f; pintar(); };
 $('#lista').onclick = e => {
-  const b = e.target.closest('[data-a]'); if (!b) return;
+  const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
   const it = items.find(x => String(x.id) === b.dataset.id); if (!it) return;
   if (b.dataset.a === 'editar') ficha(it); else cambiar(it, b.dataset.a);
 };
