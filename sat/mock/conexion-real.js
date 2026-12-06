@@ -1,7 +1,8 @@
-/* Hoopo SAT · modo «Datos reales» (Stock y horas extra escriben; Gastos en solo lectura).
+/* Hoopo SAT · modo «Datos reales». Stock, horas extra y Gastos guardan de verdad.
    Se activa en Ajustes de la web. Conecta las apps a la base unificada «Stock Hoopo»
    (Stock y horas en el esquema public, Gastos en el esquema gastos) con el usuario de cada uno.
-   En Gastos, cualquier intento de guardar, borrar o subir fotos se corta aquí, antes de salir del navegador. */
+   Si se vuelve a poner GASTOS_ESCRITURA = false, en Gastos cualquier intento de guardar, borrar o subir
+   fotos se corta aquí, antes de salir del navegador. */
 (function () {
   'use strict';
   var URL_REAL = 'https://bechbjblvkosdmbmhqhs.supabase.co';
@@ -16,7 +17,7 @@
   var GASTOS_ESCRITURA = true; // activado el 3-dic: el equipo deja la app de Gastos vieja
   var SOLO_LECTURA = esGastosApp && !GASTOS_ESCRITURA;
   var RPC_LECTURA = { horas_personas: 1 };
-  var esGastos = /\/gastos\//.test(location.pathname);
+  var esGastos = esGastosApp;
 
   function errorLectura(que) { return { data: null, count: null, status: 403, statusText: 'Solo lectura', error: { message: 'Gastos está en solo lectura en la web nueva mientras se use la app de Gastos de siempre: no se ha guardado nada (' + que + ').', code: 'SOLO_LECTURA' } }; }
   /* Objeto encadenable que acepta cualquier .select().eq().single()... y acaba en error de solo lectura. */

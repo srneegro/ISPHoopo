@@ -41,13 +41,15 @@ function aplicarTema() {
 }
 aplicarTema();
 
+/* Misma versión que en index.html: así, tras publicar, cada app se pide de nuevo en vez de salir de la caché. */
+const VERSION = '20261206-1';
 const APPS = {
-  gastos: { src: 'gastos/index.html' },
-  stock: { src: 'stock/index.html', after: cerrarHoras },
-  horas: { src: 'stock/index.html', after: w => abrirHorasCuandoPueda(w) },
-  mapa: { src: 'mapa/index.html' },
-  repuestos: { src: 'repuestos/index.html' },
-  usuarios: { src: 'usuarios/index.html' },
+  gastos: { src: `gastos/index.html?v=${VERSION}` },
+  stock: { src: `stock/index.html?v=${VERSION}`, after: cerrarHoras },
+  horas: { src: `stock/index.html?v=${VERSION}`, after: w => abrirHorasCuandoPueda(w) },
+  mapa: { src: `mapa/index.html?v=${VERSION}` },
+  repuestos: { src: `repuestos/index.html?v=${VERSION}` },
+  usuarios: { src: `usuarios/index.html?v=${VERSION}` },
 };
 const VIEWS = { inicio: 'Inicio', gastos: 'Gastos', stock: 'Stock', horas: 'Horas extra', mapa: 'Mapa de caídas', repuestos: 'Repuestos', usuarios: 'Usuarios' };
 
@@ -81,7 +83,7 @@ function veUsuarios() { return typeof REAL !== 'undefined' && REAL && HoopoLocal
 function aplicarMapa() { const v = veMapa(); $$('[data-nav="mapa"]').forEach(a => { a.hidden = !v; }); const u = veUsuarios(); $$('[data-nav="usuarios"]').forEach(a => { a.hidden = !u; }); }
 function route() {
   aplicarMapa();
-  let k = (location.hash || '').slice(1); if (!VIEWS[k] || (k === 'mapa' && !veMapa())) k = 'inicio';
+  let k = (location.hash || '').slice(1); if (!VIEWS[k] || (k === 'mapa' && !veMapa()) || (k === 'usuarios' && realListo && !veUsuarios())) k = 'inicio';
   current = k;
   $$('[data-nav]').forEach(a => a.dataset.nav === k ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   $('#where').textContent = VIEWS[k];
@@ -175,7 +177,7 @@ async function refrescarReal() {
   if (!REAL) return;
   try { realSesion = await HoopoLocal.cargar(); } catch (e) { realSesion = false; (HoopoLocal.errores = HoopoLocal.errores || []).push(e.message); }
   realListo = true;
-  aplicarMapa(); if (current === 'mapa' && !veMapa()) location.hash = '#inicio';
+  aplicarMapa(); if ((current === 'mapa' && !veMapa()) || (current === 'usuarios' && !veUsuarios())) location.hash = '#inicio';
   if (current === 'inicio') { const v = $('#view'); if (v) v.innerHTML = inicio(); }
   updateBadges();
 }
@@ -260,7 +262,7 @@ function ajustes() {
     try { localStorage.setItem('hoopo-sat-modo', b.dataset.v === 'real' ? 'real' : 'ejemplo'); Object.keys(localStorage).filter(k => k.startsWith('mapa-caidas') || k === 'hoopo-sat-mapa-sembrado').forEach(k => localStorage.removeItem(k)); } catch (e) {}
     location.hash = '#inicio'; location.reload();
   });
-  const sal = $('#ajSalir', bg); if (sal) sal.onclick = async () => { await HoopoLocal.salir(); close(); reloadApp(); await refrescarReal(); toast('Sesión cerrada.'); };
+  const sal = $('#ajSalir', bg); if (sal) sal.onclick = async () => { await HoopoLocal.salir(); close(); reloadApp(); await refrescarReal(); route(); toast('Sesión cerrada.'); };
   $$('#ajRol button', bg).forEach(b => b.onclick = () => {
     $$('#ajRol button', bg).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
     HoopoLocal.setRol(b.dataset.v); reloadApp(); route();
