@@ -42,7 +42,7 @@ function aplicarTema() {
 aplicarTema();
 
 /* Misma versión que en index.html: así, tras publicar, cada app se pide de nuevo en vez de salir de la caché. */
-const VERSION = '20261206-1';
+const VERSION = '20261206-2';
 const APPS = {
   gastos: { src: `gastos/index.html?v=${VERSION}` },
   stock: { src: `stock/index.html?v=${VERSION}`, after: cerrarHoras },
@@ -76,10 +76,12 @@ function datos() {
 
 /* ---------- Navegación ---------- */
 let current = null;
-/* Mapa de caídas: con datos reales solo lo ven estas personas (decisión de David, 3-dic). */
-const MAPA_PERMITIDOS = ['david.villa@hoopo.es'];
+/* Mapa de caídas: con datos reales solo lo ven David y Rovi (decisión de David, 6-dic). */
+const MAPA_PERMITIDOS = ['david.villa@hoopo.es', 'jrovira1987@gmail.com'];
+/* Usuarios (altas y bajas): solo David (6-dic). */
+const USUARIOS_PERMITIDOS = ['david.villa@hoopo.es'];
 function veMapa() { return typeof REAL === 'undefined' || !REAL || MAPA_PERMITIDOS.includes(String(HoopoLocal.user.email || '').toLowerCase()); }
-function veUsuarios() { return typeof REAL !== 'undefined' && REAL && HoopoLocal.rol() === 'responsable'; }
+function veUsuarios() { return typeof REAL !== 'undefined' && REAL && HoopoLocal.rol() === 'responsable' && USUARIOS_PERMITIDOS.includes(String(HoopoLocal.user.email || '').toLowerCase()); }
 function aplicarMapa() { const v = veMapa(); $$('[data-nav="mapa"]').forEach(a => { a.hidden = !v; }); const u = veUsuarios(); $$('[data-nav="usuarios"]').forEach(a => { a.hidden = !u; }); }
 function route() {
   aplicarMapa();
