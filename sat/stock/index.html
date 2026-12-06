@@ -898,7 +898,7 @@
     .hx-empty { color: var(--text-muted); font-size: 0.82rem; padding: 12px; text-align: center; background: rgba(255,255,255,0.03); border-radius: 10px; }
     .fg textarea { width: 100%; padding: 10px; background: #0b0f19; border: 1px solid var(--card-border); border-radius: 8px; color: white; font-size: 0.95rem; }
   </style>
-  <link rel="stylesheet" href="hoopo-tema.css?v=20261206-3">
+  <link rel="stylesheet" href="hoopo-tema.css?v=20261206-4">
 </head>
 <body>
 
@@ -920,7 +920,7 @@
       <button type="button" id="papeleraBadge" class="papelera-badge" onclick="openPapeleraModal()" title="Papelera de material borrado">🗑️<span id="papeleraCount" class="papelera-count" style="display:none;">0</span></button>
       <button type="button" id="operarioBadge" class="operario-badge" onclick="cerrarSesion()" title="Cerrar sesión">👤</button>
       <button type="button" id="horasBadge" class="papelera-badge" onclick="abrirHoras()" title="Horas extra de guardia">⏱️ <span class="hx-badge-txt">Horas extra</span></button>
-      <button type="button" class="papelera-badge" onclick="exportarBackupCompleto()" title="Descargar copia de seguridad de todo">💾</button>
+      <button type="button" id="backupBadge" class="papelera-badge" onclick="exportarBackupCompleto()" title="Descargar copia de seguridad de todo" style="display:none;">💾</button>
       <span id="lowBadge" class="badge-alert">0 REPONER</span>
     </div>
     <div class="company-logo-container" title="Hoopo">
@@ -1234,7 +1234,7 @@
 
   <!-- Librería para generar el archivo .xlsx que se importa en Google Sheets -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-  <script src="../mock/supabase-local.js?v=20261206-3"></script>
+  <script src="../mock/supabase-local.js?v=20261206-4"></script>
 
   <script>
     // ----- Conexión con Supabase (Auth) -----
@@ -1321,6 +1321,7 @@
       misFurgosExtra = Array.isArray(data.furgos_extra) ? data.furgos_extra.map(Number) : [];
       miEtiqueta = (data.etiqueta || "").trim();
       pintarRol();
+      const bk = document.getElementById("backupBadge"); if (bk) bk.style.display = esResponsable() ? "" : "none";
     }
 
     // Etiqueta de la cabecera: la "etiqueta" del perfil si tiene (p. ej. ROVIRA);
@@ -1349,6 +1350,13 @@
     function esResponsable() {
       return miRol === "responsable";
     }
+
+    // 6-dic (David): exportar el almacén principal y la copia completa, solo David y Rovi (responsables).
+    // Un técnico puede exportar lo de su propia furgoneta.
+    function puedoExportar() {
+      return esResponsable() || (miRol === "tecnico" && currentFurgoIndex !== 0);
+    }
+    function avisoNoExportar() { alert("Exportar el almacén principal solo lo pueden hacer los responsables."); }
 
     // ¿Ve el panel 🏠 Inicio? Responsables, y técnicos que trabajan en varias furgonetas (p. ej. Jose).
     function veInicio() {
@@ -1645,6 +1653,7 @@
     // Copia de seguridad completa: descarga en un .json todo lo que hay en Supabase
     // (furgonetas, familias, materiales incluida la papelera, y movimientos).
     async function exportarBackupCompleto() {
+      if (!esResponsable()) { alert("La copia de seguridad solo la pueden descargar los responsables."); return; }
       const [furgonetasR, categoriasR, materialesR, movimientosR] = await Promise.all([
         supabaseClient.from("furgonetas").select("*").order("id"),
         supabaseClient.from("categorias").select("*").order("key"),
@@ -1718,7 +1727,7 @@
       el.innerHTML = `
         <button type="button" class="mov-pill mov-in" onclick="openMovModal('entradas')">🔺 Entradas: ${t.entradas}</button>
         <button type="button" class="mov-pill mov-out" onclick="openMovModal('salidas')">🔻 Salidas: ${t.salidas}</button>
-        <button type="button" class="mov-pill mov-export" onclick="openExportMovModal()" title="Exportar movimientos por mes">📅</button>
+        ${puedoExportar() ? '<button type="button" class="mov-pill mov-export" onclick="openExportMovModal()" title="Exportar movimientos por mes">📅</button>' : ''}
       `;
     }
 
@@ -1873,6 +1882,7 @@
     }
 
     async function openExportMovModal() {
+      if (!puedoExportar()) { avisoNoExportar(); return; }
       document.getElementById("exportMovFurgo").textContent = furgonetas[currentFurgoIndex];
       const sel = document.getElementById("exportMovMonth");
       sel.innerHTML = `<option value="">Cargando...</option>`;
@@ -1900,6 +1910,7 @@
     }
 
     async function exportMovimientosMes() {
+      if (!puedoExportar()) { avisoNoExportar(); return; }
       const mes = document.getElementById("exportMovMonth").value;
       if (!mes) { alert("No hay movimientos registrados para exportar todavía."); return; }
       if (typeof XLSX === "undefined") {
@@ -2689,7 +2700,7 @@
           <button type="button" class="export-btn export-sheets" onclick="exportReponerGoogleSheets()">📊 Exportar a Google Sheets</button>
           <button type="button" class="export-btn export-pdf" onclick="exportReponerPDF()">🖨️ Exportar a PDF</button>
         `;
-        container.appendChild(toolbar);
+        if (puedoExportar()) container.appendChild(toolbar);
 
         let lowItems = items.filter(i => i.min > 0 && qtyDe(i) <= i.min && i.name.toLowerCase().includes(searchQuery));
         if (lowItems.length === 0) {
@@ -3059,6 +3070,7 @@
     }
 
     async function exportReponerGoogleSheets() {
+      if (!puedoExportar()) { avisoNoExportar(); return; }
       const lowItems = listaReponer();
       const headers = ["Producto", "Categoría", "Stock Actual", "Mínimo", "Cantidad a Pedir"];
       const rows = lowItems.map(it => [it.name, nombreCategoria(it.cat), it.qty, it.min, it.pedir]);
@@ -3106,6 +3118,7 @@
     }
 
     function exportReponerPDF() {
+      if (!puedoExportar()) { avisoNoExportar(); return; }
       const lowItems = listaReponer();
 
       let filasHtml = lowItems.map(it => `
@@ -3594,6 +3607,6 @@
     comprobarSesion();
   </script>
 
-<script src="iconos.js?v=20261206-3"></script>
+<script src="iconos.js?v=20261206-4"></script>
 </body>
 </html>
