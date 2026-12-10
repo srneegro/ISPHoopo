@@ -157,6 +157,7 @@ function calendario() {
     <div class="cal-legend"><span><i class="pend"></i>Recuperación pedida</span><span><i class="ok"></i>Recuperación aprobada</span><span><i class="g"></i>Guardia</span></div>
     <div class="cal-list"><h3>${esc(titulo)}</h3>${filas || `<p class="empty">${cal.sel ? 'Nada apuntado este día.' : 'Nadie ha pedido días este mes.'}</p>`}</div>
     <div class="wraprow" style="margin-top:12px"><a class="btn ghost sm" href="#horas">Abrir horas extra</a>${cal.sel ? '<button class="btn ghost sm" type="button" data-cal="todo">Ver todo el mes</button>' : ''}</div>
+    ${enlaceCalLaboral()}
   </section>`;
 }
 const REAL = !!HoopoLocal.real;
@@ -200,8 +201,13 @@ function inicio() {
   ${bloqueReal()}
   <div class="hoys" aria-live="polite">${hoyManana()}</div>
   <div id="calBox">${calendario()}</div>
-  ${avisos()}
-  <a class="hoy cl-enlace" href="#calendario"><span class="hoy-i" aria-hidden="true"></span><span><b>Calendario laboral ${esc((window.CALENDARIO_LABORAL || {}).anio || '')}</b><small>Festivos de Andalucía, fiestas locales de Motril y días de convenio</small></span></a>`;
+  ${avisos()}`;
+}
+/* Enlace al calendario laboral dentro del calendario de horas extra de Inicio */
+function enlaceCalLaboral() {
+  const anio = (window.CALENDARIO_LABORAL || {}).anio;
+  if (!anio) return '';
+  return `<a class="cl-enlace" href="#calendario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>¿Quieres ver los festivos de ${esc(anio)}? <b>Pincha aquí</b></span><svg class="cl-flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>`;
 }
 /* Mejora 3: avisos de las otras apps bajo el calendario */
 function avisos() {

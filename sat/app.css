@@ -230,9 +230,13 @@ body.in-app .foot{display:none}
 /* Calendario laboral (página estática) */
 :root{--cl-and:#22E0CE;--cl-and-ink:#03110F;--cl-loc:#8FB8FF;--cl-loc-bg:rgb(143 184 255 / .16);--cl-con:#FFD36B;--cl-con-bg:rgb(255 196 0 / .16);--cl-aju:#FF9E7A}
 :root[data-tema="claro"]{--cl-and:#0B8A80;--cl-and-ink:#FFFFFF;--cl-loc:#2952A3;--cl-loc-bg:#E3ECFF;--cl-con:#7A5C00;--cl-con-bg:#FFF1C4;--cl-aju:#B4461E}
-.cl-enlace{text-decoration:none;color:var(--ink);margin-top:-8px}
-.cl-enlace:hover{border-color:var(--accent)}
-.cl-enlace .hoy-i{background:var(--accent)}
+.cl-enlace{display:flex;align-items:center;gap:10px;margin-top:14px;padding:11px 14px;border-radius:12px;border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);background:color-mix(in srgb,var(--accent) 8%,transparent);color:var(--ink);text-decoration:none;font-size:14px}
+.cl-enlace svg{width:18px;height:18px;flex:none;color:var(--accent)}
+.cl-enlace span{flex:1;min-width:0}
+.cl-enlace b{font-weight:600;color:var(--accent)}
+.cl-enlace:hover,.cl-enlace:focus-visible{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.cl-enlace:hover .cl-flecha{transform:translateX(2px)}
+.cl-flecha{transition:transform .15s}
 .cl-aviso{margin-bottom:12px}
 .cl-aviso span{flex-direction:column;align-items:flex-start;gap:2px}
 .cl-datos{margin-top:4px}
