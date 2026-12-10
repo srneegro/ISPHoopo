@@ -42,7 +42,7 @@ function aplicarTema() {
 aplicarTema();
 
 /* Misma versión que en index.html: así, tras publicar, cada app se pide de nuevo en vez de salir de la caché. */
-const VERSION = '20261206-4';
+const VERSION = '20261210-1';
 const APPS = {
   gastos: { src: `gastos/index.html?v=${VERSION}` },
   stock: { src: `stock/index.html?v=${VERSION}`, after: cerrarHoras },
@@ -51,7 +51,7 @@ const APPS = {
   repuestos: { src: `repuestos/index.html?v=${VERSION}` },
   usuarios: { src: `usuarios/index.html?v=${VERSION}` },
 };
-const VIEWS = { inicio: 'Inicio', gastos: 'Gastos', stock: 'Stock', horas: 'Horas extra', mapa: 'Mapa de caídas', repuestos: 'Repuestos', usuarios: 'Usuarios' };
+const VIEWS = { inicio: 'Inicio', calendario: 'Calendario laboral', gastos: 'Gastos', stock: 'Stock', horas: 'Horas extra', mapa: 'Mapa de caídas', repuestos: 'Repuestos', usuarios: 'Usuarios' };
 
 /* ---------- Lectura de los datos de ejemplo ---------- */
 function datos() {
@@ -90,9 +90,9 @@ function route() {
   $$('[data-nav]').forEach(a => a.dataset.nav === k ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   $('#where').textContent = VIEWS[k];
   document.title = k === 'inicio' ? 'Hoopo SAT' : `${VIEWS[k]} · Hoopo SAT`;
-  document.body.classList.toggle('in-app', k !== 'inicio');
+  document.body.classList.toggle('in-app', !PAGINAS[k]);
   const view = $('#view'), frame = $('#appFrame');
-  if (k === 'inicio') { frame.hidden = true; view.hidden = false; view.innerHTML = inicio(); window.scrollTo(0, 0); if (REAL && realListo) refrescarReal(); }
+  if (PAGINAS[k]) { frame.hidden = true; view.hidden = false; view.innerHTML = PAGINAS[k](); window.scrollTo(0, 0); if (k === 'inicio' && REAL && realListo) refrescarReal(); }
   else {
     view.hidden = true; frame.hidden = false;
     const a = APPS[k], want = new URL(a.src, location.href).href;
@@ -200,7 +200,8 @@ function inicio() {
   ${bloqueReal()}
   <div class="hoys" aria-live="polite">${hoyManana()}</div>
   <div id="calBox">${calendario()}</div>
-  ${avisos()}`;
+  ${avisos()}
+  <a class="hoy cl-enlace" href="#calendario"><span class="hoy-i" aria-hidden="true"></span><span><b>Calendario laboral ${esc((window.CALENDARIO_LABORAL || {}).anio || '')}</b><small>Festivos de Andalucía, fiestas locales de Motril y días de convenio</small></span></a>`;
 }
 /* Mejora 3: avisos de las otras apps bajo el calendario */
 function avisos() {
@@ -235,6 +236,63 @@ document.addEventListener('click', e => {
   if (d) { cal.sel = cal.sel === d.dataset.f ? null : d.dataset.f; pintarCal(); }
 });
 
+
+/* ---------- Calendario laboral (contenido estático de calendario-laboral.js, sin base de datos) ---------- */
+const CL_TIPOS = {
+  andalucia: { corto: 'Andalucía', largo: 'Festivo de Andalucía' },
+  local: { corto: 'Motril', largo: 'Fiesta local de Motril' },
+  convenio: { corto: 'Convenio', largo: 'No laborable de convenio' },
+  ajuste: { corto: 'Ajuste', largo: 'Ajuste de jornada de la empresa' },
+};
+function calendarioLaboral() {
+  const C = window.CALENDARIO_LABORAL;
+  if (!C) return `<p class="empty">No se ha podido cargar el calendario laboral.</p>`;
+  const porDia = {}; C.dias.forEach(d => { porDia[d.f] = d; });
+  const hoy = isoDia(new Date());
+  const entreSemana = C.dias.filter(d => { const w = new Date(d.f + 'T12:00').getDay(); return w > 0 && w < 6; }).length;
+  const proximo = C.dias.filter(d => d.f >= hoy).sort((a, b) => a.f < b.f ? -1 : 1)[0];
+  const meses = MESES.map((nom, m) => {
+    const first = new Date(C.anio, m, 1), dias = new Date(C.anio, m + 1, 0).getDate(), lead = (first.getDay() + 6) % 7;
+    let cells = '';
+    for (let i = 0; i < lead; i++) cells += '<span class="cl-d out" aria-hidden="true"></span>';
+    for (let d = 1; d <= dias; d++) {
+      const f = `${C.anio}-${pad(m + 1)}-${pad(d)}`, e = porDia[f], w = new Date(C.anio, m, d).getDay();
+      const cls = ['cl-d', e ? 't-' + e.tipo : '', (w === 0 || w === 6) ? 'fin' : '', f === hoy ? 'hoy' : ''].filter(Boolean).join(' ');
+      cells += e ? `<span class="${cls}" title="${esc(e.nombre)}" aria-label="${d} de ${nom}: ${esc(CL_TIPOS[e.tipo].largo)}, ${esc(e.nombre)}">${d}</span>` : `<span class="${cls}" aria-hidden="true">${d}</span>`;
+    }
+    return `<div class="cl-mes"><h3>${nom}</h3><div class="cl-grid">${['L', 'M', 'X', 'J', 'V', 'S', 'D'].map(x => `<span class="cl-dow" aria-hidden="true">${x}</span>`).join('')}${cells}</div></div>`;
+  }).join('');
+  const lista = C.dias.slice().sort((a, b) => a.f < b.f ? -1 : 1).map(d => {
+    const dt = new Date(d.f + 'T12:00');
+    return `<div class="ev${d.f < hoy ? ' pasado' : ''}"><span class="d"><b>${dt.getDate()}</b><small>${MES_CORTO[dt.getMonth()]}</small></span><span class="t"><b>${esc(d.nombre)}</b><span>${DIAS[dt.getDay()].charAt(0).toUpperCase() + DIAS[dt.getDay()].slice(1)}</span></span><span class="pill cl-p t-${d.tipo}">${CL_TIPOS[d.tipo].corto}</span></div>`;
+  }).join('');
+  const leyenda = Object.keys(CL_TIPOS).filter(t => t !== 'ajuste' || C.dias.some(d => d.tipo === 'ajuste'))
+    .map(t => `<span><i class="t-${t}"></i>${CL_TIPOS[t].largo}</span>`).join('');
+  const aviso = C.definitivo ? '' : `<div class="hoy pend cl-aviso" role="note"><span class="hoy-i" aria-hidden="true"></span><span><b>Calendario definitivo de la empresa: pendiente</b><small>Aquí solo están los festivos y fiestas locales ya confirmados. Los días de ajuste de jornada los fija la Comisión Paritaria y la empresa debe comunicarlos antes del 15 de diciembre. Se añadirán en cuanto se publiquen.</small></span></div>`;
+  return `
+  <section class="card cal" aria-labelledby="clT">
+    <div class="cal-head"><h2 id="clT">Calendario laboral ${C.anio}<small>Convenio del metal de Granada · Motril</small></h2></div>
+    ${aviso}
+    <div class="avisos cl-datos">
+      <div class="aviso"><b>${entreSemana}</b><span><strong>Días no laborables</strong>entre semana</span></div>
+      <div class="aviso"><b>${C.vacaciones}</b><span><strong>Vacaciones</strong>días al año</span></div>
+      <div class="aviso"><b>${String(C.jornadaHoras).replace(/\B(?=(\d{3})+(?!\d))/g, '.')}<small> h</small></b><span><strong>Jornada anual</strong>trabajo efectivo</span></div>
+    </div>
+    ${proximo ? `<p class="hint cl-prox">Próximo día no laborable: <b>${esc(dayLabel(proximo.f))}</b> · ${esc(proximo.nombre)}</p>` : ''}
+  </section>
+  <section class="card cal" aria-labelledby="clMesesT">
+    <div class="cal-head"><h2 id="clMesesT">Todo el año<small>Sábados y domingos en gris</small></h2></div>
+    <div class="cal-legend cl-leyenda">${leyenda}</div>
+    <div class="cl-meses">${meses}</div>
+  </section>
+  <section class="card cal" aria-labelledby="clListaT">
+    <div class="cal-head"><h2 id="clListaT">Días no laborables<small>${C.dias.length} días en ${C.anio}</small></h2></div>
+    <div class="cal-list cl-lista">${lista}</div>
+    ${(C.notas || []).map(n => `<p class="hint cl-nota">${esc(n)}</p>`).join('')}
+    ${C.fuente ? `<p class="hint cl-nota">Fuente: <a href="${esc(C.fuente.url)}" target="_blank" rel="noopener">${esc(C.fuente.texto)}</a> (consultado el ${esc(C.fuente.consultado)}).</p>` : ''}
+  </section>`;
+}
+const PAGINAS = { inicio, calendario: calendarioLaboral };
 
 /* ---------- Ajustes ---------- */
 function ajustes() {

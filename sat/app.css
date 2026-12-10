@@ -225,3 +225,44 @@ body.in-app .foot{display:none}
 .in{width:100%;height:46px;border:1px solid var(--field);border-radius:12px;padding:0 12px;background:var(--bg2);font-size:16px;color:var(--ink)}
 .in:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 @media (max-width:520px){.demo-chip.real{max-width:42vw;overflow:hidden;text-overflow:ellipsis}}
+
+
+/* Calendario laboral (página estática) */
+:root{--cl-and:#22E0CE;--cl-and-ink:#03110F;--cl-loc:#8FB8FF;--cl-loc-bg:rgb(143 184 255 / .16);--cl-con:#FFD36B;--cl-con-bg:rgb(255 196 0 / .16);--cl-aju:#FF9E7A}
+:root[data-tema="claro"]{--cl-and:#0B8A80;--cl-and-ink:#FFFFFF;--cl-loc:#2952A3;--cl-loc-bg:#E3ECFF;--cl-con:#7A5C00;--cl-con-bg:#FFF1C4;--cl-aju:#B4461E}
+.cl-enlace{text-decoration:none;color:var(--ink);margin-top:-8px}
+.cl-enlace:hover{border-color:var(--accent)}
+.cl-enlace .hoy-i{background:var(--accent)}
+.cl-aviso{margin-bottom:12px}
+.cl-aviso span{flex-direction:column;align-items:flex-start;gap:2px}
+.cl-datos{margin-top:4px}
+.cl-datos .aviso b{color:var(--accent)}
+.cl-prox{margin-top:12px}
+.cl-prox b{color:var(--ink);font-weight:600}
+.cl-leyenda{margin:0 0 14px}
+.cl-leyenda i.t-andalucia{background:var(--cl-and)}
+.cl-leyenda i.t-local{background:var(--cl-loc-bg);box-shadow:0 0 0 1.5px var(--cl-loc) inset}
+.cl-leyenda i.t-convenio{background:var(--cl-con-bg);box-shadow:0 0 0 1.5px var(--cl-con) inset}
+.cl-leyenda i.t-ajuste{background:transparent;box-shadow:0 0 0 1.5px var(--cl-aju) inset}
+.cl-meses{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px}
+@media (min-width:620px){.cl-meses{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:1100px){.cl-meses{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cl-mes h3{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 6px 2px}
+.cl-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+.cl-dow{font-size:9.5px;font-weight:600;color:var(--faint);text-align:center;padding-bottom:2px}
+.cl-d{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:500;border-radius:7px;color:var(--ink);font-variant-numeric:tabular-nums}
+.cl-d.out{visibility:hidden}
+.cl-d.fin{color:var(--faint)}
+.cl-d.hoy{box-shadow:0 0 0 1px var(--muted) inset}
+.cl-d.t-andalucia{background:var(--cl-and);color:var(--cl-and-ink);font-weight:700}
+.cl-d.t-local{background:var(--cl-loc-bg);color:var(--cl-loc);box-shadow:0 0 0 1.5px var(--cl-loc) inset;font-weight:700}
+.cl-d.t-convenio{background:var(--cl-con-bg);color:var(--cl-con);box-shadow:0 0 0 1.5px var(--cl-con) inset;font-weight:700}
+.cl-d.t-ajuste{color:var(--cl-aju);box-shadow:0 0 0 1.5px var(--cl-aju) inset;font-weight:700}
+.cl-lista{margin-top:0;border-top:0;padding-top:0}
+.cl-lista .ev.pasado{opacity:.5}
+.pill.cl-p.t-andalucia{background:var(--cl-and);color:var(--cl-and-ink)}
+.pill.cl-p.t-local{background:var(--cl-loc-bg);color:var(--cl-loc)}
+.pill.cl-p.t-convenio{background:var(--cl-con-bg);color:var(--cl-con)}
+.pill.cl-p.t-ajuste{background:transparent;color:var(--cl-aju);box-shadow:0 0 0 1px var(--cl-aju) inset}
+.cl-nota{margin-top:10px}
+.cl-nota a{color:var(--accent)}
