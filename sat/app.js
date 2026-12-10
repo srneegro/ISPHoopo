@@ -1,8 +1,8 @@
-/* Hoopo SAT · web unificada (versión de prueba)
+/* Hoopo SAT · web unificada
    La portada resume las tres apps y cada sección abre la app completa (copia de
    Gastos, Stock + horas y Mapa de caídas) con el diseño Hoopo SAT.
-   Los datos son de ejemplo y viven solo en este navegador: mock/supabase-local.js
-   sustituye a Supabase y el Mapa usa su propio localStorage. No se conecta a nada real. */
+   Trabaja siempre con los datos reales de la base unificada «Stock Hoopo»
+   (mock/supabase-local.js carga supabase-js y mock/conexion-real.js). */
 'use strict';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -53,7 +53,7 @@ const APPS = {
 };
 const VIEWS = { inicio: 'Inicio', calendario: 'Calendario laboral', gastos: 'Gastos', stock: 'Stock', horas: 'Horas extra', mapa: 'Mapa de caídas', repuestos: 'Repuestos', usuarios: 'Usuarios' };
 
-/* ---------- Lectura de los datos de ejemplo ---------- */
+/* ---------- Lectura de los datos ---------- */
 function datos() {
   const D = HoopoLocal.db() || {};
   const uid = HoopoLocal.user.id;
@@ -80,8 +80,8 @@ let current = null;
 const MAPA_PERMITIDOS = ['david.villa@hoopo.es', 'jrovira1987@gmail.com'];
 /* Usuarios (altas y bajas): solo David (6-dic). */
 const USUARIOS_PERMITIDOS = ['david.villa@hoopo.es'];
-function veMapa() { return typeof REAL === 'undefined' || !REAL || MAPA_PERMITIDOS.includes(String(HoopoLocal.user.email || '').toLowerCase()); }
-function veUsuarios() { return typeof REAL !== 'undefined' && REAL && HoopoLocal.rol() === 'responsable' && USUARIOS_PERMITIDOS.includes(String(HoopoLocal.user.email || '').toLowerCase()); }
+function veMapa() { return MAPA_PERMITIDOS.includes(String(HoopoLocal.user.email || '').toLowerCase()); }
+function veUsuarios() { return HoopoLocal.rol() === 'responsable' && USUARIOS_PERMITIDOS.includes(String(HoopoLocal.user.email || '').toLowerCase()); }
 function aplicarMapa() { const v = veMapa(); $$('[data-nav="mapa"]').forEach(a => { a.hidden = !v; }); const u = veUsuarios(); $$('[data-nav="usuarios"]').forEach(a => { a.hidden = !u; }); }
 function route() {
   aplicarMapa();
@@ -92,7 +92,7 @@ function route() {
   document.title = k === 'inicio' ? 'Hoopo SAT' : `${VIEWS[k]} · Hoopo SAT`;
   document.body.classList.toggle('in-app', !PAGINAS[k]);
   const view = $('#view'), frame = $('#appFrame');
-  if (PAGINAS[k]) { frame.hidden = true; view.hidden = false; view.innerHTML = PAGINAS[k](); window.scrollTo(0, 0); if (k === 'inicio' && REAL && realListo) refrescarReal(); }
+  if (PAGINAS[k]) { frame.hidden = true; view.hidden = false; view.innerHTML = PAGINAS[k](); window.scrollTo(0, 0); if (k === 'inicio' && realListo) refrescarReal(); }
   else {
     view.hidden = true; frame.hidden = false;
     const a = APPS[k], want = new URL(a.src, location.href).href;
@@ -160,10 +160,8 @@ function calendario() {
     ${enlaceCalLaboral()}
   </section>`;
 }
-const REAL = !!HoopoLocal.real;
-let realListo = !REAL, realSesion = false;
+let realListo = false, realSesion = false;
 function bloqueReal() {
-  if (!REAL) return '';
   if (!realListo) return `<p class="note">Cargando tus datos…</p>`;
   if (!realSesion) return `<form class="card cal entrar" id="fEntrar">
       <h2 style="font-weight:600;font-size:18px">Entra con tu usuario</h2>
@@ -177,7 +175,6 @@ function bloqueReal() {
   return errs.length ? `<p class="note" style="color:var(--pend)">No se ha podido leer todo: ${esc(errs.join(' · '))}</p>` : '';
 }
 async function refrescarReal() {
-  if (!REAL) return;
   try { realSesion = await HoopoLocal.cargar(); } catch (e) { realSesion = false; (HoopoLocal.errores = HoopoLocal.errores || []).push(e.message); }
   realListo = true;
   aplicarMapa(); if ((current === 'mapa' && !veMapa()) || (current === 'usuarios' && !veUsuarios())) location.hash = '#inicio';
@@ -302,58 +299,24 @@ const PAGINAS = { inicio, calendario: calendarioLaboral };
 
 /* ---------- Ajustes ---------- */
 function ajustes() {
-  const rol = HoopoLocal.rol();
   const root = $('#sheetRoot');
   root.innerHTML = `<div class="sheet-bg"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ajT">
-    <div class="between"><h2 id="ajT">Ajustes de la prueba</h2><button class="iconbtn" type="button" data-close aria-label="Cerrar">✕</button></div>
-    <div class="f"><span class="lab">Datos</span><div class="seg" id="ajModo"><button type="button" data-v="ejemplo" aria-pressed="${!REAL}">De ejemplo</button><button type="button" data-v="real" aria-pressed="${REAL}">Reales</button></div>
-    <span class="hint">${REAL ? 'Conectada a la base unificada con tu usuario. Lo que cambies en Stock, horas extra y Gastos se guarda de verdad.' : 'Con «Reales» entras con tu usuario y trabajas con tus datos de verdad.'}</span></div>
-    ${REAL ? `<div class="wraprow"><button class="btn ghost sm" type="button" id="ajSalir">Cerrar sesión</button></div>` : ''}
-    ${REAL ? '' : `<div class="f"><span class="lab">Ver la app como</span><div class="seg" id="ajRol"><button type="button" data-v="tecnico" aria-pressed="${rol === 'tecnico'}">Técnico</button><button type="button" data-v="responsable" aria-pressed="${rol === 'responsable'}">Responsable</button></div>
-    <span class="hint">El responsable valida horas, aprueba descansos y puede tocar todas las furgonetas. El técnico solo la suya.</span></div>`}
+    <div class="between"><h2 id="ajT">Ajustes</h2><button class="iconbtn" type="button" data-close aria-label="Cerrar">✕</button></div>
+    <div class="f"><span class="lab">Datos</span>
+    <span class="hint">Conectada a la base unificada con tu usuario. Lo que cambies en Stock, horas extra, Gastos y Mapa de caídas se guarda de verdad.</span></div>
+    ${realSesion ? `<div class="wraprow"><button class="btn ghost sm" type="button" id="ajSalir">Cerrar sesión</button></div>` : ''}
     <div class="f"><span class="lab">Aspecto</span><div class="seg" id="ajTema"><button type="button" data-v="oscuro" aria-pressed="${temaActual() === 'oscuro'}">Oscuro (Hoopo)</button><button type="button" data-v="claro" aria-pressed="${temaActual() === 'claro'}">Claro</button></div>
     <span class="hint">El claro se lee mejor a pleno sol. Se recuerda en este navegador.</span></div>
-    ${REAL ? '' : `<span class="lab">Tus datos de Stock</span>
-    <p class="hint">En el Stock real pulsa 💾 para descargar la copia de seguridad (.json) y cárgala aquí. Verás tus furgonetas, familias, materiales y movimientos. Se quedan solo en este navegador: no se suben a ningún sitio ni cambian nada del Stock real.</p>
-    <div class="wraprow"><label class="btn sm" style="cursor:pointer">Cargar copia de Stock (.json)<input type="file" id="ajBackup" accept=".json,application/json" hidden></label></div>
-    <span class="lab">Datos de ejemplo</span>
-    <p class="hint">Todo se guarda solo en este navegador. Si lo restauras, vuelven los datos de ejemplo del principio y se pierde lo que hayas apuntado.</p>
-    <div class="wraprow"><button class="btn danger sm" type="button" id="ajReset">Volver a los datos de ejemplo</button></div>`}
   </div></div>`;
   const bg = root.firstElementChild, close = () => { root.innerHTML = ''; };
   bg.addEventListener('click', e => { if (e.target === bg) close(); });
   $$('[data-close]', bg).forEach(b => b.onclick = close);
-  $$('#ajModo button', bg).forEach(b => b.onclick = () => {
-    if ((b.dataset.v === 'real') === REAL) return;
-    try { localStorage.setItem('hoopo-sat-modo', b.dataset.v === 'real' ? 'real' : 'ejemplo'); Object.keys(localStorage).filter(k => k.startsWith('mapa-caidas') || k === 'hoopo-sat-mapa-sembrado').forEach(k => localStorage.removeItem(k)); } catch (e) {}
-    location.hash = '#inicio'; location.reload();
-  });
   const sal = $('#ajSalir', bg); if (sal) sal.onclick = async () => { await HoopoLocal.salir(); close(); reloadApp(); await refrescarReal(); route(); toast('Sesión cerrada.'); };
-  $$('#ajRol button', bg).forEach(b => b.onclick = () => {
-    $$('#ajRol button', bg).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-    HoopoLocal.setRol(b.dataset.v); reloadApp(); route();
-    toast(b.dataset.v === 'responsable' ? 'Ahora ves la app como responsable.' : 'Ahora ves la app como técnico.');
-  });
   $$('#ajTema button', bg).forEach(b => b.onclick = () => {
     $$('#ajTema button', bg).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
     try { localStorage.setItem(TEMA_KEY, b.dataset.v); } catch (e) {}
     aplicarTema();
   });
-  const bk = $('#ajBackup', bg); if (bk) bk.onchange = async e => {
-    const f = e.target.files[0]; if (!f) return;
-    try {
-      const n = HoopoLocal.importarStock(JSON.parse(await f.text()));
-      close(); reloadApp(); route();
-      toast(`Cargado: ${n.furgonetas} ubicaciones, ${n.categorias} familias, ${n.materiales} materiales.`);
-    } catch (err) { toast('No se pudo cargar: ' + err.message); }
-  };
-  const r = $('#ajReset', bg);
-  if (r) r.onclick = () => {
-    if (!r.dataset.sure) { r.dataset.sure = '1'; r.textContent = 'Pulsa otra vez para confirmar'; return; }
-    HoopoLocal.reset();
-    try { Object.keys(localStorage).filter(k => k.startsWith('mapa-caidas') || k === 'hoopo-sat-mapa-sembrado').forEach(k => localStorage.removeItem(k)); } catch (e) {}
-    close(); reloadApp(); route(); toast('Datos de ejemplo restaurados.');
-  };
 }
 function reloadApp() { const f = $('#appFrame'); f.dataset.app = ''; f.src = 'about:blank'; }
 let toastT;
@@ -362,8 +325,5 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#sheetRoo
 $('#btnAjustes').onclick = ajustes;
 
 window.addEventListener('hashchange', route);
-if (REAL) { const ch = $('.demo-chip'); if (ch) { ch.textContent = 'Datos reales'; ch.classList.add('real'); ch.title = 'Conectada a la base unificada. Los cambios se guardan de verdad.'; }
-  const rf = $('.rail-foot span'); if (rf) rf.textContent = 'Datos reales: Stock, horas extra y Gastos se guardan de verdad. El Mapa de caídas sigue guardándose solo en este navegador.';
-  const ft = $('.foot'); if (ft) ft.textContent = '© 2026 David Villa · Hoopo SAT · Datos reales'; }
 route();
 refrescarReal();

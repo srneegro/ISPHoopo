@@ -1,5 +1,5 @@
-/* Hoopo SAT · modo «Datos reales». Stock, horas extra y Gastos guardan de verdad.
-   Se activa en Ajustes de la web. Conecta las apps a la base unificada «Stock Hoopo»
+/* Hoopo SAT · datos reales. Stock, horas extra y Gastos guardan de verdad.
+   Lo carga mock/supabase-local.js en todas las páginas. Conecta las apps a la base unificada «Stock Hoopo»
    (Stock y horas en el esquema public, Gastos en el esquema gastos) con el usuario de cada uno.
    Si se vuelve a poner GASTOS_ESCRITURA = false, en Gastos cualquier intento de guardar, borrar o subir
    fotos se corta aquí, antes de salir del navegador. */
@@ -99,7 +99,6 @@
     },
     entrar: function (email, pass) { return cli().auth.signInWithPassword({ email: email, password: pass }); },
     salir: function () { return cli().auth.signOut(); },
-    rol: function () { var p = (window.HoopoLocal.db().perfiles || []).filter(function (x) { return x.id === usuario.id; })[0]; return p ? p.rol : null; },
-    setRol: function () {}, reset: function () {}, importarStock: function () { throw new Error('Con datos reales no se cargan copias.'); }
+    rol: function () { var p = (window.HoopoLocal.db().perfiles || []).filter(function (x) { return x.id === usuario.id; })[0]; return p ? p.rol : null; }
   };
 })();
