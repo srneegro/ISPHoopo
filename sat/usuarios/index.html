@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Usuarios · Hoopo SAT</title>
-<script src="../mock/supabase-local.js?v=20261206-4"></script>
+<script src="../mock/supabase-local.js?v=20261210-4"></script>
 <style>
 @font-face{font-family:"Poppins";src:url("../fonts/poppins-latin-400-normal.woff2") format("woff2");font-weight:300 400;font-display:swap}
 @font-face{font-family:"Poppins";src:url("../fonts/poppins-latin-500-normal.woff2") format("woff2");font-weight:500;font-display:swap}
@@ -84,7 +84,7 @@ const nombreFurgo = id => id == null ? 'Sin furgoneta fija' : ((datos.furgonetas
 const fecha = iso => iso ? new Date(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' }) : 'nunca';
 
 async function cargar() {
-  if (!window.HoopoLocal || !HoopoLocal.real) { $('#aviso').innerHTML = '<p class="note">Esta pantalla solo funciona con «Datos reales» (Ajustes › Datos › Reales).</p>'; return; }
+  if (!window.HoopoLocal || !HoopoLocal.real) { $('#aviso').innerHTML = '<p class="note">No se ha podido conectar con la base de datos. Recarga la página.</p>'; return; }
   const s = await sb.auth.getSession();
   if (!s.data.session) { $('#aviso').innerHTML = '<p class="note">Entra con tu usuario desde Inicio.</p>'; return; }
   $('#aviso').innerHTML = '<p class="sub">Cargando…</p>';

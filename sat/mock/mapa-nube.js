@@ -1,12 +1,12 @@
 /* Hoopo SAT · Mapa de caídas guardado en Supabase («Stock Hoopo», tabla mapa.datos).
-   Solo con «Datos reales». El Mapa sigue trabajando con su almacenamiento del navegador,
+   El Mapa sigue trabajando con su almacenamiento del navegador,
    pero al abrirlo se cargan los datos de la base y cada cambio se sube a la base.
    Quién puede leer y escribir lo decide la base (acceso.permisos, app «mapa»). */
 (function () {
   'use strict';
-  var real = false; try { real = localStorage.getItem('hoopo-sat-modo') === 'real'; } catch (e) {}
-  window.__HOOPO_MAPA_NUBE__ = real;
-  if (!real) return;
+  /* Limpieza única de lo que dejó el antiguo modo de ejemplo (igual que en supabase-local.js). */
+  try { if (localStorage.getItem('hoopo-sat-modo') !== 'real') { var vk = []; for (var j = 0; j < localStorage.length; j++) { var kk = localStorage.key(j); if (kk && (kk.indexOf('mapa-caidas') === 0 || kk === 'hoopo-sat-mapa-sembrado')) vk.push(kk); } vk.forEach(function (k) { localStorage.removeItem(k); }); localStorage.setItem('hoopo-sat-modo', 'real'); } } catch (e) {}
+  window.__HOOPO_MAPA_NUBE__ = true;
 
   var URL_REAL = 'https://bechbjblvkosdmbmhqhs.supabase.co';
   var KEY_REAL = 'sb_publishable_udJhbUxIcPs2jgTrjAhc2w_ijxP-8k_';
