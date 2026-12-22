@@ -221,7 +221,7 @@
 
     /* Contador de entradas/salidas */
     .mov-stats {
-      display: flex;
+      display: flex; flex-wrap: wrap;
       gap: 8px;
     }
     .mov-pill {
@@ -248,6 +248,7 @@
       border-color: rgba(239, 68, 68, 0.35);
       color: #f87171;
     }
+    .mov-inventario { flex: 1 0 100% !important; }
     .mov-export {
       flex: 0 0 auto;
       background: rgba(56, 189, 248, 0.12);
@@ -1538,20 +1539,43 @@
       vanIds = vanIds.filter(id => id === 0 || Number(miFurgoId) === id || misFurgosExtra.includes(id));
     }
 
-    async function anadirFurgoneta() {
-      if (!esResponsable()) { alert("Solo el responsable puede añadir una furgoneta."); return; }
+    // Crea una ubicación nueva: una furgoneta o, con esAlmacen, otro almacén.
+    // En la base de datos las dos son filas de "furgonetas": lo que se le suma con "+" se
+    // descuenta del Almacén Principal, igual que en cualquier furgoneta.
+    let creandoUbicacion = false;
+    async function anadirUbicacion(esAlmacen) {
+      if (creandoUbicacion) return;
+      creandoUbicacion = true;
+      try { await crearUbicacion(esAlmacen); } finally { creandoUbicacion = false; }
+    }
 
-      const nombre = prompt("Nombre de la nueva furgoneta:", `Furgoneta ${vanIds.length}`);
+    async function crearUbicacion(esAlmacen) {
+      const que = esAlmacen ? "el almacén" : "la furgoneta";
+      if (!esResponsable()) { alert("Solo los responsables pueden añadir almacenes o furgonetas."); return; }
+
+      const nombre = esAlmacen
+        ? prompt("Nombre del nuevo almacén:", "Almacén ")
+        : prompt("Nombre de la nueva furgoneta:", `Furgoneta ${vanIds.length}`);
       if (!nombre || !nombre.trim()) return;
+      if (vanIds.some(id => (furgonetas[id] || "").trim().toLowerCase() === nombre.trim().toLowerCase())) {
+        alert(`Ya existe "${nombre.trim()}". Pon otro nombre.`);
+        return;
+      }
+
+      // La tabla no numera sola: hay que darle el id. Se salta también los ids ocultos (4 a 7),
+      // porque una ubicación nueva con uno de ellos no se vería.
+      const { data: existentes, error: idsError } = await supabaseClient.from("furgonetas").select("id");
+      if (idsError) { alert(`No se pudo crear ${que}: ` + idsError.message); return; }
+      const idLibre = Math.max(...IDS_FURGOS_OCULTAS, ...(existentes || []).map(f => Number(f.id))) + 1;
 
       const { data: furgo, error: furgoError } = await supabaseClient
         .from("furgonetas")
-        .insert({ nombre: nombre.trim() })
+        .insert({ id: idLibre, nombre: nombre.trim() })
         .select("id, nombre")
         .single();
 
       if (furgoError) {
-        alert("No se pudo crear la furgoneta: " + furgoError.message);
+        alert(`No se pudo crear ${que}: ` + furgoError.message);
         return;
       }
 
@@ -1561,7 +1585,8 @@
       // nueva furgoneta nazca con los mismos materiales, pero con stock 0. Herramientas
       // y Material Mío NO se copian (son independientes por furgoneta), y las familias
       // marcadas como "solo Almacén" (Router Mikrotik, Switch/POE, Telefonía IP, WiFi/AP,
-      // Equipos Varios) tampoco, porque esas no se reparten a las furgonetas.
+      // Equipos Varios) tampoco, porque esas no se reparten a las furgonetas. Un almacén
+      // nuevo sí las lleva, y nace sin mínimos para no salir entero en "Reponer".
       const { data: plantillaCruda, error: plantillaError } = await supabaseClient
         .from("materiales")
         .select("tipo, nombre, categoria, minimo")
@@ -1572,11 +1597,11 @@
 
       if (plantillaError) {
         await supabaseClient.from("furgonetas").delete().eq("id", nuevoId);
-        alert("La furgoneta se creó, pero no se pudo preparar su inventario: " + plantillaError.message);
+        alert(`No se pudo crear ${que}: ` + plantillaError.message);
         return;
       }
 
-      const plantilla = (plantillaCruda || []).filter(m => !esCategoriaSoloAlmacen(m.categoria));
+      const plantilla = (plantillaCruda || []).filter(m => esAlmacen || !esCategoriaSoloAlmacen(m.categoria));
 
       if (plantilla && plantilla.length) {
         const nuevosMateriales = plantilla.map(m => ({
@@ -1585,20 +1610,20 @@
           nombre: m.nombre,
           categoria: m.categoria || null,
           cantidad: 0,
-          minimo: m.minimo || 0,
+          minimo: esAlmacen ? 0 : (m.minimo || 0),
           activo: true
         }));
 
         const { error: materialError } = await supabaseClient.from("materiales").insert(nuevosMateriales);
         if (materialError) {
           await supabaseClient.from("furgonetas").delete().eq("id", nuevoId);
-          alert("No se pudo crear el inventario de la furgoneta: " + materialError.message);
+          alert(`No se pudo crear ${que}: ` + materialError.message);
           return;
         }
       }
 
       furgonetas[nuevoId] = furgo.nombre;
-      vanIds.push(nuevoId);
+      if (!vanIds.includes(nuevoId)) vanIds.push(nuevoId); // el aviso en tiempo real puede haberla añadido ya
       vanIds.sort((a,b) => a-b);
       currentFurgoIndex = nuevoId;
       localStorage.setItem(FURGO_SELECTED_KEY, String(currentFurgoIndex));
@@ -1608,7 +1633,7 @@
       renderVanTabs();
       updateHeaderForFurgo();
       render();
-      alert(`Furgoneta "${furgo.nombre}" creada con ${plantilla?.length || 0} materiales a 0.`);
+      alert(`Creado: "${furgo.nombre}", con ${plantilla.length} materiales a 0.`);
     }
 
     // Carga de una vez todo el material activo de la furgoneta/almacén actual
@@ -1728,6 +1753,7 @@
         <button type="button" class="mov-pill mov-in" onclick="openMovModal('entradas')">🔺 Entradas: ${t.entradas}</button>
         <button type="button" class="mov-pill mov-out" onclick="openMovModal('salidas')">🔻 Salidas: ${t.salidas}</button>
         ${puedoExportar() ? '<button type="button" class="mov-pill mov-export" onclick="openExportMovModal()" title="Exportar movimientos por mes">📅</button>' : ''}
+        ${puedoExportar() ? '<button type="button" class="mov-pill mov-export mov-inventario" onclick="exportInventario()" title="Descargar en Excel todo el material de esta ubicación">📊 Exportar inventario</button>' : ''}
       `;
     }
 
@@ -2013,13 +2039,15 @@
       });
 
       // Acción de alta siempre al final.
-      const addBtn = document.createElement("button");
-      addBtn.type = "button";
-      addBtn.className = "van-btn van-add-btn";
-      addBtn.innerHTML = "<span class=\"van-name\">＋ Añadir furgoneta</span>";
-      addBtn.title = "Crear una nueva furgoneta con todos los materiales a 0";
-      addBtn.addEventListener("click", anadirFurgoneta);
-      if (esResponsable()) bar.appendChild(addBtn);
+      if (esResponsable()) [["almacén", true], ["furgoneta", false]].forEach(([que, esAlmacen]) => {
+        const addBtn = document.createElement("button");
+        addBtn.type = "button";
+        addBtn.className = "van-btn van-add-btn";
+        addBtn.innerHTML = `<span class="van-name">＋ Añadir ${que}</span>`;
+        addBtn.title = `Crear ${esAlmacen ? "un nuevo almacén" : "una nueva furgoneta"} con los materiales a 0`;
+        addBtn.addEventListener("click", () => anadirUbicacion(esAlmacen));
+        bar.appendChild(addBtn);
+      });
     }
 
     async function selectFurgo(idx) {
@@ -3067,6 +3095,44 @@
       } catch (e) {
         return false;
       }
+    }
+
+    // Descarga en Excel todo el material (consumibles, herramientas y material mío) de la
+    // ubicación que se está viendo. Se pide de nuevo al servidor para que salga al día.
+    async function exportInventario() {
+      if (!puedoExportar()) { avisoNoExportar(); return; }
+      if (typeof XLSX === "undefined") {
+        alert("No se ha podido cargar la librería necesaria para exportar. Comprueba tu conexión a internet e inténtalo de nuevo.");
+        return;
+      }
+      const nombre = furgonetas[currentFurgoIndex];
+      const { data, error } = await supabaseClient
+        .from("materiales")
+        .select("tipo, nombre, categoria, cantidad, minimo")
+        .eq("furgo_id", currentFurgoIndex)
+        .eq("activo", true)
+        .order("nombre");
+      if (error) { alert("Error exportando: " + error.message); return; }
+
+      const tipos = { consumible: "Consumible", herramienta: "Herramienta", mio: "Material Mío" };
+      const orden = Object.keys(tipos);
+      const headers = ["Tipo", "Producto", "Familia", "Cantidad", "Mínimo", "Reponer"];
+      const filas = (data || [])
+        .sort((a, b) => orden.indexOf(a.tipo) - orden.indexOf(b.tipo))
+        .map(m => {
+          const consumible = m.tipo === "consumible";
+          const minimo = Number(m.minimo) || 0, cantidad = Number(m.cantidad) || 0;
+          return [tipos[m.tipo] || m.tipo, m.nombre, consumible && m.categoria ? nombreCategoria(m.categoria) : "",
+            cantidad, consumible ? minimo : "", consumible && minimo > 0 && cantidad <= minimo ? "Sí" : ""];
+        });
+      if (!filas.length) { alert(`"${nombre}" no tiene material que exportar.`); return; }
+
+      const ws = XLSX.utils.aoa_to_sheet([headers, ...filas]);
+      ws["!cols"] = headers.map((h, i) => ({ wch: Math.max(h.length, ...filas.map(f => String(f[i]).length)) + 2 }));
+      ws["!autofilter"] = { ref: ws["!ref"] };
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Inventario");
+      XLSX.writeFile(wb, `inventario_${nombre.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\w\-]+/g, "_")}_${new Date().toLocaleDateString("sv-SE")}.xlsx`);
     }
 
     async function exportReponerGoogleSheets() {
