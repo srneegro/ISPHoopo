@@ -248,7 +248,7 @@
       border-color: rgba(239, 68, 68, 0.35);
       color: #f87171;
     }
-    .mov-stock { flex: 1 0 40% !important; }
+    .mov-stats .mov-stock { flex: 0 0 auto; padding: 4px 9px; font-size: 0.68rem; border-radius: 8px; }
     .mov-export {
       flex: 0 0 auto;
       background: rgba(56, 189, 248, 0.12);
@@ -1753,7 +1753,8 @@
         <button type="button" class="mov-pill mov-in" onclick="openMovModal('entradas')">🔺 Entradas: ${t.entradas}</button>
         <button type="button" class="mov-pill mov-out" onclick="openMovModal('salidas')">🔻 Salidas: ${t.salidas}</button>
         ${puedoExportar() ? '<button type="button" class="mov-pill mov-export" onclick="openExportMovModal()" title="Exportar movimientos por mes">📅</button>' : ''}
-        ${puedoExportar() ? `<button type="button" class="mov-pill mov-export mov-stock" onclick="exportStock('excel')" title="Descargar en Excel lo que hay ahora mismo en stock">📊 Stock en Excel</button>
+        ${puedoExportar() ? `<span style="flex: 1 0 100%; height: 0; margin-top: -8px;"></span>
+        <button type="button" class="mov-pill mov-export mov-stock" onclick="exportStock('excel')" title="Descargar en Excel lo que hay ahora mismo en stock">📊 Stock en Excel</button>
         <button type="button" class="mov-pill mov-export mov-stock" onclick="exportStock('pdf')" title="Descargar en PDF lo que hay ahora mismo en stock">📄 Stock en PDF</button>` : ''}
       `;
     }
@@ -3099,33 +3100,33 @@
     }
 
     // ----- Exportar el stock actual de la ubicación que se está viendo (Excel y PDF) -----
-    // Solo sale lo que tiene existencias. Se pide de nuevo al servidor para que esté al día.
+    // Solo salen consumibles y herramientas con existencias, con su cantidad (sin Material Mío,
+    // mínimos ni estado: David, 22-dic). Se pide de nuevo al servidor para que esté al día.
     async function datosStockActual() {
       const id = currentFurgoIndex;
       const { data, error } = await supabaseClient
         .from("materiales")
-        .select("tipo, nombre, categoria, cantidad, minimo")
+        .select("tipo, nombre, categoria, cantidad")
         .eq("furgo_id", id)
         .eq("activo", true)
+        .neq("tipo", "mio")
         .gt("cantidad", 0)
         .order("nombre");
       if (error) throw new Error(error.message);
 
       const sinEmoji = t => String(t || "").replace(/[\p{Extended_Pictographic}\u{1F5A7}\uFE0F\u200D]/gu, "").trim();
-      const grupoDe = m => m.tipo === "herramienta" ? "Herramientas" : m.tipo === "mio" ? "Material Mío"
+      const grupoDe = m => m.tipo === "herramienta" ? "Herramientas"
         : sinEmoji(nombreCategoria(m.categoria)) || "Sin familia";
-      const orden = { consumible: 0, herramienta: 1, mio: 2 };
-      const filas = (data || []).map(m => {
-        const cantidad = Number(m.cantidad) || 0, minimo = m.tipo === "consumible" ? Number(m.minimo) || 0 : 0;
-        return { orden: orden[m.tipo] ?? 3, familia: grupoDe(m), nombre: m.nombre.replace(/\s+/g, " ").trim(), cantidad, minimo, bajo: minimo > 0 && cantidad <= minimo };
-      }).sort((x, y) => x.orden - y.orden || x.familia.localeCompare(y.familia, "es") || x.nombre.localeCompare(y.nombre, "es", { numeric: true }));
+      const filas = (data || []).map(m => ({
+        orden: m.tipo === "herramienta" ? 1 : 0, familia: grupoDe(m),
+        nombre: m.nombre.replace(/\s+/g, " ").trim(), cantidad: Number(m.cantidad) || 0
+      })).sort((x, y) => x.orden - y.orden || x.familia.localeCompare(y.familia, "es") || x.nombre.localeCompare(y.nombre, "es", { numeric: true }));
 
       const ahora = new Date();
       const nombre = furgonetas[id];
       return {
         nombre, filas,
         fecha: ahora.toLocaleDateString("es-ES") + " " + ahora.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" }),
-        bajos: filas.filter(f => f.bajo).length,
         archivo: `stock_${nombre.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\w\-]+/g, "_")}_${ahora.toLocaleDateString("sv-SE")}`
       };
     }
@@ -3166,40 +3167,40 @@
           margins: { left: 0.4, right: 0.4, top: 0.5, bottom: 0.6, header: 0.3, footer: 0.3 } },
         headerFooter: { oddFooter: "&LHoopo&RPágina &P de &N" }
       });
-      ws.columns = [{ width: 26 }, { width: 48 }, { width: 12 }, { width: 12 }, { width: 16 }];
+      ws.columns = [{ width: 28 }, { width: 56 }, { width: 14 }];
       const relleno = argb => ({ type: "pattern", pattern: "solid", fgColor: { argb } });
 
-      ws.mergeCells("A1:E1"); ws.mergeCells("A2:E2"); ws.mergeCells("A3:E3");
+      ws.mergeCells("A1:C1"); ws.mergeCells("A2:C2"); ws.mergeCells("A3:C3");
       ws.getCell("A1").value = d.nombre;
       ws.getCell("A1").font = { name: "Calibri", size: 18, bold: true, color: { argb: "FF0A3634" } };
       ws.getRow(1).height = 28;
       ws.getCell("A2").value = `Stock actual a ${d.fecha}`;
-      ws.getCell("A3").value = `${d.filas.length} materiales con existencias · ${d.bajos} en el mínimo o por debajo`;
+      ws.getCell("A3").value = `${d.filas.length} materiales con existencias`;
       ["A2", "A3"].forEach(c => { ws.getCell(c).font = { name: "Calibri", size: 11, color: { argb: "FF5B6B6B" } }; });
 
       const cab = ws.getRow(CAB);
-      cab.values = ["Familia", "Producto", "Cantidad", "Mínimo", "Estado"];
+      cab.values = ["Familia", "Producto", "Cantidad"];
       cab.height = 22;
       cab.eachCell((c, i) => {
         c.font = { name: "Calibri", size: 11, bold: true, color: { argb: "FFFFFFFF" } };
         c.fill = relleno("FF0A3634");
-        c.alignment = { vertical: "middle", horizontal: i === 3 || i === 4 ? "right" : i === 5 ? "center" : "left" };
+        c.alignment = { vertical: "middle", horizontal: i === 3 ? "right" : "left" };
       });
 
       const linea = { style: "thin", color: { argb: "FFD5DEDE" } };
       d.filas.forEach((f, i) => {
         const r = ws.getRow(CAB + 1 + i);
-        r.values = [f.familia, f.nombre, f.cantidad, f.minimo || null, f.bajo ? "Reponer" : "Bien"];
-        for (let n = 1; n <= 5; n++) {
+        r.values = [f.familia, f.nombre, f.cantidad];
+        for (let n = 1; n <= 3; n++) {
           const c = r.getCell(n);
-          c.font = { name: "Calibri", size: 11, bold: n === 3 || (n === 5 && f.bajo), color: { argb: n === 5 ? (f.bajo ? "FFB3261E" : "FF1B7F4B") : "FF1F2A2A" } };
+          c.font = { name: "Calibri", size: 11, bold: n === 3, color: { argb: "FF1F2A2A" } };
           c.border = { bottom: linea };
-          c.alignment = { vertical: "middle", wrapText: n === 2, horizontal: n === 3 || n === 4 ? "right" : n === 5 ? "center" : "left" };
-          if (n === 3 || n === 4) c.numFmt = "#,##0";
-          if (f.bajo) c.fill = relleno("FFFDECEA"); else if (i % 2) c.fill = relleno("FFF3F8F8");
+          c.alignment = { vertical: "middle", wrapText: n === 2, horizontal: n === 3 ? "right" : "left" };
+          if (n === 3) c.numFmt = "#,##0";
+          if (i % 2) c.fill = relleno("FFF3F8F8");
         }
       });
-      ws.autoFilter = { from: { row: CAB, column: 1 }, to: { row: fin, column: 5 } };
+      ws.autoFilter = { from: { row: CAB, column: 1 }, to: { row: fin, column: 3 } };
 
       const blob = new Blob([await wb.xlsx.writeBuffer()], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
       const url = URL.createObjectURL(blob);
@@ -3222,29 +3223,23 @@
       doc.text(doc.splitTextToSize(d.nombre, W - 2 * M - 42)[0], M, 18);
       doc.setFont("helvetica", "normal").setFontSize(10).setTextColor(91, 107, 107);
       doc.text(`Stock actual a ${d.fecha}`, M, 25);
-      doc.text(`${d.filas.length} materiales con existencias · ${d.bajos} en el mínimo o por debajo`, M, 30);
+      doc.text(`${d.filas.length} materiales con existencias`, M, 30);
 
       // Una banda por familia y debajo sus materiales.
       const body = [];
       d.filas.forEach((f, i) => {
         if (!i || d.filas[i - 1].familia !== f.familia) {
-          body.push([{ content: f.familia, colSpan: 4, styles: { fontStyle: "bold", fillColor: [222, 240, 238], textColor: [10, 54, 52] } }]);
+          body.push([{ content: f.familia, colSpan: 2, styles: { fontStyle: "bold", fillColor: [222, 240, 238], textColor: [10, 54, 52] } }]);
         }
-        const st = f.bajo ? { fillColor: [253, 236, 234] } : {};
-        body.push([
-          { content: f.nombre, styles: st },
-          { content: f.cantidad.toLocaleString("es-ES"), styles: { ...st, fontStyle: "bold" } },
-          { content: f.minimo ? f.minimo.toLocaleString("es-ES") : "", styles: st },
-          { content: f.bajo ? "Reponer" : "Bien", styles: { ...st, textColor: f.bajo ? [179, 38, 30] : [27, 127, 75], fontStyle: f.bajo ? "bold" : "normal" } }
-        ]);
+        body.push([f.nombre, { content: f.cantidad.toLocaleString("es-ES", { useGrouping: "always" }), styles: { fontStyle: "bold" } }]);
       });
       doc.autoTable({
         startY: 36, margin: { left: M, right: M, top: 16, bottom: 16 }, theme: "plain", rowPageBreak: "avoid",
-        head: [["Producto", "Cantidad", "Mínimo", "Estado"]], body,
+        head: [["Producto", "Cantidad"]], body,
         styles: { fontSize: 9, cellPadding: { top: 1.3, bottom: 1.3, left: 2.5, right: 2.5 }, textColor: [31, 42, 42], lineColor: [213, 222, 222], lineWidth: { bottom: 0.1 } },
         headStyles: { fillColor: [10, 54, 52], textColor: 255, fontStyle: "bold" },
-        columnStyles: { 1: { halign: "right", cellWidth: 24 }, 2: { halign: "right", cellWidth: 24 }, 3: { halign: "center", cellWidth: 26 } },
-        didParseCell: c => { if (c.section === "head" && c.column.index) c.cell.styles.halign = c.column.index === 3 ? "center" : "right"; }
+        columnStyles: { 1: { halign: "right", cellWidth: 30 } },
+        didParseCell: c => { if (c.section === "head" && c.column.index) c.cell.styles.halign = "right"; }
       });
 
       const total = doc.getNumberOfPages();
